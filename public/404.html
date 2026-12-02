@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>EcoSmart AI</title>
+  <meta name="robots" content="noindex" />
+  <script>
+    // Static hosts (Render) serve this page for any address that isn't a real file,
+    // e.g. /sign-in or /pickup/123. Send the visitor to the app with the address
+    // they wanted; the app then opens that screen (see app/_layout.tsx).
+    (function () {
+      var l = window.location;
+      var target = l.pathname + l.search + l.hash;
+      l.replace('/?redirect=' + encodeURIComponent(target));
+    })();
+  </script>
+</head>
+<body></body>
+</html>
