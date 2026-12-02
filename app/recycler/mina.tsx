@@ -25,6 +25,7 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
+import { colors, fonts } from '@/theme';
 
 type MinaFrame =
   | 'start'
@@ -76,7 +77,7 @@ export default function RecyclerMinaScreen() {
             onPress={() => router.push('/recycler/home' as any)}
             style={styles.backBtn}
           >
-            <ArrowLeft size={20} color="#1F2937" />
+            <ArrowLeft size={20} color={colors.ink} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Ask Mina</Text>
         </View>
@@ -108,9 +109,9 @@ export default function RecyclerMinaScreen() {
         {frame === 'start' && (
           <View style={styles.contentWrap}>
             <TouchableOpacity style={styles.langPill} onPress={cycleLanguage}>
-              <Globe size={13} color="#374151" />
+              <Globe size={13} color={colors.neutralText} />
               <Text style={styles.langPillText}>
-                Mina speaks: {spokenLang} · <Text style={{ color: '#2E7D32' }}>Change</Text>
+                Mina speaks: {spokenLang} · <Text style={{ color: colors.action }}>Change</Text>
               </Text>
             </TouchableOpacity>
 
@@ -135,7 +136,7 @@ export default function RecyclerMinaScreen() {
               onPress={() => setFrame('ans_set_aside')}
             >
               <Text style={styles.suggestionText}>How does money set aside work?</Text>
-              <ChevronRight size={18} color="#9CA3AF" />
+              <ChevronRight size={18} color={colors.disabled} />
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -143,7 +144,7 @@ export default function RecyclerMinaScreen() {
               onPress={() => setFrame('ans_prices')}
             >
               <Text style={styles.suggestionText}>How should I set my prices?</Text>
-              <ChevronRight size={18} color="#9CA3AF" />
+              <ChevronRight size={18} color={colors.disabled} />
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -151,7 +152,7 @@ export default function RecyclerMinaScreen() {
               onPress={() => router.push('/recycler/verification' as any)}
             >
               <Text style={styles.suggestionText}>How do I get verified?</Text>
-              <ChevronRight size={18} color="#9CA3AF" />
+              <ChevronRight size={18} color={colors.disabled} />
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -159,7 +160,7 @@ export default function RecyclerMinaScreen() {
               onPress={() => setFrame('human_handoff')}
             >
               <Text style={styles.suggestionText}>Talk to support</Text>
-              <ChevronRight size={18} color="#9CA3AF" />
+              <ChevronRight size={18} color={colors.disabled} />
             </TouchableOpacity>
           </View>
         )}
@@ -168,7 +169,7 @@ export default function RecyclerMinaScreen() {
         {frame === 'from_cash_out' && (
           <View style={styles.contentWrap}>
             <TouchableOpacity style={styles.langPill} onPress={cycleLanguage}>
-              <Globe size={13} color="#374151" />
+              <Globe size={13} color={colors.neutralText} />
               <Text style={styles.langPillText}>Mina speaks: {spokenLang} · Change</Text>
             </TouchableOpacity>
 
@@ -198,7 +199,7 @@ export default function RecyclerMinaScreen() {
               onPress={() => setFrame('human_handoff')}
             >
               <Text style={styles.suggestionText}>Why hasn't my money arrived?</Text>
-              <ChevronRight size={18} color="#9CA3AF" />
+              <ChevronRight size={18} color={colors.disabled} />
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -206,7 +207,7 @@ export default function RecyclerMinaScreen() {
               onPress={() => router.push('/recycler/profile' as any)}
             >
               <Text style={styles.suggestionText}>Can I change my payout account?</Text>
-              <ChevronRight size={18} color="#9CA3AF" />
+              <ChevronRight size={18} color={colors.disabled} />
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -214,7 +215,7 @@ export default function RecyclerMinaScreen() {
               onPress={() => setFrame('start')}
             >
               <Text style={styles.suggestionText}>Ask something else</Text>
-              <ChevronRight size={18} color="#9CA3AF" />
+              <ChevronRight size={18} color={colors.disabled} />
             </TouchableOpacity>
           </View>
         )}
@@ -258,14 +259,14 @@ export default function RecyclerMinaScreen() {
               onPress={() => router.push('/recycler/pickup-what-ifs' as any)}
             >
               <Text style={styles.suggestionText}>What if the household isn't there?</Text>
-              <ChevronRight size={18} color="#9CA3AF" />
+              <ChevronRight size={18} color={colors.disabled} />
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.suggestionRow}
               onPress={() => setFrame('human_handoff')}
             >
               <Text style={styles.suggestionText}>Talk to support</Text>
-              <ChevronRight size={18} color="#9CA3AF" />
+              <ChevronRight size={18} color={colors.disabled} />
             </TouchableOpacity>
           </View>
         )}
@@ -287,8 +288,8 @@ export default function RecyclerMinaScreen() {
               </View>
               <View style={styles.minaAnswerCard}>
                 <Text style={styles.minaAnswerPara}>
-                  Recyclers in Kubwa pay <Text style={{ fontWeight: '800' }}>₦80–₦150</Text> per kg
-                  for plastic bottles. Most pay about <Text style={{ fontWeight: '800' }}>₦118</Text>.
+                  Recyclers in Kubwa pay <Text style={{ fontFamily: fonts.interSemiBold }}>₦80–₦150</Text> per kg
+                  for plastic bottles. Most pay about <Text style={{ fontFamily: fonts.interSemiBold }}>₦118</Text>.
                 </Text>
                 <Text style={[styles.minaAnswerPara, { marginTop: 10 }]}>
                   Pricing near the top of the range gets you more requests. You can change prices
@@ -309,14 +310,14 @@ export default function RecyclerMinaScreen() {
               onPress={() => setFrame('ans_set_aside')}
             >
               <Text style={styles.suggestionText}>How does money set aside work?</Text>
-              <ChevronRight size={18} color="#9CA3AF" />
+              <ChevronRight size={18} color={colors.disabled} />
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.suggestionRow}
               onPress={() => setFrame('human_handoff')}
             >
               <Text style={styles.suggestionText}>Talk to support</Text>
-              <ChevronRight size={18} color="#9CA3AF" />
+              <ChevronRight size={18} color={colors.disabled} />
             </TouchableOpacity>
           </View>
         )}
@@ -405,7 +406,7 @@ export default function RecyclerMinaScreen() {
                   Most cash outs arrive in a few minutes. Some banks take up to 24 hours.
                 </Text>
                 <Text style={[styles.minaAnswerPara, { marginTop: 10 }]}>
-                  Your <Text style={{ fontWeight: '800' }}>₦1,550</Text> cash out to OPay ending
+                  Your <Text style={{ fontFamily: fonts.interSemiBold }}>₦1,550</Text> cash out to OPay ending
                   6789 was sent today and hasn't arrived yet. Let me connect you to a person to
                   check it.
                 </Text>
@@ -419,7 +420,7 @@ export default function RecyclerMinaScreen() {
             </View>
 
             <View style={styles.handoffNoteCard}>
-              <Check size={14} color="#2E7D32" />
+              <Check size={14} color={colors.action} />
               <Text style={styles.handoffNoteText}>
                 Your question goes with you, so you won't need to repeat it.
               </Text>
@@ -431,7 +432,7 @@ export default function RecyclerMinaScreen() {
         {frame === 'offline' && (
           <View style={styles.contentWrap}>
             <View style={styles.offlineBanner}>
-              <WifiOff size={15} color="#4B5563" />
+              <WifiOff size={15} color={colors.neutralText} />
               <Text style={styles.offlineBannerText}>
                 You're offline. Mina will answer when you're back.
               </Text>
@@ -440,7 +441,7 @@ export default function RecyclerMinaScreen() {
             <View style={styles.userBubbleRight}>
               <Text style={styles.userBubbleText}>Is my set-aside money safe?</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 }}>
-                <Clock size={11} color="#6B7280" />
+                <Clock size={11} color={colors.inkMuted} />
                 <Text style={styles.voiceSubTag}>Waiting to send</Text>
               </View>
             </View>
@@ -467,7 +468,7 @@ export default function RecyclerMinaScreen() {
                 style={styles.stopVoiceBtn}
                 onPress={() => setFrame('voice_typing')}
               >
-                <Square size={14} color="#FFFFFF" fill="#FFFFFF" />
+                <Square size={14} color={colors.onAction} fill={colors.surface} />
               </TouchableOpacity>
             </View>
             <Text style={styles.composerDisclaimer}>
@@ -480,7 +481,7 @@ export default function RecyclerMinaScreen() {
               <TextInput
                 style={styles.textInput}
                 placeholder="Ask Mina anything..."
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={colors.disabled}
                 value={inputText}
                 onChangeText={setInputText}
               />
@@ -488,13 +489,13 @@ export default function RecyclerMinaScreen() {
                 style={styles.micIconBtn}
                 onPress={() => setFrame('voice')}
               >
-                <Mic size={18} color="#2E7D32" />
+                <Mic size={18} color={colors.action} />
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.sendCircleBtn}
                 onPress={() => setFrame('ans_set_aside')}
               >
-                <Send size={16} color="#FFFFFF" />
+                <Send size={16} color={colors.onAction} />
               </TouchableOpacity>
             </View>
             <Text style={styles.composerDisclaimer}>
@@ -513,7 +514,7 @@ export default function RecyclerMinaScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFCF8',
+    backgroundColor: colors.surfaceSunken,
   },
   header: {
     flexDirection: 'row',
@@ -521,9 +522,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: colors.border,
   },
   backBtn: {
     padding: 4,
@@ -531,16 +532,16 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 17,
-    fontWeight: '700',
-    color: '#111827',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   bellBtn: {
     padding: 6,
   },
   demoPillsContainer: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: colors.canvas,
     paddingVertical: 8,
   },
   demoPillsScroll: {
@@ -551,18 +552,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: colors.canvas,
   },
   demoPillActive: {
-    backgroundColor: '#2E7D32',
+    backgroundColor: colors.action,
   },
   demoPillText: {
     fontSize: 12,
-    fontWeight: '600',
-    color: '#4B5563',
+    fontFamily: fonts.interSemiBold,
+    color: colors.neutralText,
   },
   demoPillTextActive: {
-    color: '#FFFFFF',
+    color: colors.onAction,
   },
   scrollContent: {
     padding: 16,
@@ -576,17 +577,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: 6,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
   },
   langPillText: {
     fontSize: 12,
-    fontWeight: '600',
-    color: '#374151',
+    fontFamily: fonts.interSemiBold,
+    color: colors.neutralText,
   },
   centerHero: {
     alignItems: 'center',
@@ -597,55 +598,56 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: '#E8F5E9',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
   },
   heroGreeting: {
     fontSize: 20,
-    fontWeight: '800',
-    color: '#111827',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   heroSub: {
     fontSize: 13,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
     marginTop: 6,
     lineHeight: 19,
   },
   tryAskingLabel: {
     fontSize: 12,
-    fontWeight: '600',
-    color: '#6B7280',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
     marginTop: 8,
   },
   suggestionRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
     paddingHorizontal: 14,
     paddingVertical: 14,
   },
   suggestionText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#111827',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   contextTag: {
     alignSelf: 'flex-start',
     backgroundColor: '#E0F2FE',
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   contextTagText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontFamily: fonts.interSemiBold,
     color: '#0284C7',
   },
   minaReplyRow: {
@@ -657,26 +659,27 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: '#E8F5E9',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 2,
   },
   minaBubble: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
     padding: 12,
   },
   minaBubbleText: {
-    fontSize: 14,
-    color: '#111827',
+    fontSize: 15,
+    fontFamily: fonts.interRegular,
+    color: colors.ink,
   },
   userBubbleRight: {
     alignSelf: 'flex-end',
-    backgroundColor: '#E8F5E9',
+    backgroundColor: colors.brandTint,
     borderRadius: 16,
     borderBottomRightRadius: 4,
     paddingHorizontal: 14,
@@ -684,128 +687,133 @@ const styles = StyleSheet.create({
     maxWidth: '82%',
   },
   userBubbleText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#111827',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   voiceSubTag: {
     fontSize: 11,
-    color: '#4B5563',
+    fontFamily: fonts.interRegular,
+    color: colors.neutralText,
     marginTop: 2,
   },
   minaAnswerCard: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
     padding: 14,
   },
   minaAnswerPara: {
-    fontSize: 14,
-    color: '#374151',
+    fontSize: 15,
+    fontFamily: fonts.interRegular,
+    color: colors.neutralText,
     lineHeight: 20,
   },
   outlineCtaBtn: {
     marginTop: 14,
     borderWidth: 1.5,
-    borderColor: '#2E7D32',
-    borderRadius: 22,
+    borderColor: colors.action,
+    borderRadius: 16,
     paddingVertical: 11,
     alignItems: 'center',
   },
   outlineCtaBtnText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#2E7D32',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   solidCtaBtn: {
     marginTop: 14,
-    backgroundColor: '#2E7D32',
-    borderRadius: 22,
+    backgroundColor: colors.action,
+    borderRadius: 16,
     paddingVertical: 12,
     alignItems: 'center',
   },
   solidCtaBtnText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
   typingPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
   typingDots: {
-    fontSize: 14,
-    fontWeight: '900',
-    color: '#9CA3AF',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.disabled,
   },
   typingLabel: {
     fontSize: 12,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   handoffNoteCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 10,
+    backgroundColor: colors.surface,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
     padding: 12,
   },
   handoffNoteText: {
     fontSize: 12,
-    color: '#4B5563',
+    fontFamily: fonts.interRegular,
+    color: colors.neutralText,
     flex: 1,
   },
   offlineBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#F3F4F6',
-    borderRadius: 10,
+    backgroundColor: colors.canvas,
+    borderRadius: 12,
     padding: 12,
   },
   offlineBannerText: {
     fontSize: 12,
-    color: '#374151',
+    fontFamily: fonts.interRegular,
+    color: colors.neutralText,
     flex: 1,
   },
   tryAgainPillBtn: {
     alignSelf: 'flex-start',
     borderWidth: 1,
-    borderColor: '#2E7D32',
-    borderRadius: 18,
+    borderColor: colors.action,
+    borderRadius: 16,
     paddingHorizontal: 14,
     paddingVertical: 7,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
   },
   tryAgainPillText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#2E7D32',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   bottomComposerWrap: {
     paddingHorizontal: 16,
     paddingTop: 8,
     paddingBottom: 10,
-    backgroundColor: '#FAFCF8',
+    backgroundColor: colors.surfaceSunken,
   },
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
     paddingLeft: 14,
     paddingRight: 6,
     paddingVertical: 5,
@@ -813,8 +821,9 @@ const styles = StyleSheet.create({
   },
   textInput: {
     flex: 1,
-    fontSize: 14,
-    color: '#111827',
+    fontSize: 15,
+    fontFamily: fonts.interRegular,
+    color: colors.ink,
     paddingVertical: 6,
   },
   micIconBtn: {
@@ -824,17 +833,17 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: '#2E7D32',
+    backgroundColor: colors.action,
     alignItems: 'center',
     justifyContent: 'center',
   },
   voiceRecordingBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 24,
     borderWidth: 1.5,
-    borderColor: '#2E7D32',
+    borderColor: colors.action,
     paddingLeft: 14,
     paddingRight: 6,
     paddingVertical: 6,
@@ -844,31 +853,32 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#DC2626',
+    backgroundColor: colors.errorText,
   },
   voiceTimeText: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#111827',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   voiceWaveBars: {
     flex: 1,
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#2E7D32',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
     letterSpacing: 1,
   },
   stopVoiceBtn: {
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: '#2E7D32',
+    backgroundColor: colors.action,
     alignItems: 'center',
     justifyContent: 'center',
   },
   composerDisclaimer: {
-    fontSize: 10,
-    color: '#9CA3AF',
+    fontSize: 11,
+    fontFamily: fonts.interRegular,
+    color: colors.disabled,
     textAlign: 'center',
     marginTop: 6,
   },

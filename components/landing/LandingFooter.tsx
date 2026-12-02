@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { colors, type, radius } from '@/theme';
 
 interface Props {
   onGetStarted: () => void;
@@ -57,81 +58,76 @@ export const LandingFooter: React.FC<Props> = ({ onGetStarted, onSignIn }) => {
   );
 };
 
+// Figma: S-01 → "Final CTA" (brand-deep card, radius 24) + "Footer".
 const styles = StyleSheet.create({
   container: {
-    marginTop: 10,
+    paddingTop: 8,
   },
   ctaBanner: {
-    backgroundColor: '#1A431E',
+    backgroundColor: colors.brandDeep,
     marginHorizontal: 20,
-    borderRadius: 24,
+    marginBottom: 32,
+    borderRadius: radius.sheet,
     padding: 24,
+    gap: 12,
     alignItems: 'center',
-    marginBottom: 26,
   },
   ctaTitle: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: '#FFFFFF',
+    ...type.title2,
+    color: colors.onDeep,
     textAlign: 'center',
-    marginBottom: 8,
-    letterSpacing: -0.3,
   },
   ctaSubtitle: {
-    fontSize: 14,
-    color: '#A7D7A9',
+    ...type.body,
+    color: colors.onDeep,
+    opacity: 0.85,
     textAlign: 'center',
-    marginBottom: 20,
-    lineHeight: 20,
-    paddingHorizontal: 8,
   },
   ctaPrimaryBtn: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     width: '100%',
-    height: 50,
-    borderRadius: 25,
+    height: 52,
+    borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 10,
   },
   ctaPrimaryText: {
-    color: '#1A431E',
-    fontSize: 16,
-    fontWeight: '700',
+    ...type.button,
+    color: colors.action,
   },
   ctaSecondaryBtn: {
-    borderWidth: 1,
-    borderColor: '#71A875',
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,255,255,0.6)',
     width: '100%',
-    height: 50,
-    borderRadius: 25,
+    height: 52,
+    borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
   },
   ctaSecondaryText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '600',
+    ...type.button,
+    color: colors.onDeep,
   },
   footerNav: {
     alignItems: 'center',
+    gap: 10,
     paddingHorizontal: 20,
-    paddingBottom: 20,
+    paddingTop: 20,
+    paddingBottom: 28,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
   },
   linksRow: {
     flexDirection: 'row',
     gap: 20,
-    marginBottom: 14,
   },
   linkText: {
-    fontSize: 13,
-    color: '#64748B',
-    fontWeight: '600',
+    ...type.bodyStrong,
+    color: colors.brandDeep,
   },
   copyrightText: {
-    fontSize: 12,
-    color: '#94A3B8',
+    ...type.small,
+    color: colors.inkMuted,
     textAlign: 'center',
-    lineHeight: 18,
   },
 });

@@ -29,6 +29,7 @@ import { DropOffBottomSheet } from '../../components/sheets/DropOffBottomSheet';
 import { LanguageBottomSheet } from '../../components/sheets/LanguageBottomSheet';
 import { MOCK_RECYCLERS } from '../../data/mockRecyclers';
 import { Recycler } from '../../types/recycler';
+import { colors, fonts } from '@/theme';
 
 export default function RecyclerDetailsScreen() {
   const router = useRouter();
@@ -92,7 +93,7 @@ export default function RecyclerDetailsScreen() {
             activeOpacity={0.7}
             accessibilityLabel="Notifications"
           >
-            <Bell size={21} color="#0F1E12" strokeWidth={2} />
+            <Bell size={21} color={colors.ink} strokeWidth={2} />
           </TouchableOpacity>
         </View>
 
@@ -101,7 +102,7 @@ export default function RecyclerDetailsScreen() {
           <Svg width="100%" height={24} viewBox="0 0 400 24" preserveAspectRatio="none">
             <Path
               d="M 0,0 L 400,0 L 400,10 C 310,22 210,6 120,18 C 60,24 0,12 0,12 Z"
-              fill="#E6F4D7"
+              fill={colors.brandTint}
             />
           </Svg>
         </View>
@@ -114,7 +115,7 @@ export default function RecyclerDetailsScreen() {
             activeOpacity={0.7}
             accessibilityLabel="Go back"
           >
-            <ArrowLeft size={21} color="#0F1E12" strokeWidth={2.4} />
+            <ArrowLeft size={21} color={colors.ink} strokeWidth={2.4} />
           </TouchableOpacity>
           <Text style={styles.subHeaderTitle}>Recycler details</Text>
         </View>
@@ -141,18 +142,18 @@ export default function RecyclerDetailsScreen() {
               <View style={styles.badgesRow}>
                 {recycler.verified && (
                   <View style={styles.lightGreenBadge}>
-                    <Check size={13} color="#15803D" strokeWidth={2.8} />
+                    <Check size={13} color={colors.action} strokeWidth={2.8} />
                     <Text style={styles.lightGreenBadgeText}>ID verified</Text>
                   </View>
                 )}
                 {recycler.licensed && (
                   <View style={styles.lightGreenBadge}>
-                    <Check size={13} color="#15803D" strokeWidth={2.8} />
+                    <Check size={13} color={colors.action} strokeWidth={2.8} />
                     <Text style={styles.lightGreenBadgeText}>Licensed</Text>
                   </View>
                 )}
                 <View style={styles.lightGreenBadge}>
-                  <Clock size={13} color="#15803D" strokeWidth={2.2} />
+                  <Clock size={13} color={colors.action} strokeWidth={2.2} />
                   <Text style={styles.lightGreenBadgeText}>Open now</Text>
                 </View>
               </View>
@@ -166,7 +167,7 @@ export default function RecyclerDetailsScreen() {
                 >
                   <View style={styles.statRatingRow}>
                     <Text style={styles.statValueBold}>{recycler.rating}</Text>
-                    <Star size={13} color="#EAB308" fill="#EAB308" />
+                    <Star size={13} color={colors.rating} fill={colors.rating} />
                   </View>
                   <Text style={styles.statLabelMuted}>{recycler.reviewCount} reviews</Text>
                 </TouchableOpacity>
@@ -194,7 +195,7 @@ export default function RecyclerDetailsScreen() {
                   activeOpacity={0.75}
                   onPress={() => router.push(`/chat/${recycler.id}`)}
                 >
-                  <MessageSquare size={17} color="#2D6A2E" />
+                  <MessageSquare size={17} color={colors.action} />
                   <Text style={styles.pillContactBtnText}>Chat</Text>
                 </TouchableOpacity>
 
@@ -203,14 +204,14 @@ export default function RecyclerDetailsScreen() {
                   activeOpacity={0.75}
                   onPress={() => router.push(`/call/${recycler.id}`)}
                 >
-                  <Phone size={17} color="#2D6A2E" />
+                  <Phone size={17} color={colors.action} />
                   <Text style={styles.pillContactBtnText}>Call</Text>
                 </TouchableOpacity>
               </View>
 
               {/* Private security note with lock */}
               <View style={styles.privacyRow}>
-                <Lock size={12} color="#64748B" />
+                <Lock size={12} color={colors.inkMuted} />
                 <Text style={styles.privacyText}>
                   Chats and calls stay in EcoSmart. Your number stays private.
                 </Text>
@@ -255,7 +256,7 @@ export default function RecyclerDetailsScreen() {
             </View>
 
             <View style={styles.weighNotice}>
-              <Info size={13} color="#64748B" />
+              <Info size={13} color={colors.inkMuted} />
               <Text style={styles.weighNoticeText}>
                 Not final. They weigh your waste in front of you at handover.
               </Text>
@@ -294,7 +295,7 @@ export default function RecyclerDetailsScreen() {
             </View>
             <View style={styles.hoursRow}>
               <Text style={styles.hoursDay}>Sunday</Text>
-              <Text style={[styles.hoursTime, { color: '#94A3B8' }]}>Closed</Text>
+              <Text style={[styles.hoursTime, { color: colors.disabled }]}>Closed</Text>
             </View>
           </View>
 
@@ -302,7 +303,7 @@ export default function RecyclerDetailsScreen() {
           <View style={styles.sectionCard}>
             <Text style={styles.sectionTitle}>Find the yard</Text>
             <View style={styles.yardRow}>
-              <MapPin size={18} color="#2D6A2E" />
+              <MapPin size={18} color={colors.action} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.yardAddress}>{recycler.address}</Text>
                 <Text style={styles.yardDistrict}>{recycler.name}</Text>
@@ -313,7 +314,7 @@ export default function RecyclerDetailsScreen() {
               activeOpacity={0.7}
               onPress={() => alert(`Opening ${recycler.address} in Maps...`)}
             >
-              <ExternalLink size={14} color="#0F1E12" />
+              <ExternalLink size={14} color={colors.ink} />
               <Text style={styles.openMapsBtnText}>Open in Maps</Text>
             </TouchableOpacity>
           </View>
@@ -338,7 +339,7 @@ export default function RecyclerDetailsScreen() {
                     {rev.author} · {rev.activityType}
                   </Text>
                   <View style={styles.ratingStars}>
-                    <Star size={11} color="#EAB308" fill="#EAB308" />
+                    <Star size={11} color={colors.rating} fill={colors.rating} />
                     <Text style={styles.ratingVal}>{rev.rating}.0</Text>
                   </View>
                 </View>
@@ -405,18 +406,18 @@ export default function RecyclerDetailsScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
   },
   container: {
     flex: 1,
     width: '100%',
-    backgroundColor: '#F4F6F8',
+    backgroundColor: colors.surfaceSunken,
   },
   topWhiteNav: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     paddingHorizontal: 16,
     paddingVertical: 12,
     zIndex: 10,
@@ -458,8 +459,8 @@ const styles = StyleSheet.create({
   },
   subHeaderTitle: {
     fontSize: 18,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   scrollContent: {
     paddingHorizontal: 16,
@@ -467,11 +468,11 @@ const styles = StyleSheet.create({
     paddingBottom: 120,
   },
   heroCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 20,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginBottom: 14,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -488,8 +489,8 @@ const styles = StyleSheet.create({
   },
   recyclerName: {
     fontSize: 22,
-    fontWeight: '900',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginBottom: 10,
   },
   badgesRow: {
@@ -502,15 +503,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     paddingHorizontal: 9,
     paddingVertical: 5,
-    borderRadius: 14,
+    borderRadius: 16,
   },
   lightGreenBadgeText: {
     fontSize: 11.5,
-    fontWeight: '700',
-    color: '#15803D',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   statsRow: {
     flexDirection: 'row',
@@ -519,13 +520,13 @@ const styles = StyleSheet.create({
   },
   statBox: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.surfaceSunken,
     borderRadius: 12,
     paddingVertical: 12,
     paddingHorizontal: 6,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#F1F5F9',
+    borderColor: colors.border,
   },
   statRatingRow: {
     flexDirection: 'row',
@@ -534,18 +535,19 @@ const styles = StyleSheet.create({
   },
   statValueBold: {
     fontSize: 15,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   statLabelMuted: {
     fontSize: 11,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   completedProofText: {
     fontSize: 12.5,
-    color: '#475569',
-    fontWeight: '500',
+    color: colors.inkMuted,
+    fontFamily: fonts.interMedium,
     marginBottom: 14,
   },
   contactRow: {
@@ -562,13 +564,13 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 24,
     borderWidth: 1.5,
-    borderColor: '#2D6A2E',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.action,
+    backgroundColor: colors.surface,
   },
   pillContactBtnText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   privacyRow: {
     flexDirection: 'row',
@@ -578,27 +580,28 @@ const styles = StyleSheet.create({
   },
   privacyText: {
     fontSize: 11,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   sectionCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginBottom: 14,
   },
   sectionTitle: {
     fontSize: 16,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginBottom: 12,
   },
   rateHighlightRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#F1F8EE',
+    backgroundColor: colors.brandWash,
     padding: 12,
     borderRadius: 12,
     borderWidth: 1,
@@ -611,48 +614,48 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   highlightName: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   yourItemTag: {
-    backgroundColor: '#2D6A2E',
+    backgroundColor: colors.action,
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: 8,
   },
   yourItemTagText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontSize: 11,
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
   highlightEstimate: {
     fontSize: 12,
-    color: '#2D6A2E',
-    fontWeight: '600',
+    color: colors.action,
+    fontFamily: fonts.interSemiBold,
     marginTop: 2,
   },
   highlightRate: {
     fontSize: 17,
-    fontWeight: '900',
-    color: '#2D6A2E',
+    fontFamily: fonts.manropeBold,
+    color: colors.action,
   },
   otherRateRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: colors.border,
   },
   otherRateName: {
     fontSize: 13,
-    color: '#334155',
-    fontWeight: '500',
+    color: colors.neutralText,
+    fontFamily: fonts.interMedium,
   },
   otherRateValue: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   weighNotice: {
     flexDirection: 'row',
@@ -662,7 +665,8 @@ const styles = StyleSheet.create({
   },
   weighNoticeText: {
     fontSize: 11,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     flex: 1,
   },
   collectItem: {
@@ -670,18 +674,19 @@ const styles = StyleSheet.create({
   },
   collectTitle: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   collectSub: {
     fontSize: 12,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   serviceAreasText: {
     fontSize: 12,
-    color: '#2D6A2E',
-    fontWeight: '600',
+    color: colors.action,
+    fontFamily: fonts.interSemiBold,
     marginTop: 6,
   },
   hoursRow: {
@@ -691,12 +696,13 @@ const styles = StyleSheet.create({
   },
   hoursDay: {
     fontSize: 13,
-    color: '#334155',
+    fontFamily: fonts.interRegular,
+    color: colors.neutralText,
   },
   hoursTime: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   yardRow: {
     flexDirection: 'row',
@@ -706,12 +712,13 @@ const styles = StyleSheet.create({
   },
   yardAddress: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   yardDistrict: {
     fontSize: 11.5,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   openMapsBtn: {
@@ -720,15 +727,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: 12,
     borderWidth: 1.2,
-    borderColor: '#0F1E12',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.ink,
+    backgroundColor: colors.surface,
   },
   openMapsBtnText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   reviewHeaderRow: {
     flexDirection: 'row',
@@ -738,13 +745,13 @@ const styles = StyleSheet.create({
   },
   seeAllReviewsText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   reviewItem: {
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: colors.border,
   },
   reviewTopRow: {
     flexDirection: 'row',
@@ -753,8 +760,8 @@ const styles = StyleSheet.create({
   },
   reviewerName: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   ratingStars: {
     flexDirection: 'row',
@@ -763,12 +770,13 @@ const styles = StyleSheet.create({
   },
   ratingVal: {
     fontSize: 11,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   reviewComment: {
     fontSize: 12,
-    color: '#475569',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     lineHeight: 16,
   },
   stickyFooter: {
@@ -776,9 +784,9 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: colors.border,
     paddingHorizontal: 16,
     paddingVertical: 14,
     shadowColor: '#000',
@@ -789,26 +797,28 @@ const styles = StyleSheet.create({
   },
   footerWarningText: {
     fontSize: 11.5,
-    color: '#92400E',
+    fontFamily: fonts.interRegular,
+    color: colors.pendingText,
     marginBottom: 8,
     textAlign: 'center',
   },
   footerPickupText: {
     fontSize: 11.5,
-    color: '#15803D',
+    fontFamily: fonts.interRegular,
+    color: colors.action,
     marginBottom: 8,
     textAlign: 'center',
   },
   primaryActionBtn: {
-    backgroundColor: '#0F1E12',
+    backgroundColor: colors.ink,
     paddingVertical: 14,
-    borderRadius: 14,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },
   primaryActionBtnText: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '800',
+    color: colors.onAction,
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
   },
 });

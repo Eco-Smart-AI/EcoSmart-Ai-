@@ -3,11 +3,34 @@ import { Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { View, StyleSheet, Platform } from 'react-native';
+import { useFonts } from 'expo-font';
+// Import each weight on its own so only these 6 font files ship with the app.
+import { Manrope_700Bold } from '@expo-google-fonts/manrope/700Bold';
+import { Manrope_800ExtraBold } from '@expo-google-fonts/manrope/800ExtraBold';
+import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
+import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
+import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
+import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
 import '../i18n';
+import { colors, layout } from '@/theme';
 
 export default function RootLayout() {
   const pathname = usePathname();
   const isAdminRoute = pathname?.startsWith('/admin');
+  const [fontsLoaded, fontError] = useFonts({
+    Manrope_700Bold,
+    Manrope_800ExtraBold,
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+  });
+
+  // Wait for Manrope + Inter so screens don't flash in the default font.
+  // If the fonts fail to load, carry on with the system font rather than a blank app.
+  if (!fontsLoaded && !fontError) {
+    return <View style={styles.fontLoading} />;
+  }
 
   return (
     <SafeAreaProvider>
@@ -24,33 +47,34 @@ export default function RootLayout() {
 }
 
 const styles = StyleSheet.create({
+  fontLoading: { flex: 1, backgroundColor: colors.surface },
   webBackground: {
     flex: 1,
-    backgroundColor: Platform.OS === 'web' ? '#EDF2F7' : '#FFFFFF',
+    backgroundColor: Platform.OS === 'web' ? colors.canvas : colors.surface,
     alignItems: Platform.OS === 'web' ? 'center' : 'stretch',
     justifyContent: 'flex-start',
     width: '100%',
     minHeight: '100%',
   },
   adminWebBackground: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.surfaceSunken,
     alignItems: 'stretch',
   },
   phoneContainer: {
     flex: 1,
     width: '100%',
     minHeight: '100%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     ...(Platform.OS === 'web'
       ? {
-          maxWidth: 440,
+          maxWidth: layout.appMaxWidth,
           shadowColor: '#000',
           shadowOffset: { width: 0, height: 4 },
           shadowOpacity: 0.12,
           shadowRadius: 20,
           borderLeftWidth: 1,
           borderRightWidth: 1,
-          borderColor: '#E2E8F0',
+          borderColor: colors.border,
         }
       : {}),
   },
@@ -61,7 +85,7 @@ const styles = StyleSheet.create({
           borderLeftWidth: 0,
           borderRightWidth: 0,
           shadowOpacity: 0,
-          backgroundColor: '#F8FAFC',
+          backgroundColor: colors.surfaceSunken,
         }
       : {}),
   },

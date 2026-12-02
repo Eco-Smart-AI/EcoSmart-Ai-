@@ -8,6 +8,7 @@ import {
   Pressable,
 } from 'react-native';
 import { AlertTriangle, X, Check, MessageSquare, PhoneCall, Scale } from 'lucide-react-native';
+import { colors, fonts } from '@/theme';
 
 interface Props {
   visible: boolean;
@@ -50,12 +51,12 @@ export const DisputeSheet: React.FC<Props> = ({
           <View style={styles.headerRow}>
             <View style={styles.iconWithTitle}>
               <View style={styles.iconCircle}>
-                <AlertTriangle size={18} color="#B45309" />
+                <AlertTriangle size={18} color={colors.pendingText} />
               </View>
               <Text style={styles.title}>Something's wrong</Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <X size={20} color="#64748B" />
+              <X size={20} color={colors.inkMuted} />
             </TouchableOpacity>
           </View>
 
@@ -117,7 +118,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   sheet: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     paddingHorizontal: 20,
@@ -128,7 +129,7 @@ const styles = StyleSheet.create({
   handle: {
     width: 40,
     height: 4,
-    backgroundColor: '#CBD5E1',
+    backgroundColor: colors.border,
     borderRadius: 2,
     alignSelf: 'center',
     marginBottom: 12,
@@ -148,21 +149,22 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: colors.pendingBg,
     alignItems: 'center',
     justifyContent: 'center',
   },
   title: {
     fontSize: 18,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   closeBtn: {
     padding: 6,
   },
   desc: {
     fontSize: 13,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     lineHeight: 18,
     marginBottom: 16,
   },
@@ -177,53 +179,53 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 12,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
   issueItemActive: {
-    borderColor: '#2D6A2E',
-    backgroundColor: '#F1F8EE',
+    borderColor: colors.action,
+    backgroundColor: colors.brandWash,
   },
   radioCircle: {
     width: 18,
     height: 18,
     borderRadius: 9,
     borderWidth: 2,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   radioCircleActive: {
-    borderColor: '#2D6A2E',
+    borderColor: colors.action,
   },
   radioDot: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#2D6A2E',
+    backgroundColor: colors.action,
   },
   issueText: {
     fontSize: 13,
-    color: '#334155',
+    color: colors.neutralText,
     flex: 1,
-    fontWeight: '500',
+    fontFamily: fonts.interMedium,
   },
   issueTextActive: {
-    color: '#0F1E12',
-    fontWeight: '700',
+    color: colors.ink,
+    fontFamily: fonts.interSemiBold,
   },
   submitBtn: {
-    backgroundColor: '#0F1E12',
+    backgroundColor: colors.ink,
     paddingVertical: 14,
-    borderRadius: 14,
+    borderRadius: 16,
     alignItems: 'center',
   },
   submitBtnDisabled: {
-    backgroundColor: '#94A3B8',
+    backgroundColor: colors.disabled,
   },
   submitBtnText: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#FFFFFF',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
 });

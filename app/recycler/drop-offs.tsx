@@ -15,6 +15,7 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
+import { colors, fonts } from '@/theme';
 
 export default function RecyclerDropOffsScreen() {
   const router = useRouter();
@@ -33,7 +34,7 @@ export default function RecyclerDropOffsScreen() {
           onPress={() => router.push('/recycler/requests' as any)}
           style={styles.backBtn}
         >
-          <ArrowLeft size={20} color="#1F2937" />
+          <ArrowLeft size={20} color={colors.ink} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Drop-offs today</Text>
       </View>
@@ -55,7 +56,7 @@ export default function RecyclerDropOffsScreen() {
           </View>
 
           <View style={styles.timeTagRow}>
-            <Clock size={14} color="#D97706" />
+            <Clock size={14} color={colors.pendingText} />
             <Text style={styles.timeTagText}>On the way · about 2:30pm</Text>
           </View>
 
@@ -80,8 +81,8 @@ export default function RecyclerDropOffsScreen() {
           </View>
 
           <View style={styles.timeTagRow}>
-            <Clock size={14} color="#6B7280" />
-            <Text style={[styles.timeTagText, { color: '#6B7280' }]}>Coming this afternoon</Text>
+            <Clock size={14} color={colors.inkMuted} />
+            <Text style={[styles.timeTagText, { color: colors.inkMuted }]}>Coming this afternoon</Text>
           </View>
 
           <TouchableOpacity
@@ -94,7 +95,7 @@ export default function RecyclerDropOffsScreen() {
 
         {/* Footer tip */}
         <View style={styles.footerNoteRow}>
-          <Info size={14} color="#6B7280" />
+          <Info size={14} color={colors.inkMuted} />
           <Text style={styles.footerNoteText}>
             Money for each drop-off is already set aside from your wallet.
           </Text>
@@ -110,24 +111,24 @@ export default function RecyclerDropOffsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFCF8',
+    backgroundColor: colors.surfaceSunken,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: colors.border,
   },
   backBtn: {
     padding: 6,
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: '800',
-    color: '#111827',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginLeft: 12,
   },
   scrollContent: {
@@ -136,20 +137,21 @@ const styles = StyleSheet.create({
   },
   mainTitle: {
     fontSize: 22,
-    fontWeight: '800',
-    color: '#111827',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   mainSub: {
-    fontSize: 14,
-    color: '#6B7280',
+    fontSize: 15,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 4,
     marginBottom: 16,
   },
   dropOffCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
     padding: 16,
     marginBottom: 14,
   },
@@ -161,23 +163,24 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#E8F5E9',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarText: {
     fontSize: 16,
-    fontWeight: '700',
-    color: '#2E7D32',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   personName: {
     fontSize: 16,
-    fontWeight: '700',
-    color: '#111827',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   wasteDetail: {
     fontSize: 13,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   timeTagRow: {
@@ -188,34 +191,34 @@ const styles = StyleSheet.create({
   },
   timeTagText: {
     fontSize: 13,
-    fontWeight: '600',
-    color: '#D97706',
+    fontFamily: fonts.interSemiBold,
+    color: colors.pendingText,
   },
   primaryWeighBtn: {
-    backgroundColor: '#2E7D32',
+    backgroundColor: colors.action,
     paddingVertical: 13,
-    borderRadius: 10,
+    borderRadius: 12,
     alignItems: 'center',
     marginTop: 16,
   },
   primaryWeighBtnText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
   outlineHereBtn: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: colors.border,
     paddingVertical: 13,
-    borderRadius: 10,
+    borderRadius: 12,
     alignItems: 'center',
     marginTop: 16,
   },
   outlineHereBtnText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#374151',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.neutralText,
   },
   footerNoteRow: {
     flexDirection: 'row',
@@ -226,7 +229,8 @@ const styles = StyleSheet.create({
   },
   footerNoteText: {
     fontSize: 12,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     flex: 1,
   },
 });

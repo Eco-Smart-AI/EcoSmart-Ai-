@@ -25,6 +25,7 @@ import {
 import { AppHeader } from '../../components/common/AppHeader';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
 import { DropOffStepper, DropOffStage } from '../../components/dropoff/DropOffStepper';
+import { colors, fonts } from '@/theme';
 
 export default function DropOffScreen() {
   const router = useRouter();
@@ -129,7 +130,7 @@ export default function DropOffScreen() {
               <Text style={styles.escrowAmount}>₦450</Text>
             </View>
             <View style={styles.escrowShield}>
-              <ShieldCheck size={26} color="#2D6A2E" />
+              <ShieldCheck size={26} color={colors.action} />
             </View>
           </View>
           <Text style={styles.escrowSubtext}>Paid after weighing and your code</Text>
@@ -140,7 +141,7 @@ export default function DropOffScreen() {
           <View style={styles.liveNavCard}>
             <View style={styles.liveNavHeader}>
               <View style={styles.liveNavLeft}>
-                <Navigation size={18} color="#2D6A2E" />
+                <Navigation size={18} color={colors.action} />
                 <Text style={styles.liveNavTitle}>Heading to Kubwa Green Hub</Text>
               </View>
               <View style={styles.liveNavEtaBadge}>
@@ -164,7 +165,7 @@ export default function DropOffScreen() {
               onPress={handleOpenMaps}
               activeOpacity={0.7}
             >
-              <MapPin size={16} color="#2D6A2E" />
+              <MapPin size={16} color={colors.action} />
               <Text style={styles.openMapText}>Open in Maps</Text>
             </TouchableOpacity>
           </View>
@@ -175,11 +176,11 @@ export default function DropOffScreen() {
           <View style={styles.checklistCard}>
             <Text style={styles.checklistSectionTitle}>Before you go</Text>
             <View style={styles.checkItem}>
-              <CheckCircle2 size={18} color="#2D6A2E" />
+              <CheckCircle2 size={18} color={colors.action} />
               <Text style={styles.checkItemText}>Empty and rinse the bottles</Text>
             </View>
             <View style={styles.checkItem}>
-              <CheckCircle2 size={18} color="#2D6A2E" />
+              <CheckCircle2 size={18} color={colors.action} />
               <Text style={styles.checkItemText}>Keep caps in a separate bag</Text>
             </View>
           </View>
@@ -224,7 +225,7 @@ export default function DropOffScreen() {
             onPress={() => router.push('/chat/kubwa-green-hub')}
             activeOpacity={0.7}
           >
-            <MessageSquare size={16} color="#2D6A2E" />
+            <MessageSquare size={16} color={colors.action} />
             <Text style={styles.commPillText}>Chat</Text>
           </TouchableOpacity>
 
@@ -233,7 +234,7 @@ export default function DropOffScreen() {
             onPress={() => router.push('/call/kubwa-green-hub')}
             activeOpacity={0.7}
           >
-            <Phone size={16} color="#2D6A2E" />
+            <Phone size={16} color={colors.action} />
             <Text style={styles.commPillText}>Call</Text>
           </TouchableOpacity>
         </View>
@@ -265,7 +266,7 @@ export default function DropOffScreen() {
             onPress={() => router.push('/pickup/REQ-001')}
             activeOpacity={0.8}
           >
-            <Scale size={18} color="#FFFFFF" style={{ marginRight: 8 }} />
+            <Scale size={18} color={colors.onAction} style={{ marginRight: 8 }} />
             <Text style={styles.primaryBtnText}>See the weight and amount</Text>
           </TouchableOpacity>
         )}
@@ -276,7 +277,7 @@ export default function DropOffScreen() {
           onPress={() => router.push('/negotiation')}
           activeOpacity={0.7}
         >
-          <AlertCircle size={14} color="#64748B" />
+          <AlertCircle size={14} color={colors.inkMuted} />
           <Text style={styles.issueLinkText}>Issues or counter-rate offered?</Text>
         </TouchableOpacity>
       </ScrollView>
@@ -290,7 +291,7 @@ export default function DropOffScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.surfaceSunken,
   },
   demoBar: {
     flexDirection: 'row',
@@ -304,28 +305,28 @@ const styles = StyleSheet.create({
   },
   demoTitle: {
     fontSize: 12,
-    fontWeight: '700',
+    fontFamily: fonts.interSemiBold,
     color: '#1E3A8A',
   },
   demoPill: {
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: '#BFDBFE',
   },
   demoPillActive: {
-    backgroundColor: '#2D6A2E',
-    borderColor: '#2D6A2E',
+    backgroundColor: colors.action,
+    borderColor: colors.action,
   },
   demoPillText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontFamily: fonts.interSemiBold,
     color: '#1E3A8A',
   },
   demoPillTextActive: {
-    color: '#FFFFFF',
+    color: colors.onAction,
   },
   scrollContent: {
     padding: 18,
@@ -339,40 +340,41 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#2D6A2E',
-    backgroundColor: '#EAF5EA',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
+    backgroundColor: colors.brandTint,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 8,
   },
   reqCode: {
     fontSize: 13,
-    fontWeight: '600',
-    color: '#64748B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
   },
   titleSection: {
     marginBottom: 16,
   },
   mainTitle: {
     fontSize: 22,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginBottom: 6,
     letterSpacing: -0.3,
   },
   subTitle: {
-    fontSize: 14,
-    color: '#475569',
+    fontSize: 15,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     lineHeight: 20,
   },
   escrowCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   escrowRow: {
     flexDirection: 'row',
@@ -382,30 +384,31 @@ const styles = StyleSheet.create({
   },
   escrowLabel: {
     fontSize: 12,
-    fontWeight: '600',
-    color: '#64748B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
     marginBottom: 2,
   },
   escrowAmount: {
     fontSize: 26,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   escrowShield: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   escrowSubtext: {
     fontSize: 12,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   liveNavCard: {
     backgroundColor: '#F0F9FF',
-    borderRadius: 14,
+    borderRadius: 16,
     padding: 14,
     marginBottom: 16,
     borderWidth: 1,
@@ -424,7 +427,7 @@ const styles = StyleSheet.create({
   },
   liveNavTitle: {
     fontSize: 13,
-    fontWeight: '700',
+    fontFamily: fonts.interSemiBold,
     color: '#0369A1',
   },
   liveNavEtaBadge: {
@@ -434,25 +437,26 @@ const styles = StyleSheet.create({
     backgroundColor: '#E0F2FE',
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   liveNavEtaText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontFamily: fonts.interSemiBold,
     color: '#0369A1',
   },
   liveNavDistance: {
     fontSize: 12,
+    fontFamily: fonts.interRegular,
     color: '#0284C7',
     marginLeft: 26,
   },
   yardCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   yardTopRow: {
     flexDirection: 'row',
@@ -465,13 +469,14 @@ const styles = StyleSheet.create({
   },
   yardName: {
     fontSize: 16,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
     marginBottom: 4,
   },
   yardAddress: {
     fontSize: 13,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     lineHeight: 18,
   },
   openMapBtn: {
@@ -480,26 +485,26 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingVertical: 6,
     paddingHorizontal: 10,
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     borderRadius: 12,
   },
   openMapText: {
     fontSize: 11,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   checklistCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   checklistSectionTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
     marginBottom: 12,
   },
   checkItem: {
@@ -510,16 +515,16 @@ const styles = StyleSheet.create({
   },
   checkItemText: {
     fontSize: 13,
-    color: '#334155',
-    fontWeight: '500',
+    color: colors.neutralText,
+    fontFamily: fonts.interMedium,
   },
   yardStepsCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   yardStepRow: {
     flexDirection: 'row',
@@ -530,24 +535,24 @@ const styles = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   yardStepNumText: {
     fontSize: 12,
-    fontWeight: '800',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   yardStepText: {
     fontSize: 13,
-    fontWeight: '600',
-    color: '#1E293B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
     flex: 1,
   },
   yardStepDivider: {
     height: 1,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.border,
     marginVertical: 12,
   },
   commRow: {
@@ -562,24 +567,24 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1.5,
-    borderColor: '#2D6A2E',
+    borderColor: colors.action,
     borderRadius: 24,
   },
   commPillText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   primaryBtn: {
-    backgroundColor: '#2D6A2E',
+    backgroundColor: colors.action,
     paddingVertical: 15,
     borderRadius: 26,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#2D6A2E',
+    shadowColor: colors.action,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 8,
@@ -587,9 +592,9 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   primaryBtnText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
   issueLink: {
     flexDirection: 'row',
@@ -600,8 +605,8 @@ const styles = StyleSheet.create({
   },
   issueLinkText: {
     fontSize: 12,
-    fontWeight: '600',
-    color: '#64748B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
     textDecorationLine: 'underline',
   },
 });

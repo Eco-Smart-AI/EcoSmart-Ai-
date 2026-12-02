@@ -14,6 +14,7 @@ import {
   NIGERIAN_WASTE_HEURISTICS,
   submitCustomNigerianLabel,
 } from '../../services/wasteAiService';
+import { colors, fonts } from '@/theme';
 
 export interface WasteCategory {
   id: string;
@@ -140,7 +141,7 @@ export const CorrectionSheet: React.FC<Props> = ({
               </Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <X size={20} color="#64748B" />
+              <X size={20} color={colors.inkMuted} />
             </TouchableOpacity>
           </View>
 
@@ -148,7 +149,7 @@ export const CorrectionSheet: React.FC<Props> = ({
             {/* NEW: Custom Nigerian Name Active-Learning Box */}
             <View style={styles.customNameBox}>
               <View style={styles.customNameHeader}>
-                <Sparkles size={15} color="#2D6A2E" />
+                <Sparkles size={15} color={colors.action} />
                 <Text style={styles.customNameTitle}>
                   Custom Nigerian Name (helps AI learn local terms)
                 </Text>
@@ -156,7 +157,7 @@ export const CorrectionSheet: React.FC<Props> = ({
               <TextInput
                 style={styles.customNameInput}
                 placeholder="e.g. Pure water nylon, Eva rubber, Maltina pan, Gongon..."
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor={colors.disabled}
                 value={customName}
                 onChangeText={setCustomName}
               />
@@ -173,7 +174,7 @@ export const CorrectionSheet: React.FC<Props> = ({
                       setSelectedId(chip.bucket);
                     }}
                   >
-                    <Tag size={11} color={customName === chip.label ? '#166534' : '#475569'} />
+                    <Tag size={11} color={customName === chip.label ? colors.action : colors.inkMuted} />
                     <Text
                       style={[
                         styles.nameChipText,
@@ -297,7 +298,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   sheet: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     paddingHorizontal: 20,
@@ -308,7 +309,7 @@ const styles = StyleSheet.create({
   handle: {
     width: 44,
     height: 5,
-    backgroundColor: '#CBD5E1',
+    backgroundColor: colors.border,
     borderRadius: 3,
     alignSelf: 'center',
     marginBottom: 14,
@@ -321,19 +322,20 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 19,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   subtitle: {
     fontSize: 12,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   closeBtn: {
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -341,10 +343,10 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   customNameBox: {
-    backgroundColor: '#F4FBF0',
-    borderRadius: 14,
+    backgroundColor: colors.brandWash,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#C8E6C9',
+    borderColor: colors.brandTint,
     padding: 12,
     marginBottom: 14,
   },
@@ -356,18 +358,19 @@ const styles = StyleSheet.create({
   },
   customNameTitle: {
     fontSize: 12,
-    fontWeight: '800',
-    color: '#1B431C',
+    fontFamily: fonts.interSemiBold,
+    color: colors.brandDeep,
   },
   customNameInput: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 10,
+    backgroundColor: colors.surface,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     paddingHorizontal: 12,
     paddingVertical: 9,
     fontSize: 13,
-    color: '#0F172A',
+    fontFamily: fonts.interRegular,
+    color: colors.ink,
   },
   chipsWrap: {
     flexDirection: 'row',
@@ -379,37 +382,37 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     paddingHorizontal: 9,
     paddingVertical: 5,
-    borderRadius: 14,
+    borderRadius: 16,
   },
   nameChipActive: {
-    backgroundColor: '#E6F4D7',
-    borderColor: '#2E7D32',
+    backgroundColor: colors.brandTint,
+    borderColor: colors.action,
   },
   nameChipText: {
     fontSize: 11,
-    color: '#475569',
-    fontWeight: '600',
+    color: colors.inkMuted,
+    fontFamily: fonts.interSemiBold,
   },
   nameChipTextActive: {
-    color: '#166534',
-    fontWeight: '700',
+    color: colors.action,
+    fontFamily: fonts.interSemiBold,
   },
   weightSection: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.surfaceSunken,
     padding: 14,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   sectionLabel: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#475569',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     marginBottom: 10,
@@ -423,29 +426,29 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   stepperBtnText: {
     fontSize: 22,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   stepperValueBox: {
     alignItems: 'center',
   },
   stepperValueText: {
     fontSize: 22,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   stepperSubtext: {
     fontSize: 12,
-    color: '#2D6A2E',
-    fontWeight: '700',
+    color: colors.action,
+    fontFamily: fonts.interSemiBold,
     marginTop: 2,
   },
   presetRow: {
@@ -455,25 +458,25 @@ const styles = StyleSheet.create({
   },
   presetBtn: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     paddingVertical: 6,
     borderRadius: 8,
     alignItems: 'center',
   },
   presetBtnActive: {
-    backgroundColor: '#E6F4D7',
-    borderColor: '#2E7D32',
+    backgroundColor: colors.brandTint,
+    borderColor: colors.action,
   },
   presetBtnText: {
     fontSize: 11,
-    fontWeight: '600',
-    color: '#475569',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
   },
   presetBtnTextActive: {
-    color: '#166534',
-    fontWeight: '800',
+    color: colors.action,
+    fontFamily: fonts.interSemiBold,
   },
   catList: {
     gap: 8,
@@ -483,14 +486,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: 12,
-    borderRadius: 14,
+    borderRadius: 16,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
   catCardSelected: {
-    borderColor: '#2D6A2E',
-    backgroundColor: '#F4FBF0',
+    borderColor: colors.action,
+    backgroundColor: colors.brandWash,
   },
   catLeft: {
     flexDirection: 'row',
@@ -503,47 +506,48 @@ const styles = StyleSheet.create({
     height: 20,
     borderRadius: 10,
     borderWidth: 2,
-    borderColor: '#94A3B8',
+    borderColor: colors.disabled,
     alignItems: 'center',
     justifyContent: 'center',
   },
   radioCircleSelected: {
-    borderColor: '#2D6A2E',
+    borderColor: colors.action,
   },
   radioInner: {
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: '#2D6A2E',
+    backgroundColor: colors.action,
   },
   catName: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   catNameSelected: {
-    color: '#1B431C',
+    color: colors.brandDeep,
   },
   catSub: {
     fontSize: 11,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   catRate: {
     fontSize: 13,
-    fontWeight: '800',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
     marginLeft: 8,
   },
   applyBtn: {
-    backgroundColor: '#2D6A2E',
+    backgroundColor: colors.action,
     paddingVertical: 15,
     borderRadius: 999,
     alignItems: 'center',
   },
   applyBtnText: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '800',
+    color: colors.onAction,
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
   },
 });

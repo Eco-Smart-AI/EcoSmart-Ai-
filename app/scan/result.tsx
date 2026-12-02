@@ -28,6 +28,7 @@ import { AppHeader } from '../../components/common/AppHeader';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
 import { CorrectionSheet, WasteCategory } from '../../components/scan/CorrectionSheet';
 import { calculateBottleToKgStats } from '../../services/wasteAiService';
+import { colors, fonts } from '@/theme';
 
 type ScanResultMode = 'recyclable' | 'not_sure' | 'not_recyclable' | 'not_collected_yet';
 
@@ -157,7 +158,7 @@ export default function ScanResultScreen() {
           <View>
             <View style={styles.headerRow}>
               <View style={styles.verifiedBadge}>
-                <Sparkles size={14} color="#2D6A2E" />
+                <Sparkles size={14} color={colors.action} />
                 <Text style={styles.verifiedBadgeText}>AI Identified · 98% match</Text>
               </View>
               <TouchableOpacity
@@ -165,14 +166,14 @@ export default function ScanResultScreen() {
                 onPress={() => router.push('/scan')}
                 activeOpacity={0.7}
               >
-                <RotateCcw size={14} color="#64748B" />
+                <RotateCcw size={14} color={colors.inkMuted} />
                 <Text style={styles.retakeSmallText}>Retake</Text>
               </TouchableOpacity>
             </View>
 
             <View style={styles.materialCard}>
               <View style={styles.materialIconCircle}>
-                <Scale size={28} color="#2D6A2E" />
+                <Scale size={28} color={colors.action} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.materialHeadline}>{material.title}</Text>
@@ -187,26 +188,26 @@ export default function ScanResultScreen() {
             {/* YOLOv8 Nano Trash Detection: Bottle Counter & How Many Make 1 kg */}
             <View
               style={{
-                backgroundColor: '#F4FBF0',
+                backgroundColor: colors.brandWash,
                 borderRadius: 16,
                 borderWidth: 1,
-                borderColor: '#C8E6C9',
+                borderColor: colors.brandTint,
                 padding: 14,
                 marginBottom: 14,
               }}
             >
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text style={{ fontSize: 12, fontWeight: '800', color: '#166534' }}>
+                <Text style={{ fontSize: 12, fontFamily: fonts.interSemiBold, color: colors.action }}>
                   YOLOv8 Nano Unit Counter → 1 kg Calculator
                 </Text>
-                <Text style={{ fontSize: 11, fontWeight: '700', color: '#2D6A2E' }}>
+                <Text style={{ fontSize: 11, fontFamily: fonts.interSemiBold, color: colors.action }}>
                   {yoloStats.unitsPer1Kg} {yoloStats.unitPlural} = 1 kg (₦{material.rate})
                 </Text>
               </View>
 
-              <Text style={{ fontSize: 13, color: '#1E293B', marginTop: 6, lineHeight: 19 }}>
-                Detected <Text style={{ fontWeight: '800' }}>{yoloStats.count} {yoloStats.unitLabel}</Text>{' '}
-                (~{yoloStats.unitWeightGrams}g each = <Text style={{ fontWeight: '800' }}>{material.weight} kg</Text>).{' '}
+              <Text style={{ fontSize: 13, fontFamily: fonts.interRegular, color: colors.ink, marginTop: 6, lineHeight: 19 }}>
+                Detected <Text style={{ fontFamily: fonts.interSemiBold }}>{yoloStats.count} {yoloStats.unitLabel}</Text>{' '}
+                (~{yoloStats.unitWeightGrams}g each = <Text style={{ fontFamily: fonts.interSemiBold }}>{material.weight} kg</Text>).{' '}
                 {yoloStats.neededFor1Kg > 0
                   ? `You need ${yoloStats.neededFor1Kg} more ${yoloStats.unitPlural} to make 1 kg (₦${material.rate}), or ${yoloStats.neededFor3KgPickup} more for a 3 kg home pickup.`
                   : `That equals ${(material.weight).toFixed(1)} kg at ₦${material.rate}/kg!`}
@@ -235,17 +236,17 @@ export default function ScanResultScreen() {
                         paddingVertical: 6,
                         paddingHorizontal: 6,
                         borderRadius: 8,
-                        backgroundColor: active ? '#2D6A2E' : '#FFFFFF',
+                        backgroundColor: active ? colors.action : colors.surface,
                         borderWidth: 1,
-                        borderColor: '#2D6A2E',
+                        borderColor: colors.action,
                         alignItems: 'center',
                       }}
                     >
                       <Text
                         style={{
-                          fontSize: 10,
-                          fontWeight: '700',
-                          color: active ? '#FFFFFF' : '#2D6A2E',
+                          fontSize: 11,
+                          fontFamily: fonts.interSemiBold,
+                          color: active ? colors.surface : colors.action,
                         }}
                       >
                         {preset.label}
@@ -272,11 +273,11 @@ export default function ScanResultScreen() {
             <View style={styles.checklistCard}>
               <Text style={styles.checklistTitle}>Quick checklist for top price</Text>
               <View style={styles.checkItem}>
-                <CheckCircle2 size={16} color="#2D6A2E" />
+                <CheckCircle2 size={16} color={colors.action} />
                 <Text style={styles.checkItemText}>Empty and rinse bottles</Text>
               </View>
               <View style={styles.checkItem}>
-                <CheckCircle2 size={16} color="#2D6A2E" />
+                <CheckCircle2 size={16} color={colors.action} />
                 <Text style={styles.checkItemText}>Keep caps in a separate bag</Text>
               </View>
             </View>
@@ -286,12 +287,12 @@ export default function ScanResultScreen() {
               onPress={() => setSheetVisible(true)}
               activeOpacity={0.7}
             >
-              <Edit3 size={15} color="#2D6A2E" />
+              <Edit3 size={15} color={colors.action} />
               <Text style={styles.changeLinkText}>Not right? Change it</Text>
             </TouchableOpacity>
 
             <View style={styles.escrowBanner}>
-              <ShieldCheck size={16} color="#2D6A2E" />
+              <ShieldCheck size={16} color={colors.action} />
               <Text style={styles.escrowBannerText}>
                 EcoSmart holds your payment safe in escrow until bottles are weighed.
               </Text>
@@ -303,7 +304,7 @@ export default function ScanResultScreen() {
               activeOpacity={0.8}
             >
               <Text style={styles.primaryCtaBtnText}>Find recyclers for this</Text>
-              <ArrowRight size={18} color="#FFFFFF" />
+              <ArrowRight size={18} color={colors.onAction} />
             </TouchableOpacity>
           </View>
         )}
@@ -314,11 +315,11 @@ export default function ScanResultScreen() {
         {resultMode === 'not_sure' && (
           <View>
             <View style={styles.notSureIconWrap}>
-              <HelpCircle size={38} color="#D97706" />
+              <HelpCircle size={38} color={colors.pendingText} />
             </View>
 
             <View style={styles.amberPillSelf}>
-              <AlertTriangle size={13} color="#B45309" />
+              <AlertTriangle size={13} color={colors.pendingText} />
               <Text style={styles.amberPillText}>Low light or blurry photo</Text>
             </View>
 
@@ -350,7 +351,7 @@ export default function ScanResultScreen() {
                   <Text style={styles.quickPickTitle}>Clear drink bottle (PET)</Text>
                   <Text style={styles.quickPickSub}>Water or soda bottle · ₦100–150/kg</Text>
                 </View>
-                <ArrowRight size={18} color="#2D6A2E" />
+                <ArrowRight size={18} color={colors.action} />
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -372,7 +373,7 @@ export default function ScanResultScreen() {
                   <Text style={styles.quickPickTitle}>Thick plastic container (HDPE)</Text>
                   <Text style={styles.quickPickSub}>Shampoo, detergent, jerrycan · ₦110–140/kg</Text>
                 </View>
-                <ArrowRight size={18} color="#2D6A2E" />
+                <ArrowRight size={18} color={colors.action} />
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -394,13 +395,13 @@ export default function ScanResultScreen() {
                   <Text style={styles.quickPickTitle}>Drink can (Aluminium)</Text>
                   <Text style={styles.quickPickSub}>Malt, soda, energy drink cans · ₦180–250/kg</Text>
                 </View>
-                <ArrowRight size={18} color="#2D6A2E" />
+                <ArrowRight size={18} color={colors.action} />
               </TouchableOpacity>
             </View>
 
             {/* Light tip */}
             <View style={styles.tipBoxAmber}>
-              <Sun size={16} color="#B45309" />
+              <Sun size={16} color={colors.pendingText} />
               <Text style={styles.tipBoxAmberText}>
                 Tip: Put one item on a plain surface and show the recycling triangle or label.
               </Text>
@@ -411,7 +412,7 @@ export default function ScanResultScreen() {
               onPress={() => router.push('/scan')}
               activeOpacity={0.8}
             >
-              <RotateCcw size={18} color="#FFFFFF" />
+              <RotateCcw size={18} color={colors.onAction} />
               <Text style={styles.primaryCtaBtnText}>Retake photo</Text>
             </TouchableOpacity>
           </View>
@@ -423,7 +424,7 @@ export default function ScanResultScreen() {
         {resultMode === 'not_recyclable' && (
           <View>
             <View style={styles.rejectIconWrap}>
-              <Ban size={40} color="#DC2626" />
+              <Ban size={40} color={colors.errorText} />
             </View>
 
             <View style={styles.redPillSelf}>
@@ -457,7 +458,7 @@ export default function ScanResultScreen() {
               onPress={() => router.push('/scan')}
               activeOpacity={0.8}
             >
-              <RotateCcw size={18} color="#FFFFFF" />
+              <RotateCcw size={18} color={colors.onAction} />
               <Text style={styles.primaryCtaBtnText}>Scan another item</Text>
             </TouchableOpacity>
           </View>
@@ -469,7 +470,7 @@ export default function ScanResultScreen() {
         {resultMode === 'not_collected_yet' && (
           <View>
             <View style={styles.notCollectedIconWrap}>
-              <Clock size={38} color="#2563EB" />
+              <Clock size={38} color={colors.focus} />
             </View>
 
             <View style={styles.bluePillSelf}>
@@ -504,12 +505,12 @@ export default function ScanResultScreen() {
               >
                 {notifySubscribed ? (
                   <>
-                    <Check size={14} color="#15803D" strokeWidth={2.8} />
+                    <Check size={14} color={colors.action} strokeWidth={2.8} />
                     <Text style={styles.notifyToggleTextDone}>Saved</Text>
                   </>
                 ) : (
                   <>
-                    <Bell size={14} color="#0F1E12" />
+                    <Bell size={14} color={colors.ink} />
                     <Text style={styles.notifyToggleText}>Notify me</Text>
                   </>
                 )}
@@ -521,7 +522,7 @@ export default function ScanResultScreen() {
               onPress={() => router.push('/scan')}
               activeOpacity={0.8}
             >
-              <RotateCcw size={18} color="#FFFFFF" />
+              <RotateCcw size={18} color={colors.onAction} />
               <Text style={styles.primaryCtaBtnText}>Scan another item</Text>
             </TouchableOpacity>
           </View>
@@ -546,7 +547,7 @@ export default function ScanResultScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.surfaceSunken,
   },
   demoBar: {
     backgroundColor: '#EFF6FF',
@@ -562,7 +563,7 @@ const styles = StyleSheet.create({
   },
   demoTitle: {
     fontSize: 12,
-    fontWeight: '700',
+    fontFamily: fonts.interSemiBold,
     color: '#1E3A8A',
     marginRight: 4,
   },
@@ -570,21 +571,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: '#BFDBFE',
   },
   demoPillActive: {
-    backgroundColor: '#2D6A2E',
-    borderColor: '#2D6A2E',
+    backgroundColor: colors.action,
+    borderColor: colors.action,
   },
   demoPillText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontFamily: fonts.interSemiBold,
     color: '#1E3A8A',
   },
   demoPillTextActive: {
-    color: '#FFFFFF',
+    color: colors.onAction,
   },
   scrollContent: {
     padding: 18,
@@ -600,15 +601,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#DCFCE7',
+    backgroundColor: colors.brandTint,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,
   },
   verifiedBadgeText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#166534',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   retakeSmallBtn: {
     flexDirection: 'row',
@@ -619,47 +620,48 @@ const styles = StyleSheet.create({
   },
   retakeSmallText: {
     fontSize: 12,
-    fontWeight: '600',
-    color: '#64748B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
   },
   materialCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginBottom: 14,
   },
   materialIconCircle: {
     width: 50,
     height: 50,
     borderRadius: 25,
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   materialHeadline: {
     fontSize: 18,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     letterSpacing: -0.2,
   },
   materialSubtype: {
     fontSize: 13,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   valuationCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 18,
     padding: 18,
     borderWidth: 1.5,
     borderColor: '#C7E4B2',
     marginBottom: 14,
-    shadowColor: '#2D6A2E',
+    shadowColor: colors.action,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.08,
     shadowRadius: 8,
@@ -667,8 +669,8 @@ const styles = StyleSheet.create({
   },
   valuationLabel: {
     fontSize: 12,
-    fontWeight: '600',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     marginBottom: 6,
@@ -681,36 +683,37 @@ const styles = StyleSheet.create({
   },
   valuationAmount: {
     fontSize: 34,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeExtraBold,
+    color: colors.ink,
   },
   weightBadge: {
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     paddingHorizontal: 12,
     paddingVertical: 5,
-    borderRadius: 14,
+    borderRadius: 16,
   },
   weightBadgeText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   valuationFormula: {
     fontSize: 13,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   checklistCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginBottom: 14,
   },
   checklistTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
     marginBottom: 10,
   },
   checkItem: {
@@ -721,7 +724,8 @@ const styles = StyleSheet.create({
   },
   checkItemText: {
     fontSize: 13,
-    color: '#334155',
+    fontFamily: fonts.interRegular,
+    color: colors.neutralText,
   },
   changeLink: {
     flexDirection: 'row',
@@ -732,44 +736,44 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   changeLinkText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
     textDecorationLine: 'underline',
   },
   escrowBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     borderRadius: 12,
     padding: 12,
     marginBottom: 20,
   },
   escrowBannerText: {
     fontSize: 12,
-    color: '#2D6A2E',
-    fontWeight: '500',
+    color: colors.action,
+    fontFamily: fonts.interMedium,
     flex: 1,
   },
   primaryCtaBtn: {
-    backgroundColor: '#2D6A2E',
+    backgroundColor: colors.action,
     paddingVertical: 15,
     borderRadius: 26,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    shadowColor: '#2D6A2E',
+    shadowColor: colors.action,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 8,
     elevation: 4,
   },
   primaryCtaBtnText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
 
   /* Not Sure / Not Recyclable / Not Collected Yet Shared Styles */
@@ -777,7 +781,7 @@ const styles = StyleSheet.create({
     width: 68,
     height: 68,
     borderRadius: 34,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: colors.pendingBg,
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',
@@ -799,7 +803,7 @@ const styles = StyleSheet.create({
     width: 68,
     height: 68,
     borderRadius: 34,
-    backgroundColor: '#FEE2E2',
+    backgroundColor: colors.errorBg,
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',
@@ -811,7 +815,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'center',
     gap: 6,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: colors.pendingBg,
     paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 12,
@@ -819,12 +823,12 @@ const styles = StyleSheet.create({
   },
   amberPillText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#B45309',
+    fontFamily: fonts.interSemiBold,
+    color: colors.pendingText,
   },
   redPillSelf: {
     alignSelf: 'center',
-    backgroundColor: '#FEE2E2',
+    backgroundColor: colors.errorBg,
     paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 12,
@@ -832,8 +836,8 @@ const styles = StyleSheet.create({
   },
   redPillText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#DC2626',
+    fontFamily: fonts.interSemiBold,
+    color: colors.errorText,
   },
   bluePillSelf: {
     alignSelf: 'center',
@@ -845,19 +849,20 @@ const styles = StyleSheet.create({
   },
   bluePillText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#1D4ED8',
+    fontFamily: fonts.interSemiBold,
+    color: colors.focus,
   },
   rejectTitle: {
     fontSize: 22,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     textAlign: 'center',
     marginBottom: 6,
   },
   rejectSubhead: {
-    fontSize: 14,
-    color: '#475569',
+    fontSize: 15,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
     lineHeight: 20,
     marginBottom: 20,
@@ -868,35 +873,36 @@ const styles = StyleSheet.create({
   },
   quickPickLabel: {
     fontSize: 11,
-    fontWeight: '800',
-    color: '#64748B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
     letterSpacing: 0.6,
     marginBottom: 2,
   },
   quickPickCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   quickPickTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
     marginBottom: 2,
   },
   quickPickSub: {
     fontSize: 12,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   tipBoxAmber: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#FFFBEB',
+    backgroundColor: colors.pendingBg,
     borderWidth: 1,
     borderColor: '#FDE68A',
     borderRadius: 12,
@@ -905,32 +911,34 @@ const styles = StyleSheet.create({
   },
   tipBoxAmberText: {
     fontSize: 12.5,
-    color: '#92400E',
+    fontFamily: fonts.interRegular,
+    color: colors.pendingText,
     lineHeight: 18,
     flex: 1,
   },
   rejectReasonsCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginBottom: 14,
   },
   rejectSectionTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
     marginBottom: 10,
   },
   rejectReasonItem: {
     fontSize: 13,
-    color: '#475569',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     lineHeight: 19,
     marginBottom: 8,
   },
   properDisposalCard: {
-    backgroundColor: '#FFFBEB',
+    backgroundColor: colors.pendingBg,
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
@@ -938,14 +946,15 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   properDisposalTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#92400E',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.pendingText,
     marginBottom: 6,
   },
   properDisposalText: {
     fontSize: 13,
-    color: '#B45309',
+    fontFamily: fonts.interRegular,
+    color: colors.pendingText,
     lineHeight: 19,
   },
   notifyCard: {
@@ -960,13 +969,14 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   notifyCardTitle: {
-    fontSize: 14,
-    fontWeight: '700',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
     color: '#1E3A8A',
     marginBottom: 4,
   },
   notifyCardSub: {
     fontSize: 12,
+    fontFamily: fonts.interRegular,
     color: '#1E40AF',
     lineHeight: 17,
   },
@@ -974,7 +984,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 12,
@@ -982,17 +992,17 @@ const styles = StyleSheet.create({
     borderColor: '#93C5FD',
   },
   notifyToggleBtnDone: {
-    backgroundColor: '#DCFCE7',
+    backgroundColor: colors.brandTint,
     borderColor: '#86EFAC',
   },
   notifyToggleText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   notifyToggleTextDone: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#15803D',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
 });

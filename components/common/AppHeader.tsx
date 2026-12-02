@@ -1,9 +1,10 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Image } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Globe, ArrowLeft, Bell } from 'lucide-react-native';
+import { Globe, ArrowLeft, Bell, ChevronDown } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import Svg, { Path } from 'react-native-svg';
+import { colors, fonts } from '@/theme';
 
 interface Props {
   onOpenLanguage?: () => void;
@@ -36,7 +37,7 @@ export const AppHeader: React.FC<Props> = ({
               activeOpacity={0.7}
               accessibilityLabel="Go back"
             >
-              <ArrowLeft size={20} color="#0F1E12" strokeWidth={2.4} />
+              <ArrowLeft size={20} color={colors.ink} strokeWidth={2.4} />
             </TouchableOpacity>
           )}
           <TouchableOpacity
@@ -59,7 +60,7 @@ export const AppHeader: React.FC<Props> = ({
             activeOpacity={0.7}
             accessibilityLabel="Notifications"
           >
-            <Bell size={21} color="#0F1E12" strokeWidth={2} />
+            <Bell size={21} color={colors.ink} strokeWidth={2} />
           </TouchableOpacity>
         ) : rightAction === 'lang' && onOpenLanguage ? (
           <TouchableOpacity
@@ -68,8 +69,9 @@ export const AppHeader: React.FC<Props> = ({
             activeOpacity={0.7}
             accessibilityLabel="Select language"
           >
-            <Globe size={15} color="#1E293B" />
-            <Text style={styles.langPillText}>{currentLangLabel} ⌵</Text>
+            <Globe size={16} color={colors.inkMuted} />
+            <Text style={styles.langPillText}>{currentLangLabel}</Text>
+            <ChevronDown size={14} color={colors.inkMuted} />
           </TouchableOpacity>
         ) : null}
       </View>
@@ -77,10 +79,10 @@ export const AppHeader: React.FC<Props> = ({
       {/* 2. Small Green Tint Wave Strip directly under the white nav */}
       {showWave && (
         <View style={styles.waveContainer} pointerEvents="none">
-          <Svg width="100%" height={22} viewBox="0 0 400 22" preserveAspectRatio="none">
+          <Svg width="100%" height={26} viewBox="0 0 400 22" preserveAspectRatio="none">
             <Path
               d="M 0,0 L 400,0 L 400,10 C 310,20 210,5 120,16 C 60,22 0,11 0,11 Z"
-              fill="#E6F4D7"
+              fill={colors.brandTint}
             />
           </Svg>
         </View>
@@ -92,16 +94,17 @@ export const AppHeader: React.FC<Props> = ({
 const styles = StyleSheet.create({
   headerWrapper: {
     width: '100%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     zIndex: 20,
   },
   navBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: '#FFFFFF',
+    height: 60,
+    paddingLeft: 16,
+    paddingRight: 4,
+    backgroundColor: colors.surface,
   },
   leftRow: {
     flexDirection: 'row',
@@ -121,35 +124,34 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   brandLogoImage: {
-    width: 120,
-    height: 32,
+    width: 112,
+    height: 29,
   },
   langPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 11,
-    paddingVertical: 6,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#FFFFFF',
+    gap: 4,
+    height: 36,
+    paddingHorizontal: 8,
+    marginRight: 12,
+    borderRadius: 999,
   },
   langPillText: {
     fontSize: 13,
-    fontWeight: '600',
-    color: '#1E293B',
+    lineHeight: 18,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   bellBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
   waveContainer: {
     width: '100%',
-    height: 22,
+    height: 26,
     backgroundColor: 'transparent',
   },
 });

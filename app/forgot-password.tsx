@@ -15,6 +15,7 @@ import { Lock, Mail, AlertCircle, ArrowLeft } from 'lucide-react-native';
 import { TopGreenWave } from '../components/common/TopGreenWave';
 import { AppHeader } from '../components/common/AppHeader';
 import { LanguageBottomSheet } from '../components/sheets/LanguageBottomSheet';
+import { colors, fonts } from '@/theme';
 
 export default function ForgotPasswordScreen() {
   const router = useRouter();
@@ -61,7 +62,7 @@ export default function ForgotPasswordScreen() {
         {/* Lock Icon Circle */}
         <View style={styles.iconCircleWrapper}>
           <View style={styles.iconCircle}>
-            <Lock size={28} color="#2D6A2E" />
+            <Lock size={28} color={colors.action} />
           </View>
         </View>
 
@@ -123,7 +124,7 @@ export default function ForgotPasswordScreen() {
                 <TextInput
                   style={[styles.phoneTextInput, hasError && styles.textInputError]}
                   placeholder="803 000 0000"
-                  placeholderTextColor="#94A3B8"
+                  placeholderTextColor={colors.disabled}
                   keyboardType="phone-pad"
                   value={phoneNumber}
                   onChangeText={(val) => {
@@ -131,12 +132,12 @@ export default function ForgotPasswordScreen() {
                     if (hasError) setHasError(false);
                   }}
                 />
-                {hasError && <AlertCircle size={18} color="#B91C1C" />}
+                {hasError && <AlertCircle size={18} color={colors.errorText} />}
               </View>
 
               {hasError ? (
                 <View style={styles.errorRow}>
-                  <AlertCircle size={14} color="#B91C1C" />
+                  <AlertCircle size={14} color={colors.errorText} />
                   <Text style={styles.errorText}>
                     {t('forgotPassword.notFoundError')}
                   </Text>
@@ -151,11 +152,11 @@ export default function ForgotPasswordScreen() {
             <View style={styles.inputGroup}>
               <Text style={styles.inputLabel}>{t('forgotPassword.emailLabel')}</Text>
               <View style={[styles.inputBox, hasError && styles.inputBoxError]}>
-                <Mail size={18} color={hasError ? '#B91C1C' : '#94A3B8'} />
+                <Mail size={18} color={hasError ? colors.errorText : colors.disabled} />
                 <TextInput
                   style={[styles.textInput, hasError && styles.textInputError]}
                   placeholder={t('forgotPassword.emailPlaceholder')}
-                  placeholderTextColor="#94A3B8"
+                  placeholderTextColor={colors.disabled}
                   keyboardType="email-address"
                   autoCapitalize="none"
                   value={emailAddress}
@@ -164,12 +165,12 @@ export default function ForgotPasswordScreen() {
                     if (hasError) setHasError(false);
                   }}
                 />
-                {hasError && <AlertCircle size={18} color="#B91C1C" />}
+                {hasError && <AlertCircle size={18} color={colors.errorText} />}
               </View>
 
               {hasError && (
                 <View style={styles.errorRow}>
-                  <AlertCircle size={14} color="#B91C1C" />
+                  <AlertCircle size={14} color={colors.errorText} />
                   <Text style={styles.errorText}>
                     {t('forgotPassword.notFoundError')}
                   </Text>
@@ -213,7 +214,7 @@ export default function ForgotPasswordScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     position: 'relative',
   },
   scrollContent: {
@@ -228,7 +229,7 @@ const styles = StyleSheet.create({
     width: 66,
     height: 66,
     borderRadius: 33,
-    backgroundColor: '#E8F5E9',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -239,25 +240,26 @@ const styles = StyleSheet.create({
   },
   mainTitle: {
     fontSize: 26,
-    fontWeight: '800',
-    color: '#133E1A',
+    fontFamily: fonts.manropeBold,
+    color: colors.brandDeep,
     textAlign: 'center',
     marginBottom: 6,
     letterSpacing: -0.4,
   },
   subTitle: {
     fontSize: 15,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
     lineHeight: 22,
   },
   tabContainer: {
     flexDirection: 'row',
     width: '90%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     padding: 4,
     marginBottom: 20,
   },
@@ -266,26 +268,26 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 20,
+    borderRadius: 16,
   },
   tabBtnActive: {
-    backgroundColor: '#2D6A2E',
+    backgroundColor: colors.action,
   },
   tabBtnText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#64748B',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
   },
   tabBtnTextActive: {
-    color: '#FFFFFF',
+    color: colors.onAction,
   },
   formCard: {
     width: '90%',
     padding: 22,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.04,
@@ -296,68 +298,71 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   inputLabel: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
     marginBottom: 8,
   },
   phoneInputBox: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1.2,
-    borderColor: '#2D6A2E',
-    borderRadius: 14,
+    borderColor: colors.action,
+    borderRadius: 16,
     paddingHorizontal: 14,
     height: 52,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
   },
   inputBox: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1.2,
-    borderColor: '#E2E8F0',
-    borderRadius: 14,
+    borderColor: colors.border,
+    borderRadius: 16,
     paddingHorizontal: 14,
     height: 52,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     gap: 10,
   },
   inputBoxError: {
-    borderColor: '#DC2626',
-    backgroundColor: '#FFF5F5',
+    borderColor: colors.errorText,
+    backgroundColor: colors.errorBg,
   },
   countryPrefixRow: {
     marginRight: 10,
   },
   countryCodeText: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   prefixDivider: {
     width: 1,
     height: 24,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: colors.border,
     marginRight: 12,
   },
   phoneTextInput: {
     flex: 1,
     fontSize: 15,
-    color: '#0F1E12',
+    fontFamily: fonts.interRegular,
+    color: colors.ink,
     height: '100%',
   },
   textInput: {
     flex: 1,
     fontSize: 15,
-    color: '#0F1E12',
+    fontFamily: fonts.interRegular,
+    color: colors.ink,
     height: '100%',
   },
   textInputError: {
-    color: '#B91C1C',
+    color: colors.errorText,
   },
   helperText: {
     fontSize: 12,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 6,
   },
   errorRow: {
@@ -368,15 +373,15 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontSize: 12,
-    color: '#B91C1C',
+    color: colors.errorText,
     flex: 1,
-    fontWeight: '500',
+    fontFamily: fonts.interMedium,
     lineHeight: 16,
   },
   sendBtn: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.surfaceSunken,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     height: 52,
     borderRadius: 26,
     alignItems: 'center',
@@ -384,9 +389,9 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   sendBtnText: {
-    color: '#1E293B',
+    color: colors.ink,
     fontSize: 16,
-    fontWeight: '700',
+    fontFamily: fonts.interSemiBold,
   },
   signInRow: {
     flexDirection: 'row',
@@ -396,11 +401,12 @@ const styles = StyleSheet.create({
   },
   signInPromptText: {
     fontSize: 15,
-    color: '#475569',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   signInLinkText: {
     fontSize: 15,
-    fontWeight: '800',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
 });

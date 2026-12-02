@@ -15,6 +15,7 @@ import { BottomNavBar } from '../../../components/common/BottomNavBar';
 import { LanguageBottomSheet } from '../../../components/sheets/LanguageBottomSheet';
 import { MOCK_RECYCLERS } from '../../../data/mockRecyclers';
 import { Recycler } from '../../../types/recycler';
+import { colors, fonts } from '@/theme';
 
 export default function RecyclerReviewsScreen() {
   const router = useRouter();
@@ -84,8 +85,8 @@ export default function RecyclerReviewsScreen() {
                         <Star
                           key={s}
                           size={18}
-                          color="#EAB308"
-                          fill={s <= Math.floor(recycler.rating) ? '#EAB308' : 'none'}
+                          color={colors.rating}
+                          fill={s <= Math.floor(recycler.rating) ? colors.rating : 'none'}
                         />
                       ))}
                     </View>
@@ -159,8 +160,8 @@ export default function RecyclerReviewsScreen() {
                             <Star
                               key={s}
                               size={12}
-                              color="#EAB308"
-                              fill={s <= rev.rating ? '#EAB308' : 'none'}
+                              color={colors.rating}
+                              fill={s <= rev.rating ? colors.rating : 'none'}
                             />
                           ))}
                         </View>
@@ -178,11 +179,11 @@ export default function RecyclerReviewsScreen() {
             /* ===================================================== */
             <View style={styles.emptyReviewsCard}>
               <View style={styles.emptyIconCircle}>
-                <MessageSquarePlus size={28} color="#2D6A2E" />
+                <MessageSquarePlus size={28} color={colors.action} />
               </View>
 
               <View style={styles.newPartnerBadge}>
-                <Check size={12} color="#15803D" strokeWidth={2.8} />
+                <Check size={12} color={colors.action} strokeWidth={2.8} />
                 <Text style={styles.newPartnerBadgeText}>New on EcoSmart · ID verified</Text>
               </View>
 
@@ -192,7 +193,7 @@ export default function RecyclerReviewsScreen() {
               </Text>
 
               <View style={styles.protectionBox}>
-                <ShieldCheck size={18} color="#2D6A2E" />
+                <ShieldCheck size={18} color={colors.action} />
                 <Text style={styles.protectionText}>
                   Your payment is still 100% protected in EcoSmart escrow before they come to your gate.
                 </Text>
@@ -210,7 +211,7 @@ export default function RecyclerReviewsScreen() {
 
           {/* Trust Guarantee Note */}
           <View style={styles.trustFooter}>
-            <ShieldCheck size={16} color="#15803D" />
+            <ShieldCheck size={16} color={colors.action} />
             <Text style={styles.trustFooterText}>
               Only people who finished a pickup or drop-off can leave a review.
             </Text>
@@ -231,48 +232,48 @@ export default function RecyclerReviewsScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
   },
   demoBar: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 8,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.border,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: colors.border,
     gap: 6,
   },
   demoTitle: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#475569',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
     marginRight: 4,
   },
   demoPill: {
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
   },
   demoPillActive: {
-    backgroundColor: '#2D6A2E',
-    borderColor: '#2D6A2E',
+    backgroundColor: colors.action,
+    borderColor: colors.action,
   },
   demoPillText: {
     fontSize: 11,
-    fontWeight: '600',
-    color: '#475569',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
   },
   demoPillTextActive: {
-    color: '#FFFFFF',
+    color: colors.onAction,
   },
   container: {
     flex: 1,
     width: '100%',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.surfaceSunken,
   },
   scrollContent: {
     padding: 16,
@@ -283,20 +284,21 @@ const styles = StyleSheet.create({
   },
   titleText: {
     fontSize: 22,
-    fontWeight: '900',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   recyclerSub: {
-    fontSize: 14,
-    color: '#64748B',
+    fontSize: 15,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   ratingCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 18,
     padding: 18,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginBottom: 16,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -310,13 +312,13 @@ const styles = StyleSheet.create({
     gap: 14,
     paddingBottom: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: colors.border,
     marginBottom: 14,
   },
   bigScore: {
     fontSize: 42,
-    fontWeight: '900',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeExtraBold,
+    color: colors.ink,
   },
   scoreStarsCol: {
     gap: 4,
@@ -327,8 +329,8 @@ const styles = StyleSheet.create({
   },
   reviewCountText: {
     fontSize: 12,
-    color: '#64748B',
-    fontWeight: '500',
+    color: colors.inkMuted,
+    fontFamily: fonts.interMedium,
   },
   metricBarsWrapper: {
     gap: 12,
@@ -342,23 +344,23 @@ const styles = StyleSheet.create({
   },
   metricLabel: {
     fontSize: 12.5,
-    fontWeight: '600',
-    color: '#334155',
+    fontFamily: fonts.interSemiBold,
+    color: colors.neutralText,
   },
   metricPct: {
     fontSize: 12.5,
-    fontWeight: '700',
-    color: '#15803D',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   progressBarTrack: {
     height: 7,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.border,
     borderRadius: 4,
     overflow: 'hidden',
   },
   progressBarFill: {
     height: '100%',
-    backgroundColor: '#15803D',
+    backgroundColor: colors.action,
     borderRadius: 4,
   },
   reviewsListSection: {
@@ -366,11 +368,11 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   reviewCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   reviewHeadRow: {
     flexDirection: 'row',
@@ -380,12 +382,13 @@ const styles = StyleSheet.create({
   },
   reviewAuthor: {
     fontSize: 13,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   reviewActivity: {
     fontSize: 11,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 1,
   },
   reviewMetaRight: {
@@ -397,20 +400,22 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   reviewTimeAgo: {
-    fontSize: 10.5,
-    color: '#94A3B8',
+    fontSize: 11,
+    fontFamily: fonts.interRegular,
+    color: colors.disabled,
   },
   reviewBody: {
     fontSize: 12.5,
-    color: '#334155',
+    fontFamily: fonts.interRegular,
+    color: colors.neutralText,
     lineHeight: 18,
   },
   emptyReviewsCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 22,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     alignItems: 'center',
     marginBottom: 16,
   },
@@ -418,7 +423,7 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
@@ -427,7 +432,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#DCFCE7',
+    backgroundColor: colors.brandTint,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,
@@ -435,18 +440,19 @@ const styles = StyleSheet.create({
   },
   newPartnerBadgeText: {
     fontSize: 11.5,
-    fontWeight: '700',
-    color: '#15803D',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   emptyReviewsTitle: {
     fontSize: 20,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginBottom: 6,
   },
   emptyReviewsDesc: {
     fontSize: 13.5,
-    color: '#475569',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
     lineHeight: 19,
     marginBottom: 16,
@@ -455,7 +461,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     borderRadius: 12,
     padding: 12,
     marginBottom: 18,
@@ -463,13 +469,13 @@ const styles = StyleSheet.create({
   },
   protectionText: {
     fontSize: 12,
-    color: '#2D6A2E',
-    fontWeight: '600',
+    color: colors.action,
+    fontFamily: fonts.interSemiBold,
     lineHeight: 17,
     flex: 1,
   },
   bookFirstBtn: {
-    backgroundColor: '#2D6A2E',
+    backgroundColor: colors.action,
     paddingVertical: 14,
     paddingHorizontal: 24,
     borderRadius: 24,
@@ -477,15 +483,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   bookFirstBtnText: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: '700',
+    color: colors.onAction,
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
   },
   trustFooter: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#F1F8EE',
+    backgroundColor: colors.brandWash,
     padding: 12,
     borderRadius: 12,
     borderWidth: 1,
@@ -494,7 +500,8 @@ const styles = StyleSheet.create({
   trustFooterText: {
     flex: 1,
     fontSize: 11.5,
-    color: '#1E293B',
+    fontFamily: fonts.interRegular,
+    color: colors.ink,
     lineHeight: 16,
   },
 });

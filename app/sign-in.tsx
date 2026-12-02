@@ -16,6 +16,7 @@ import Svg, { Path } from 'react-native-svg';
 import { TopGreenWave } from '../components/common/TopGreenWave';
 import { AppHeader } from '../components/common/AppHeader';
 import { LanguageBottomSheet } from '../components/sheets/LanguageBottomSheet';
+import { colors, fonts } from '@/theme';
 
 export default function SignInScreen() {
   const router = useRouter();
@@ -62,28 +63,28 @@ export default function SignInScreen() {
           <View
             style={{
               flexDirection: 'row',
-              backgroundColor: '#F1F5F9',
-              borderRadius: 18,
+              backgroundColor: colors.border,
+              borderRadius: 16,
               padding: 3,
               marginTop: 14,
               borderWidth: 1,
-              borderColor: '#E2E8F0',
+              borderColor: colors.border,
             }}
           >
             <TouchableOpacity
               style={{
                 paddingHorizontal: 14,
                 paddingVertical: 6,
-                borderRadius: 15,
-                backgroundColor: loginRole === 'household' ? '#2D6A2E' : 'transparent',
+                borderRadius: 16,
+                backgroundColor: loginRole === 'household' ? colors.action : 'transparent',
               }}
               onPress={() => setLoginRole('household')}
             >
               <Text
                 style={{
                   fontSize: 12,
-                  fontWeight: '700',
-                  color: loginRole === 'household' ? '#FFFFFF' : '#475569',
+                  fontFamily: fonts.interSemiBold,
+                  color: loginRole === 'household' ? colors.surface : colors.inkMuted,
                 }}
               >
                 Household
@@ -93,16 +94,16 @@ export default function SignInScreen() {
               style={{
                 paddingHorizontal: 14,
                 paddingVertical: 6,
-                borderRadius: 15,
-                backgroundColor: loginRole === 'recycler' ? '#2D6A2E' : 'transparent',
+                borderRadius: 16,
+                backgroundColor: loginRole === 'recycler' ? colors.action : 'transparent',
               }}
               onPress={() => setLoginRole('recycler')}
             >
               <Text
                 style={{
                   fontSize: 12,
-                  fontWeight: '700',
-                  color: loginRole === 'recycler' ? '#FFFFFF' : '#475569',
+                  fontFamily: fonts.interSemiBold,
+                  color: loginRole === 'recycler' ? colors.surface : colors.inkMuted,
                 }}
               >
                 Recycler (Musa)
@@ -112,7 +113,7 @@ export default function SignInScreen() {
               style={{
                 paddingHorizontal: 14,
                 paddingVertical: 6,
-                borderRadius: 15,
+                borderRadius: 16,
                 backgroundColor: 'transparent',
               }}
               onPress={() => router.push('/admin' as any)}
@@ -120,8 +121,8 @@ export default function SignInScreen() {
               <Text
                 style={{
                   fontSize: 12,
-                  fontWeight: '700',
-                  color: '#166534',
+                  fontFamily: fonts.interSemiBold,
+                  color: colors.action,
                 }}
               >
                 Admin →
@@ -135,11 +136,11 @@ export default function SignInScreen() {
           <View style={styles.inputGroup}>
             <Text style={styles.inputLabel}>{t('signIn.phoneOrEmail')}</Text>
             <View style={styles.inputBox}>
-              <User size={18} color="#94A3B8" />
+              <User size={18} color={colors.disabled} />
               <TextInput
                 style={styles.textInput}
                 placeholder="0803 000 0000 or email"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor={colors.disabled}
                 value={identifier}
                 onChangeText={(val) => {
                   setIdentifier(val);
@@ -148,7 +149,7 @@ export default function SignInScreen() {
                 autoCapitalize="none"
               />
               {isIdentifierValid && (
-                <Check size={18} color="#15803D" strokeWidth={2.5} />
+                <Check size={18} color={colors.action} strokeWidth={2.5} />
               )}
             </View>
           </View>
@@ -166,11 +167,11 @@ export default function SignInScreen() {
             </View>
 
             <View style={[styles.inputBox, hasError && styles.inputBoxError]}>
-              <Lock size={18} color={hasError ? '#B91C1C' : '#94A3B8'} />
+              <Lock size={18} color={hasError ? colors.errorText : colors.disabled} />
               <TextInput
                 style={[styles.textInput, hasError && styles.textInputError]}
                 placeholder="Enter password"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor={colors.disabled}
                 secureTextEntry={!showPassword}
                 value={password}
                 onChangeText={(val) => {
@@ -183,9 +184,9 @@ export default function SignInScreen() {
                 activeOpacity={0.7}
               >
                 {showPassword ? (
-                  <EyeOff size={18} color="#64748B" />
+                  <EyeOff size={18} color={colors.inkMuted} />
                 ) : (
-                  <Eye size={18} color="#64748B" />
+                  <Eye size={18} color={colors.inkMuted} />
                 )}
               </TouchableOpacity>
             </View>
@@ -193,7 +194,7 @@ export default function SignInScreen() {
             {/* S-08b Error message */}
             {hasError && (
               <View style={styles.errorRow}>
-                <AlertCircle size={15} color="#B91C1C" />
+                <AlertCircle size={15} color={colors.errorText} />
                 <Text style={styles.errorText}>
                   {t('signIn.wrongPasswordError')}
                 </Text>
@@ -276,7 +277,7 @@ export default function SignInScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     position: 'relative',
   },
   scrollContent: {
@@ -290,15 +291,16 @@ const styles = StyleSheet.create({
   },
   mainTitle: {
     fontSize: 28,
-    fontWeight: '800',
-    color: '#133E1A',
+    fontFamily: fonts.manropeExtraBold,
+    color: colors.brandDeep,
     textAlign: 'center',
     marginBottom: 6,
     letterSpacing: -0.5,
   },
   subTitle: {
     fontSize: 15,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
   },
   formCard: {
@@ -306,8 +308,8 @@ const styles = StyleSheet.create({
     padding: 22,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.04,
@@ -324,39 +326,40 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   inputLabel: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
     marginBottom: 6,
   },
   forgotLink: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   inputBox: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1.2,
-    borderColor: '#E2E8F0',
-    borderRadius: 14,
+    borderColor: colors.border,
+    borderRadius: 16,
     paddingHorizontal: 14,
     height: 52,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     gap: 10,
   },
   inputBoxError: {
-    borderColor: '#DC2626',
-    backgroundColor: '#FFF5F5',
+    borderColor: colors.errorText,
+    backgroundColor: colors.errorBg,
   },
   textInput: {
     flex: 1,
     fontSize: 15,
-    color: '#0F1E12',
+    fontFamily: fonts.interRegular,
+    color: colors.ink,
     height: '100%',
   },
   textInputError: {
-    color: '#B91C1C',
+    color: colors.errorText,
   },
   errorRow: {
     flexDirection: 'row',
@@ -367,28 +370,28 @@ const styles = StyleSheet.create({
   },
   errorText: {
     fontSize: 12,
-    color: '#B91C1C',
+    color: colors.errorText,
     flex: 1,
     lineHeight: 16,
-    fontWeight: '500',
+    fontFamily: fonts.interMedium,
   },
   signInBtn: {
-    backgroundColor: '#2D6A2E',
+    backgroundColor: colors.action,
     height: 52,
     borderRadius: 26,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 10,
-    shadowColor: '#2D6A2E',
+    shadowColor: colors.action,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 8,
     elevation: 3,
   },
   signInBtnText: {
-    color: '#FFFFFF',
+    color: colors.onAction,
     fontSize: 16,
-    fontWeight: '700',
+    fontFamily: fonts.interSemiBold,
   },
   dividerRow: {
     flexDirection: 'row',
@@ -400,12 +403,12 @@ const styles = StyleSheet.create({
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: colors.border,
   },
   dividerText: {
     fontSize: 13,
-    color: '#64748B',
-    fontWeight: '500',
+    color: colors.inkMuted,
+    fontFamily: fonts.interMedium,
   },
   socialRow: {
     flexDirection: 'row',
@@ -421,13 +424,13 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
   socialBtnText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   signUpRow: {
     flexDirection: 'row',
@@ -437,11 +440,12 @@ const styles = StyleSheet.create({
   },
   signUpPromptText: {
     fontSize: 15,
-    color: '#475569',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   signUpLinkText: {
     fontSize: 15,
-    fontWeight: '800',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
 });

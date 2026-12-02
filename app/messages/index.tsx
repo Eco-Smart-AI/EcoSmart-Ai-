@@ -11,6 +11,7 @@ import { useRouter } from 'expo-router';
 import { ShieldCheck, ChevronRight, MessageSquare } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
+import { colors, fonts } from '@/theme';
 
 interface MessageThread {
   id: string;
@@ -29,7 +30,7 @@ const THREADS: MessageThread[] = [
     id: 'kubwa-green-hub',
     name: 'Kubwa Green Hub',
     avatarInitials: 'KG',
-    avatarBg: '#EAF5EA',
+    avatarBg: colors.brandTint,
     time: '10:06',
     lastMessage: 'Good morning! Our van is delayed. Can we come at 2pm?',
     tag: 'Pickup · Accepted',
@@ -50,7 +51,7 @@ const THREADS: MessageThread[] = [
     id: 'dutse-circular',
     name: 'Dutse Circular',
     avatarInitials: 'DC',
-    avatarBg: '#F1F5F9',
+    avatarBg: colors.border,
     time: 'Mon',
     lastMessage: 'Thanks! Your ₦300 is in your wallet.',
     tag: 'Done',
@@ -98,7 +99,7 @@ export default function MessagesScreen() {
 
         {/* Privacy Note Banner */}
         <View style={styles.privacyBanner}>
-          <ShieldCheck size={18} color="#2D6A2E" />
+          <ShieldCheck size={18} color={colors.action} />
           <Text style={styles.privacyText}>
             EcoSmart masks your personal phone number on all calls and messages.
           </Text>
@@ -156,7 +157,7 @@ export default function MessagesScreen() {
                     </View>
                   </View>
 
-                  <ChevronRight size={18} color="#94A3B8" />
+                  <ChevronRight size={18} color={colors.disabled} />
                 </TouchableOpacity>
               );
             })}
@@ -167,7 +168,7 @@ export default function MessagesScreen() {
           /* ===================================================== */
           <View style={styles.emptyCard}>
             <View style={styles.emptyIconCircle}>
-              <MessageSquare size={30} color="#2D6A2E" />
+              <MessageSquare size={30} color={colors.action} />
             </View>
             <Text style={styles.emptyTitle}>No messages yet</Text>
             <Text style={styles.emptyDesc}>
@@ -192,43 +193,43 @@ export default function MessagesScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.surfaceSunken,
   },
   demoBar: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 8,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.border,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: colors.border,
     gap: 6,
   },
   demoTitle: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#475569',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
     marginRight: 4,
   },
   demoPill: {
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
   },
   demoPillActive: {
-    backgroundColor: '#2D6A2E',
-    borderColor: '#2D6A2E',
+    backgroundColor: colors.action,
+    borderColor: colors.action,
   },
   demoPillText: {
     fontSize: 11,
-    fontWeight: '600',
-    color: '#475569',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
   },
   demoPillTextActive: {
-    color: '#FFFFFF',
+    color: colors.onAction,
   },
   scrollContent: {
     padding: 18,
@@ -239,21 +240,22 @@ const styles = StyleSheet.create({
   },
   screenTitle: {
     fontSize: 24,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginBottom: 4,
     letterSpacing: -0.3,
   },
   screenSubtitle: {
-    fontSize: 14,
-    color: '#475569',
+    fontSize: 15,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     lineHeight: 20,
   },
   privacyBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     borderRadius: 12,
     padding: 12,
     marginBottom: 18,
@@ -262,8 +264,8 @@ const styles = StyleSheet.create({
   },
   privacyText: {
     fontSize: 12,
-    color: '#2D6A2E',
-    fontWeight: '500',
+    color: colors.action,
+    fontFamily: fonts.interMedium,
     flex: 1,
   },
   threadList: {
@@ -272,15 +274,15 @@ const styles = StyleSheet.create({
   threadCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   threadCardUnread: {
     borderColor: '#C7E4B2',
-    backgroundColor: '#FAFDF9',
+    backgroundColor: colors.surfaceSunken,
   },
   avatar: {
     width: 48,
@@ -293,8 +295,8 @@ const styles = StyleSheet.create({
   },
   avatarText: {
     fontSize: 16,
-    fontWeight: '800',
-    color: '#2D6A2E',
+    fontFamily: fonts.manropeBold,
+    color: colors.action,
   },
   unreadDot: {
     position: 'absolute',
@@ -303,9 +305,9 @@ const styles = StyleSheet.create({
     width: 12,
     height: 12,
     borderRadius: 6,
-    backgroundColor: '#2D6A2E',
+    backgroundColor: colors.action,
     borderWidth: 2,
-    borderColor: '#FFFFFF',
+    borderColor: colors.surface,
   },
   threadBody: {
     flex: 1,
@@ -319,21 +321,23 @@ const styles = StyleSheet.create({
   },
   threadName: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   threadTime: {
     fontSize: 12,
-    color: '#94A3B8',
+    fontFamily: fonts.interRegular,
+    color: colors.disabled,
   },
   lastMessage: {
     fontSize: 13,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginBottom: 6,
   },
   lastMessageUnread: {
-    color: '#0F1E12',
-    fontWeight: '600',
+    color: colors.ink,
+    fontFamily: fonts.interSemiBold,
   },
   tagRow: {
     flexDirection: 'row',
@@ -341,36 +345,36 @@ const styles = StyleSheet.create({
   tagPill: {
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: 8,
   },
   tagPickup: {
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
   },
   tagQuestion: {
     backgroundColor: '#EFF6FF',
   },
   tagDone: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.border,
   },
   tagText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontFamily: fonts.interSemiBold,
   },
   tagTextPickup: {
-    color: '#2D6A2E',
+    color: colors.action,
   },
   tagTextQuestion: {
-    color: '#2563EB',
+    color: colors.focus,
   },
   tagTextDone: {
-    color: '#64748B',
+    color: colors.inkMuted,
   },
   emptyCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 20,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 24,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     alignItems: 'center',
     marginTop: 8,
   },
@@ -378,26 +382,27 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,
   },
   emptyTitle: {
     fontSize: 20,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginBottom: 6,
   },
   emptyDesc: {
     fontSize: 13.5,
-    color: '#475569',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
     lineHeight: 20,
     marginBottom: 20,
   },
   findRecyclerBtn: {
-    backgroundColor: '#2D6A2E',
+    backgroundColor: colors.action,
     paddingVertical: 14,
     paddingHorizontal: 28,
     borderRadius: 24,
@@ -405,8 +410,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   findRecyclerBtnText: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: '700',
+    color: colors.onAction,
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
   },
 });

@@ -24,6 +24,7 @@ import Svg, { Path } from 'react-native-svg';
 import { TopGreenWave } from '../components/common/TopGreenWave';
 import { AppHeader } from '../components/common/AppHeader';
 import { LanguageBottomSheet } from '../components/sheets/LanguageBottomSheet';
+import { colors, fonts } from '@/theme';
 
 export default function SignUpScreen() {
   const router = useRouter();
@@ -91,7 +92,7 @@ export default function SignUpScreen() {
         <View style={styles.roleBadgeContainer}>
           <View style={styles.roleBadge}>
             <View style={styles.badgeCheckCircle}>
-              <Check size={12} color="#15803D" strokeWidth={3} />
+              <Check size={12} color={colors.action} strokeWidth={3} />
             </View>
             <Text style={styles.badgeText}>
               {isHousehold ? t('signUp.signingUpAs') : 'Signing up as a recycler'}
@@ -113,7 +114,7 @@ export default function SignUpScreen() {
               {isHousehold ? t('signUp.fullName') : 'Full name or business name'}
             </Text>
             <View style={styles.inputBox}>
-              <User size={18} color="#94A3B8" />
+              <User size={18} color={colors.disabled} />
               <TextInput
                 style={styles.textInput}
                 placeholder={
@@ -121,7 +122,7 @@ export default function SignUpScreen() {
                     ? t('signUp.fullNamePlaceholder')
                     : 'e.g. Musa Waste Collection'
                 }
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor={colors.disabled}
                 value={fullName}
                 onChangeText={setFullName}
                 autoCapitalize="words"
@@ -141,7 +142,7 @@ export default function SignUpScreen() {
               <TextInput
                 style={styles.phoneTextInput}
                 placeholder="803 000 0000"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor={colors.disabled}
                 keyboardType="phone-pad"
                 value={phone}
                 onChangeText={setPhone}
@@ -157,11 +158,11 @@ export default function SignUpScreen() {
               <Text style={styles.optionalTag}>{t('signUp.optional')}</Text>
             </View>
             <View style={styles.inputBox}>
-              <Mail size={18} color="#94A3B8" />
+              <Mail size={18} color={colors.disabled} />
               <TextInput
                 style={styles.textInput}
                 placeholder={t('signUp.emailPlaceholder')}
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor={colors.disabled}
                 keyboardType="email-address"
                 autoCapitalize="none"
                 value={email}
@@ -174,11 +175,11 @@ export default function SignUpScreen() {
           <View style={styles.inputGroup}>
             <Text style={styles.inputLabel}>{t('signUp.password')}</Text>
             <View style={styles.inputBox}>
-              <Lock size={18} color="#94A3B8" />
+              <Lock size={18} color={colors.disabled} />
               <TextInput
                 style={styles.textInput}
                 placeholder={t('signUp.passwordPlaceholder')}
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor={colors.disabled}
                 secureTextEntry={!showPassword}
                 value={password}
                 onChangeText={setPassword}
@@ -188,9 +189,9 @@ export default function SignUpScreen() {
                 activeOpacity={0.7}
               >
                 {showPassword ? (
-                  <EyeOff size={18} color="#64748B" />
+                  <EyeOff size={18} color={colors.inkMuted} />
                 ) : (
-                  <Eye size={18} color="#64748B" />
+                  <Eye size={18} color={colors.inkMuted} />
                 )}
               </TouchableOpacity>
             </View>
@@ -200,11 +201,11 @@ export default function SignUpScreen() {
           <View style={styles.inputGroup}>
             <Text style={styles.inputLabel}>{t('signUp.confirmPassword')}</Text>
             <View style={styles.inputBox}>
-              <Lock size={18} color="#94A3B8" />
+              <Lock size={18} color={colors.disabled} />
               <TextInput
                 style={styles.textInput}
                 placeholder={t('signUp.confirmPasswordPlaceholder')}
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor={colors.disabled}
                 secureTextEntry={!showConfirmPassword}
                 value={confirmPassword}
                 onChangeText={setConfirmPassword}
@@ -214,9 +215,9 @@ export default function SignUpScreen() {
                 activeOpacity={0.7}
               >
                 {showConfirmPassword ? (
-                  <EyeOff size={18} color="#64748B" />
+                  <EyeOff size={18} color={colors.inkMuted} />
                 ) : (
-                  <Eye size={18} color="#64748B" />
+                  <Eye size={18} color={colors.inkMuted} />
                 )}
               </TouchableOpacity>
             </View>
@@ -229,7 +230,7 @@ export default function SignUpScreen() {
             activeOpacity={0.8}
           >
             <View style={[styles.checkboxBox, agreedToTerms && styles.checkboxBoxActive]}>
-              {agreedToTerms && <Check size={14} color="#FFFFFF" strokeWidth={3} />}
+              {agreedToTerms && <Check size={14} color={colors.onAction} strokeWidth={3} />}
             </View>
             <Text style={styles.checkboxLabel}>
               {t('signUp.agreeText')}{' '}
@@ -318,7 +319,7 @@ export default function SignUpScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     position: 'relative',
   },
   scrollContent: {
@@ -332,15 +333,16 @@ const styles = StyleSheet.create({
   },
   mainTitle: {
     fontSize: 28,
-    fontWeight: '800',
-    color: '#153D1A',
+    fontFamily: fonts.manropeExtraBold,
+    color: colors.brandDeep,
     textAlign: 'center',
     letterSpacing: -0.5,
     marginBottom: 6,
   },
   subTitle: {
     fontSize: 15,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
   },
   roleBadgeContainer: {
@@ -351,29 +353,29 @@ const styles = StyleSheet.create({
   roleBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     paddingHorizontal: 14,
     paddingVertical: 7,
-    borderRadius: 20,
+    borderRadius: 16,
     gap: 8,
   },
   badgeCheckCircle: {
     width: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: '#DCFCE7',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   badgeText: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#15803D',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   badgeChangeLink: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#15803D',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
     textDecorationLine: 'underline',
     marginLeft: 2,
   },
@@ -382,8 +384,8 @@ const styles = StyleSheet.create({
     padding: 20,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.04,
@@ -400,42 +402,43 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   inputLabel: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
     marginBottom: 6,
   },
   optionalTag: {
     fontSize: 12,
-    color: '#94A3B8',
-    fontWeight: '500',
+    color: colors.disabled,
+    fontFamily: fonts.interMedium,
   },
   inputBox: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1.2,
-    borderColor: '#E2E8F0',
-    borderRadius: 14,
+    borderColor: colors.border,
+    borderRadius: 16,
     paddingHorizontal: 14,
     height: 50,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     gap: 10,
   },
   textInput: {
     flex: 1,
     fontSize: 15,
-    color: '#0F1E12',
+    fontFamily: fonts.interRegular,
+    color: colors.ink,
     height: '100%',
   },
   phoneInputBox: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1.2,
-    borderColor: '#E2E8F0',
-    borderRadius: 14,
+    borderColor: colors.border,
+    borderRadius: 16,
     paddingHorizontal: 14,
     height: 50,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
   },
   countryPrefixRow: {
     flexDirection: 'row',
@@ -445,27 +448,30 @@ const styles = StyleSheet.create({
   },
   countryFlagText: {
     fontSize: 16,
+    fontFamily: fonts.interRegular,
   },
   countryCodeText: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   prefixDivider: {
     width: 1,
     height: 24,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: colors.border,
     marginRight: 12,
   },
   phoneTextInput: {
     flex: 1,
     fontSize: 15,
-    color: '#0F1E12',
+    fontFamily: fonts.interRegular,
+    color: colors.ink,
     height: '100%',
   },
   helperText: {
     fontSize: 12,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 5,
     paddingLeft: 2,
   },
@@ -478,42 +484,43 @@ const styles = StyleSheet.create({
   checkboxBox: {
     width: 20,
     height: 20,
-    borderRadius: 5,
+    borderRadius: 8,
     borderWidth: 1.5,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
   },
   checkboxBoxActive: {
-    backgroundColor: '#2D6A2E',
-    borderColor: '#2D6A2E',
+    backgroundColor: colors.action,
+    borderColor: colors.action,
   },
   checkboxLabel: {
     fontSize: 13,
-    color: '#475569',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     flex: 1,
     lineHeight: 18,
   },
   linkSpan: {
-    color: '#2D6A2E',
-    fontWeight: '700',
+    color: colors.action,
+    fontFamily: fonts.interSemiBold,
     textDecorationLine: 'underline',
   },
   createBtn: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.border,
     height: 52,
     borderRadius: 26,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginTop: 4,
   },
   createBtnActive: {
-    backgroundColor: '#2D6A2E',
-    borderColor: '#2D6A2E',
-    shadowColor: '#2D6A2E',
+    backgroundColor: colors.action,
+    borderColor: colors.action,
+    shadowColor: colors.action,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 8,
@@ -521,11 +528,11 @@ const styles = StyleSheet.create({
   },
   createBtnText: {
     fontSize: 16,
-    fontWeight: '700',
-    color: '#94A3B8',
+    fontFamily: fonts.interSemiBold,
+    color: colors.disabled,
   },
   createBtnTextActive: {
-    color: '#FFFFFF',
+    color: colors.onAction,
   },
   dividerRow: {
     flexDirection: 'row',
@@ -537,12 +544,12 @@ const styles = StyleSheet.create({
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: colors.border,
   },
   dividerText: {
     fontSize: 13,
-    color: '#64748B',
-    fontWeight: '500',
+    color: colors.inkMuted,
+    fontFamily: fonts.interMedium,
   },
   socialRow: {
     flexDirection: 'row',
@@ -558,13 +565,13 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
   socialBtnText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   signInRow: {
     flexDirection: 'row',
@@ -574,11 +581,12 @@ const styles = StyleSheet.create({
   },
   signInPromptText: {
     fontSize: 15,
-    color: '#475569',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   signInLinkText: {
     fontSize: 15,
-    fontWeight: '800',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
 });

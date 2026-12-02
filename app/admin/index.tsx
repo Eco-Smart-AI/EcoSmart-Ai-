@@ -35,6 +35,7 @@ import {
   RotateCcw,
   ArrowLeft,
 } from 'lucide-react-native';
+import { colors, fonts } from '@/theme';
 
 export type AdminSection =
   | 'sign_in'
@@ -178,7 +179,7 @@ export default function EcoSmartAdminPortal() {
           style={styles.backToAppChip}
           onPress={() => router.push('/' as any)}
         >
-          <ArrowLeft size={13} color="#166534" />
+          <ArrowLeft size={13} color={colors.action} />
           <Text style={styles.backToAppText}>Mobile App</Text>
         </TouchableOpacity>
 
@@ -313,7 +314,7 @@ export default function EcoSmartAdminPortal() {
           )}
 
           <View style={styles.authStaffNotice}>
-            <Lock size={12} color="#94A3B8" />
+            <Lock size={12} color={colors.disabled} />
             <Text style={styles.authStaffNoticeText}>
               For EcoSmart staff only. Every sign-in is recorded.
             </Text>
@@ -376,7 +377,7 @@ export default function EcoSmartAdminPortal() {
                 >
                   <IconComp
                     size={16}
-                    color={isSelected ? '#166534' : '#475569'}
+                    color={isSelected ? colors.action : colors.inkMuted}
                     strokeWidth={isSelected ? 2.3 : 1.9}
                   />
                   <Text style={[styles.navLabel, isSelected && styles.navLabelActive]}>
@@ -431,11 +432,11 @@ export default function EcoSmartAdminPortal() {
                   <Text style={styles.pageSubtitle}>Thursday 12 Nov · Abuja pilot</Text>
                 </View>
                 <View style={styles.topSearchBox}>
-                  <Search size={15} color="#94A3B8" />
+                  <Search size={15} color={colors.disabled} />
                   <TextInput
                     style={styles.topSearchInput}
                     placeholder="Search name, phone or REQ-..."
-                    placeholderTextColor="#94A3B8"
+                    placeholderTextColor={colors.disabled}
                   />
                 </View>
               </View>
@@ -475,7 +476,7 @@ export default function EcoSmartAdminPortal() {
                 >
                   <Text style={styles.kpiLabel}>Failed payouts</Text>
                   <Text style={styles.kpiNumber}>1</Text>
-                  <Text style={[styles.kpiSub, { color: '#DC2626', fontWeight: '600' }]}>
+                  <Text style={[styles.kpiSub, { color: colors.errorText, fontFamily: fonts.interSemiBold }]}>
                     Needs a retry
                   </Text>
                 </TouchableOpacity>
@@ -587,7 +588,7 @@ export default function EcoSmartAdminPortal() {
                       <Text
                         style={[
                           styles.todayMetricVal,
-                          stat.green && { color: '#2E7D32' },
+                          stat.green && { color: colors.action },
                         ]}
                       >
                         {stat.val}
@@ -663,7 +664,7 @@ export default function EcoSmartAdminPortal() {
                         <Text
                           style={[
                             styles.queueItemWait,
-                            item.urgent && { color: '#D97706', fontWeight: '700' },
+                            item.urgent && { color: colors.pendingText, fontFamily: fonts.interSemiBold },
                           ]}
                         >
                           {item.wait}
@@ -700,15 +701,15 @@ export default function EcoSmartAdminPortal() {
                       </View>
                     </View>
                     <Text style={styles.autoCheckLine}>
-                      <Text style={{ color: '#2E7D32', fontWeight: '700' }}>✓ </Text>
+                      <Text style={{ color: colors.action, fontFamily: fonts.interSemiBold }}>✓ </Text>
                       NIN 1234 567 8901 found · MUSA ABDULLAHI
                     </Text>
                     <Text style={styles.autoCheckLine}>
-                      <Text style={{ color: '#2E7D32', fontWeight: '700' }}>✓ </Text>
+                      <Text style={{ color: colors.action, fontFamily: fonts.interSemiBold }}>✓ </Text>
                       Payout account name matches NIN
                     </Text>
                     <Text style={styles.autoCheckLine}>
-                      <Text style={{ color: '#2E7D32', fontWeight: '700' }}>✓ </Text>
+                      <Text style={{ color: colors.action, fontFamily: fonts.interSemiBold }}>✓ </Text>
                       Phone number verified by SMS
                     </Text>
                   </View>
@@ -718,11 +719,11 @@ export default function EcoSmartAdminPortal() {
                     <Text style={styles.innerCardTitle}>Is this the same person?</Text>
                     <View style={styles.photoCompareRow}>
                       <View style={styles.photoPlaceholderBox}>
-                        <User size={22} color="#64748B" />
+                        <User size={22} color={colors.inkMuted} />
                         <Text style={styles.photoPlaceholderLabel}>NIN photo · from NIMC</Text>
                       </View>
                       <View style={styles.photoPlaceholderBox}>
-                        <Camera size={22} color="#64748B" />
+                        <Camera size={22} color={colors.inkMuted} />
                         <Text style={styles.photoPlaceholderLabel}>Selfie · taken in app</Text>
                       </View>
                     </View>
@@ -760,7 +761,7 @@ export default function EcoSmartAdminPortal() {
                     <Text style={styles.innerCardTitle}>Work licence</Text>
                     <View style={styles.licenceRow}>
                       <View style={[styles.photoPlaceholderBox, { flex: 1 }]}>
-                        <FileText size={22} color="#64748B" />
+                        <FileText size={22} color={colors.inkMuted} />
                         <Text style={styles.photoPlaceholderLabel}>Licence photo</Text>
                       </View>
                       <View style={{ flex: 1.3, gap: 6, justifyContent: 'center' }}>
@@ -866,7 +867,7 @@ export default function EcoSmartAdminPortal() {
                     </View>
                     <View style={styles.metaKeyValRow}>
                       <Text style={styles.metaKey}>Household accepted</Text>
-                      <Text style={[styles.metaVal, { color: '#DC2626' }]}>No</Text>
+                      <Text style={[styles.metaVal, { color: colors.errorText }]}>No</Text>
                     </View>
                   </View>
 
@@ -874,11 +875,11 @@ export default function EcoSmartAdminPortal() {
                     <Text style={styles.cardSectionTitle}>Evidence</Text>
                     <View style={styles.photoCompareRow}>
                       <View style={styles.photoPlaceholderBox}>
-                        <FileText size={20} color="#64748B" />
+                        <FileText size={20} color={colors.inkMuted} />
                         <Text style={styles.photoPlaceholderLabel}>Request photo</Text>
                       </View>
                       <View style={styles.photoPlaceholderBox}>
-                        <Scale size={20} color="#64748B" />
+                        <Scale size={20} color={colors.inkMuted} />
                         <Text style={styles.photoPlaceholderLabel}>Scale photo · 6.0 kg</Text>
                       </View>
                     </View>
@@ -904,7 +905,7 @@ export default function EcoSmartAdminPortal() {
                         <Text
                           style={[
                             styles.timelineText,
-                            ev.err && { color: '#DC2626', fontWeight: '600' },
+                            ev.err && { color: colors.errorText, fontFamily: fonts.interSemiBold },
                           ]}
                         >
                           {ev.err ? '❗ ' : '✓ '}
@@ -980,7 +981,7 @@ export default function EcoSmartAdminPortal() {
                   />
 
                   <View style={styles.auditHintRow}>
-                    <Lock size={12} color="#64748B" />
+                    <Lock size={12} color={colors.inkMuted} />
                     <Text style={styles.auditHintText}>
                       Saved to the audit log. Above ₦50,000 needs a second admin.
                     </Text>
@@ -1094,7 +1095,7 @@ export default function EcoSmartAdminPortal() {
                   </View>
                   <View style={styles.metaKeyValRow}>
                     <Text style={styles.metaKey}>Tunde's decision</Text>
-                    <Text style={[styles.metaVal, { color: '#2E7D32' }]}>
+                    <Text style={[styles.metaVal, { color: colors.action }]}>
                       Pay household ₦62,000
                     </Text>
                   </View>
@@ -1154,11 +1155,11 @@ export default function EcoSmartAdminPortal() {
                   </Text>
                 </View>
                 <View style={styles.topSearchBox}>
-                  <Search size={15} color="#94A3B8" />
+                  <Search size={15} color={colors.disabled} />
                   <TextInput
                     style={styles.topSearchInput}
                     placeholder="Search name, phone or REQ-..."
-                    placeholderTextColor="#94A3B8"
+                    placeholderTextColor={colors.disabled}
                   />
                 </View>
               </View>
@@ -1286,12 +1287,12 @@ export default function EcoSmartAdminPortal() {
                     <Text style={[styles.tdBold, { flex: 1 }]}>{p.type}</Text>
                     <Text style={[styles.tdNormal, { flex: 1.3 }]}>{p.from}</Text>
                     <Text style={[styles.tdNormal, { flex: 1.5 }]}>{p.to}</Text>
-                    <Text style={[styles.tdBold, { flex: 1, color: '#2E7D32' }]}>{p.ref}</Text>
+                    <Text style={[styles.tdBold, { flex: 1, color: colors.action }]}>{p.ref}</Text>
                     <Text
                       style={[
                         styles.tdBold,
                         { flex: 1 },
-                        p.pos && { color: '#2E7D32' },
+                        p.pos && { color: colors.action },
                       ]}
                     >
                       {p.amount}
@@ -1366,7 +1367,7 @@ export default function EcoSmartAdminPortal() {
                     </View>
                     <View style={styles.metaKeyValRow}>
                       <Text style={styles.metaKey}>Paid to household · 3.2 kg × ₦120</Text>
-                      <Text style={[styles.metaVal, { color: '#2E7D32' }]}>₦384</Text>
+                      <Text style={[styles.metaVal, { color: colors.action }]}>₦384</Text>
                     </View>
                     <View style={styles.metaKeyValRow}>
                       <Text style={styles.metaKey}>Returned to recycler</Text>
@@ -1392,7 +1393,7 @@ export default function EcoSmartAdminPortal() {
                       <View key={idx} style={styles.timelineRow}>
                         <Text style={styles.timelineTime}>{t.time}</Text>
                         <Text style={styles.timelineText}>
-                          <Text style={{ color: '#2E7D32', fontWeight: '700' }}>✓ </Text>
+                          <Text style={{ color: colors.action, fontFamily: fonts.interSemiBold }}>✓ </Text>
                           {t.text}
                         </Text>
                       </View>
@@ -1403,15 +1404,15 @@ export default function EcoSmartAdminPortal() {
                     <Text style={styles.cardSectionTitle}>Evidence</Text>
                     <View style={styles.photoCompareRow}>
                       <View style={styles.photoPlaceholderBox}>
-                        <FileText size={18} color="#64748B" />
+                        <FileText size={18} color={colors.inkMuted} />
                         <Text style={styles.photoPlaceholderLabel}>Scan photo</Text>
                       </View>
                       <View style={styles.photoPlaceholderBox}>
-                        <Scale size={18} color="#64748B" />
+                        <Scale size={18} color={colors.inkMuted} />
                         <Text style={styles.photoPlaceholderLabel}>Scale photo · 3.2 kg</Text>
                       </View>
                       <View style={styles.photoPlaceholderBox}>
-                        <MapPin size={18} color="#64748B" />
+                        <MapPin size={18} color={colors.inkMuted} />
                         <Text style={styles.photoPlaceholderLabel}>Arrival GPS</Text>
                       </View>
                     </View>
@@ -1514,7 +1515,7 @@ export default function EcoSmartAdminPortal() {
               <View style={styles.twoColWorkspace}>
                 <View style={{ flex: 1.7, gap: 14 }}>
                   <View style={styles.redAlertBox}>
-                    <AlertCircle size={18} color="#DC2626" />
+                    <AlertCircle size={18} color={colors.errorText} />
                     <View style={{ flex: 1, marginLeft: 10 }}>
                       <Text style={styles.redAlertTitle}>The bank rejected the transfer</Text>
                       <Text style={styles.redAlertBody}>
@@ -1741,7 +1742,7 @@ export default function EcoSmartAdminPortal() {
                       <TextInput
                         style={styles.supportTextInput}
                         placeholder="Type a reply..."
-                        placeholderTextColor="#94A3B8"
+                        placeholderTextColor={colors.disabled}
                         value={supportReply}
                         onChangeText={setSupportReply}
                       />
@@ -1763,7 +1764,7 @@ export default function EcoSmartAdminPortal() {
                     </View>
                     <View style={styles.metaKeyValRow}>
                       <Text style={styles.metaKey}>Wallet now</Text>
-                      <Text style={[styles.metaVal, { color: '#2E7D32' }]}>₦1,624</Text>
+                      <Text style={[styles.metaVal, { color: colors.action }]}>₦1,624</Text>
                     </View>
                     <View style={styles.metaKeyValRow}>
                       <Text style={styles.metaKey}>Last cash out</Text>
@@ -1816,11 +1817,11 @@ export default function EcoSmartAdminPortal() {
                   </Text>
                 </View>
                 <View style={styles.topSearchBox}>
-                  <Search size={15} color="#94A3B8" />
+                  <Search size={15} color={colors.disabled} />
                   <TextInput
                     style={styles.topSearchInput}
                     placeholder="Search name, phone or REQ-..."
-                    placeholderTextColor="#94A3B8"
+                    placeholderTextColor={colors.disabled}
                   />
                 </View>
               </View>
@@ -1942,7 +1943,7 @@ export default function EcoSmartAdminPortal() {
                   </View>
                   <View style={styles.metaKeyValRow}>
                     <Text style={styles.metaKey}>Earned</Text>
-                    <Text style={[styles.metaVal, { color: '#2E7D32' }]}>₦6,420</Text>
+                    <Text style={[styles.metaVal, { color: colors.action }]}>₦6,420</Text>
                   </View>
                   <View style={styles.metaKeyValRow}>
                     <Text style={styles.metaKey}>Reports about her</Text>
@@ -2443,7 +2444,7 @@ export default function EcoSmartAdminPortal() {
           {popupModal === 'send_back_musa' && (
             <View style={styles.confirmModalBox}>
               <View style={styles.modalGreenIconCircle}>
-                <RotateCcw size={18} color="#2E7D32" />
+                <RotateCcw size={18} color={colors.action} />
               </View>
               <Text style={styles.confirmModalTitle}>
                 Send back to Musa Waste Collection?
@@ -2476,7 +2477,7 @@ export default function EcoSmartAdminPortal() {
           {popupModal === 'adjust_dispute_600' && (
             <View style={styles.confirmModalBox}>
               <View style={styles.modalGreenIconCircle}>
-                <Scale size={18} color="#2E7D32" />
+                <Scale size={18} color={colors.action} />
               </View>
               <Text style={styles.confirmModalTitle}>Adjust REQ-0412 to ₦600?</Text>
               <Text style={styles.confirmModalSub}>
@@ -2487,7 +2488,7 @@ export default function EcoSmartAdminPortal() {
               <View style={styles.modalBreakdownBox}>
                 <View style={styles.metaKeyValRow}>
                   <Text style={styles.metaKey}>To household</Text>
-                  <Text style={[styles.metaVal, { color: '#2E7D32' }]}>₦600</Text>
+                  <Text style={[styles.metaVal, { color: colors.action }]}>₦600</Text>
                 </View>
                 <View style={styles.metaKeyValRow}>
                   <Text style={styles.metaKey}>Back to recycler</Text>
@@ -2523,7 +2524,7 @@ export default function EcoSmartAdminPortal() {
           {popupModal === 'suspend_halima' && (
             <View style={styles.confirmModalBox}>
               <View style={styles.modalRedIconCircle}>
-                <AlertCircle size={18} color="#DC2626" />
+                <AlertCircle size={18} color={colors.errorText} />
               </View>
               <Text style={styles.confirmModalTitle}>Suspend Halima B.?</Text>
               <Text style={styles.confirmModalSub}>
@@ -2569,13 +2570,13 @@ export default function EcoSmartAdminPortal() {
 const styles = StyleSheet.create({
   desktopRoot: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.surfaceSunken,
   },
   switcherBar: {
-    backgroundColor: '#0F1E12',
+    backgroundColor: colors.ink,
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: '#1E3A23',
+    borderBottomColor: colors.brandDeep,
   },
   switcherScroll: {
     paddingHorizontal: 16,
@@ -2586,42 +2587,42 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#E6F4D7',
+    backgroundColor: colors.brandTint,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 14,
+    borderRadius: 16,
     marginRight: 6,
   },
   backToAppText: {
     fontSize: 11,
-    fontWeight: '800',
-    color: '#166534',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   switchPill: {
     paddingHorizontal: 11,
     paddingVertical: 5,
-    borderRadius: 14,
+    borderRadius: 16,
     backgroundColor: 'rgba(255,255,255,0.1)',
   },
   switchPillActive: {
-    backgroundColor: '#2E7D32',
+    backgroundColor: colors.action,
   },
   switchPillModal: {
-    backgroundColor: '#D97706',
+    backgroundColor: colors.pendingText,
   },
   switchPillText: {
     fontSize: 11,
-    fontWeight: '600',
-    color: '#E2E8F0',
+    fontFamily: fonts.interSemiBold,
+    color: colors.border,
   },
   switchPillTextActive: {
-    color: '#FFFFFF',
-    fontWeight: '800',
+    color: colors.onAction,
+    fontFamily: fonts.interSemiBold,
   },
   // Auth Screen 00
   authPage: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.surfaceSunken,
   },
   authCenterWrap: {
     flex: 1,
@@ -2631,55 +2632,58 @@ const styles = StyleSheet.create({
   },
   authBrandTitle: {
     fontSize: 22,
-    fontWeight: '800',
-    color: '#1E6B34',
+    fontFamily: fonts.manropeBold,
+    color: colors.action,
   },
   authBrandSub: {
     fontSize: 12,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
     marginBottom: 20,
   },
   authCard: {
     width: '100%',
     maxWidth: 380,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     padding: 24,
   },
   authCardHeading: {
     fontSize: 18,
-    fontWeight: '800',
-    color: '#0F172A',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginBottom: 14,
   },
   auth2faSub: {
     fontSize: 12,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     lineHeight: 18,
     marginTop: -6,
     marginBottom: 16,
   },
   authFieldLabel: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#334155',
+    fontFamily: fonts.interSemiBold,
+    color: colors.neutralText,
     marginBottom: 6,
   },
   authInput: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 9,
     fontSize: 13,
-    color: '#0F172A',
+    fontFamily: fonts.interRegular,
+    color: colors.ink,
   },
   authGreenBtn: {
-    backgroundColor: '#2E7D32',
+    backgroundColor: colors.action,
     borderRadius: 8,
     paddingVertical: 11,
     alignItems: 'center',
@@ -2688,12 +2692,13 @@ const styles = StyleSheet.create({
   },
   authGreenBtnText: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
   authForgotHint: {
     fontSize: 11,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
     marginTop: 14,
   },
@@ -2708,24 +2713,24 @@ const styles = StyleSheet.create({
     height: 46,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
   },
   otpBoxActive: {
-    borderColor: '#2E7D32',
+    borderColor: colors.action,
     borderWidth: 2,
   },
   otpDigitText: {
     fontSize: 18,
-    fontWeight: '800',
-    color: '#0F172A',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   backupCodeLink: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#2E7D32',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   authStaffNotice: {
     flexDirection: 'row',
@@ -2735,7 +2740,8 @@ const styles = StyleSheet.create({
   },
   authStaffNoticeText: {
     fontSize: 11,
-    color: '#94A3B8',
+    fontFamily: fonts.interRegular,
+    color: colors.disabled,
   },
   // Desktop Workspace
   workspaceRow: {
@@ -2744,9 +2750,9 @@ const styles = StyleSheet.create({
   },
   sidebar: {
     width: 215,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRightWidth: 1,
-    borderRightColor: '#E2E8F0',
+    borderRightColor: colors.border,
     paddingVertical: 16,
     paddingHorizontal: 10,
   },
@@ -2756,12 +2762,13 @@ const styles = StyleSheet.create({
   },
   sidebarBrandName: {
     fontSize: 16,
-    fontWeight: '800',
-    color: '#1E6B34',
+    fontFamily: fonts.manropeBold,
+    color: colors.action,
   },
   sidebarBrandSub: {
     fontSize: 11,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 1,
   },
   navRow: {
@@ -2774,49 +2781,49 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   navRowActive: {
-    backgroundColor: '#E6F4D7',
+    backgroundColor: colors.brandTint,
   },
   navLabel: {
     flex: 1,
     fontSize: 13,
-    fontWeight: '600',
-    color: '#334155',
+    fontFamily: fonts.interSemiBold,
+    color: colors.neutralText,
   },
   navLabelActive: {
-    color: '#166534',
-    fontWeight: '700',
+    color: colors.action,
+    fontFamily: fonts.interSemiBold,
   },
   navBadge: {
     paddingHorizontal: 7,
     paddingVertical: 2,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   navBadgeActive: {
-    backgroundColor: '#2E7D32',
+    backgroundColor: colors.action,
   },
   navBadgeAmber: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: colors.pendingBg,
   },
   navBadgeText: {
-    fontSize: 10,
-    fontWeight: '800',
+    fontSize: 11,
+    fontFamily: fonts.interSemiBold,
   },
   navBadgeTextActive: {
-    color: '#FFFFFF',
+    color: colors.onAction,
   },
   navBadgeTextAmber: {
-    color: '#B45309',
+    color: colors.pendingText,
   },
   sidebarSignOut: {
     paddingHorizontal: 10,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: colors.border,
   },
   sidebarSignOutText: {
     fontSize: 11,
-    color: '#64748B',
-    fontWeight: '600',
+    color: colors.inkMuted,
+    fontFamily: fonts.interSemiBold,
   },
   mainScroll: {
     flex: 1,
@@ -2834,20 +2841,21 @@ const styles = StyleSheet.create({
   },
   pageTitle: {
     fontSize: 22,
-    fontWeight: '800',
-    color: '#0F172A',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   pageSubtitle: {
     fontSize: 12,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   topSearchBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 7,
@@ -2857,7 +2865,8 @@ const styles = StyleSheet.create({
   topSearchInput: {
     flex: 1,
     fontSize: 12,
-    color: '#0F172A',
+    fontFamily: fonts.interRegular,
+    color: colors.ink,
   },
   kpiRow: {
     flexDirection: 'row',
@@ -2867,26 +2876,27 @@ const styles = StyleSheet.create({
   kpiCard: {
     flex: 1,
     minWidth: 170,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     padding: 16,
   },
   kpiLabel: {
     fontSize: 11,
-    color: '#64748B',
-    fontWeight: '600',
+    color: colors.inkMuted,
+    fontFamily: fonts.interSemiBold,
   },
   kpiNumber: {
     fontSize: 24,
-    fontWeight: '800',
-    color: '#0F172A',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginVertical: 6,
   },
   kpiSub: {
     fontSize: 11,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   twoColWorkspace: {
     flexDirection: 'row',
@@ -2894,10 +2904,10 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   whiteCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     padding: 18,
   },
   cardHeaderBetween: {
@@ -2908,99 +2918,103 @@ const styles = StyleSheet.create({
   },
   cardSectionTitle: {
     fontSize: 15,
-    fontWeight: '800',
-    color: '#0F172A',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   cardMutedCount: {
     fontSize: 11,
-    color: '#94A3B8',
+    fontFamily: fonts.interRegular,
+    color: colors.disabled,
   },
   tableHeaderRow: {
     flexDirection: 'row',
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: colors.border,
   },
   thText: {
     fontSize: 11,
-    fontWeight: '700',
-    color: '#64748B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
   },
   tableDataRow: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 11,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: colors.border,
     paddingHorizontal: 6,
   },
   rowHighlightGreen: {
-    backgroundColor: '#F4FBF0',
+    backgroundColor: colors.brandWash,
     borderLeftWidth: 3,
-    borderLeftColor: '#2E7D32',
+    borderLeftColor: colors.action,
   },
   tdBold: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#0F172A',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   tdNormal: {
     fontSize: 12,
-    color: '#475569',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   tdSub: {
     fontSize: 11,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   statusBadge: {
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   badgeAmber: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: colors.pendingBg,
   },
   badgeAmberText: {
-    color: '#B45309',
+    color: colors.pendingText,
   },
   badgeRed: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: colors.errorBg,
   },
   badgeRedText: {
-    color: '#DC2626',
+    color: colors.errorText,
   },
   badgeGreen: {
-    backgroundColor: '#E6F4D7',
+    backgroundColor: colors.brandTint,
   },
   badgeGreenText: {
-    color: '#166534',
+    color: colors.action,
   },
   badgeGray: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.border,
   },
   badgeGrayText: {
-    color: '#475569',
+    color: colors.inkMuted,
   },
   statusBadgeText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontFamily: fonts.interSemiBold,
   },
   todayMetricRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: colors.border,
   },
   todayMetricLabel: {
     fontSize: 12,
-    color: '#475569',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   todayMetricVal: {
     fontSize: 13,
-    fontWeight: '800',
-    color: '#0F172A',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   subTabsRow: {
     flexDirection: 'row',
@@ -3011,20 +3025,20 @@ const styles = StyleSheet.create({
   subTabPill: {
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 6,
-    backgroundColor: '#F8FAFC',
+    borderRadius: 8,
+    backgroundColor: colors.surfaceSunken,
   },
   subTabPillActive: {
-    backgroundColor: '#E6F4D7',
+    backgroundColor: colors.brandTint,
   },
   subTabText: {
     fontSize: 11,
-    fontWeight: '600',
-    color: '#64748B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
   },
   subTabTextActive: {
-    color: '#166534',
-    fontWeight: '800',
+    color: colors.action,
+    fontFamily: fonts.interSemiBold,
   },
   queueListItem: {
     flexDirection: 'row',
@@ -3032,52 +3046,56 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 8,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: colors.border,
   },
   queueListItemActive: {
-    backgroundColor: '#F4FBF0',
+    backgroundColor: colors.brandWash,
     borderLeftWidth: 3,
-    borderLeftColor: '#2E7D32',
+    borderLeftColor: colors.action,
   },
   queueItemName: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#0F172A',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   queueItemSub: {
     fontSize: 11,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 1,
   },
   queueItemWait: {
     fontSize: 11,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   inspectTitle: {
     fontSize: 17,
-    fontWeight: '800',
-    color: '#0F172A',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   inspectSub: {
     fontSize: 11,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   innerSectionCard: {
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    borderRadius: 10,
+    borderColor: colors.border,
+    borderRadius: 12,
     padding: 14,
     gap: 8,
   },
   innerCardTitle: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#0F172A',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   autoCheckLine: {
     fontSize: 12,
-    color: '#334155',
+    fontFamily: fonts.interRegular,
+    color: colors.neutralText,
   },
   photoCompareRow: {
     flexDirection: 'row',
@@ -3087,7 +3105,7 @@ const styles = StyleSheet.create({
   photoPlaceholderBox: {
     width: 150,
     height: 92,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.border,
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
@@ -3095,7 +3113,8 @@ const styles = StyleSheet.create({
   },
   photoPlaceholderLabel: {
     fontSize: 11,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   checkControlRow: {
     flexDirection: 'row',
@@ -3104,16 +3123,17 @@ const styles = StyleSheet.create({
     marginTop: 6,
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: colors.border,
   },
   checkControlTitle: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#0F172A',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   checkControlSub: {
     fontSize: 11,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   okFixBtns: {
     flexDirection: 'row',
@@ -3122,40 +3142,40 @@ const styles = StyleSheet.create({
   okBtn: {
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 6,
+    borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
   },
   okBtnSelected: {
-    backgroundColor: '#E6F4D7',
-    borderColor: '#2E7D32',
+    backgroundColor: colors.brandTint,
+    borderColor: colors.action,
   },
   okBtnText: {
     fontSize: 11,
-    fontWeight: '700',
-    color: '#475569',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
   },
   okBtnTextSelected: {
-    color: '#166534',
+    color: colors.action,
   },
   fixBtn: {
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 6,
+    borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
   },
   fixBtnSelected: {
-    backgroundColor: '#FEE2E2',
-    borderColor: '#DC2626',
+    backgroundColor: colors.errorBg,
+    borderColor: colors.errorText,
   },
   fixBtnText: {
     fontSize: 11,
-    fontWeight: '700',
-    color: '#475569',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
   },
   fixBtnTextSelected: {
-    color: '#DC2626',
+    color: colors.errorText,
   },
   licenceRow: {
     flexDirection: 'row',
@@ -3168,12 +3188,13 @@ const styles = StyleSheet.create({
   },
   metaKey: {
     fontSize: 12,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   metaVal: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#0F172A',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   verifFooterBar: {
     flexDirection: 'row',
@@ -3181,61 +3202,63 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: colors.border,
   },
   verifFooterWarning: {
     fontSize: 12,
-    color: '#DC2626',
-    fontWeight: '600',
+    color: colors.errorText,
+    fontFamily: fonts.interSemiBold,
   },
   outlineActionBtn: {
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
   outlineActionBtnText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#0F172A',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   solidGreenActionBtn: {
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 8,
-    backgroundColor: '#2E7D32',
+    backgroundColor: colors.action,
   },
   solidGreenActionBtnText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
   solidRedActionBtn: {
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 8,
-    backgroundColor: '#DC2626',
+    backgroundColor: colors.errorText,
   },
   solidRedActionBtnText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
   quoteGrayBox: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.surfaceSunken,
     borderRadius: 8,
     padding: 10,
     marginTop: 8,
   },
   quoteLabel: {
     fontSize: 11,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   quoteBody: {
     fontSize: 12,
-    color: '#0F172A',
+    fontFamily: fonts.interRegular,
+    color: colors.ink,
     marginTop: 2,
     lineHeight: 18,
   },
@@ -3246,58 +3269,62 @@ const styles = StyleSheet.create({
   },
   timelineTime: {
     fontSize: 11,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     width: 42,
   },
   timelineText: {
     fontSize: 12,
-    color: '#0F172A',
+    fontFamily: fonts.interRegular,
+    color: colors.ink,
     flex: 1,
   },
   decisionOptionBox: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     padding: 12,
-    borderRadius: 10,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   decisionOptionBoxSelected: {
-    borderColor: '#2E7D32',
-    backgroundColor: '#F4FBF0',
+    borderColor: colors.action,
+    backgroundColor: colors.brandWash,
   },
   radioOuter: {
     width: 16,
     height: 16,
     borderRadius: 8,
     borderWidth: 1.5,
-    borderColor: '#94A3B8',
+    borderColor: colors.disabled,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 2,
   },
   radioOuterActive: {
-    borderColor: '#2E7D32',
+    borderColor: colors.action,
   },
   radioInnerDot: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#2E7D32',
+    backgroundColor: colors.action,
   },
   decisionOptTitle: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#0F172A',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   decisionOptSub: {
     fontSize: 11,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   smallHelperText: {
     fontSize: 11,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   auditHintRow: {
     flexDirection: 'row',
@@ -3306,22 +3333,23 @@ const styles = StyleSheet.create({
   },
   auditHintText: {
     fontSize: 11,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     flex: 1,
   },
   outlineFullBtn: {
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     borderRadius: 8,
     paddingVertical: 9,
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     marginTop: 4,
   },
   outlineFullBtnText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#0F172A',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   redOutlineFullBtn: {
     borderWidth: 1,
@@ -3329,13 +3357,13 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingVertical: 9,
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     marginTop: 4,
   },
   redOutlineFullBtnText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#DC2626',
+    fontFamily: fonts.interSemiBold,
+    color: colors.errorText,
   },
   tableFooterRow: {
     flexDirection: 'row',
@@ -3346,20 +3374,21 @@ const styles = StyleSheet.create({
   redAlertBox: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: '#FEF2F2',
+    backgroundColor: colors.errorBg,
     borderWidth: 1,
     borderColor: '#FECACA',
-    borderRadius: 10,
+    borderRadius: 12,
     padding: 14,
   },
   redAlertTitle: {
     fontSize: 13,
-    fontWeight: '800',
-    color: '#DC2626',
+    fontFamily: fonts.interSemiBold,
+    color: colors.errorText,
   },
   redAlertBody: {
     fontSize: 12,
-    color: '#7F1D1D',
+    fontFamily: fonts.interRegular,
+    color: colors.errorText,
     marginTop: 2,
     lineHeight: 17,
   },
@@ -3367,13 +3396,13 @@ const styles = StyleSheet.create({
   supportColLeft: {
     flex: 0.9,
     borderRightWidth: 1,
-    borderRightColor: '#E2E8F0',
+    borderRightColor: colors.border,
     minWidth: 210,
   },
   supportColCenter: {
     flex: 1.6,
     borderRightWidth: 1,
-    borderRightColor: '#E2E8F0',
+    borderRightColor: colors.border,
     minWidth: 280,
     justifyContent: 'space-between',
   },
@@ -3389,7 +3418,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: colors.border,
   },
   supportMessagesArea: {
     padding: 16,
@@ -3399,24 +3428,26 @@ const styles = StyleSheet.create({
   supportBubble: {
     maxWidth: '82%',
     padding: 10,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   supportBubbleUser: {
     alignSelf: 'flex-start',
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.border,
   },
   supportBubbleAdmin: {
     alignSelf: 'flex-end',
-    backgroundColor: '#E6F4D7',
+    backgroundColor: colors.brandTint,
   },
   supportBubbleText: {
     fontSize: 12,
-    color: '#0F172A',
+    fontFamily: fonts.interRegular,
+    color: colors.ink,
     lineHeight: 17,
   },
   supportBubbleTime: {
-    fontSize: 10,
-    color: '#64748B',
+    fontSize: 11,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 4,
   },
   supportInputBar: {
@@ -3425,23 +3456,24 @@ const styles = StyleSheet.create({
     gap: 8,
     padding: 12,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: colors.border,
   },
   supportTextInput: {
     flex: 1,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 7,
     fontSize: 12,
+    fontFamily: fonts.interRegular,
   },
   recentPickupChip: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     borderRadius: 8,
     padding: 10,
   },
@@ -3456,15 +3488,15 @@ const styles = StyleSheet.create({
   confirmModalBox: {
     width: '100%',
     maxWidth: 400,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 22,
   },
   modalGreenIconCircle: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#E6F4D7',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
@@ -3473,24 +3505,25 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#FEE2E2',
+    backgroundColor: colors.errorBg,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
   },
   confirmModalTitle: {
     fontSize: 16,
-    fontWeight: '800',
-    color: '#0F172A',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   confirmModalSub: {
     fontSize: 12,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 6,
     lineHeight: 18,
   },
   modalBreakdownBox: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.surfaceSunken,
     borderRadius: 8,
     padding: 12,
     marginVertical: 12,

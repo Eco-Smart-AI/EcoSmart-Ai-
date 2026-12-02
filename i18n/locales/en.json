@@ -78,6 +78,13 @@
       "help": "Help",
       "contact": "Contact",
       "copyright": "© 2026 EcoSmart AI and Innovation Ltd. All rights reserved."
+    },
+    "heroSlides": {
+      "aluminium": "Aluminium",
+      "recyclable": "Recyclable",
+      "yourEarnings": "Your Earnings",
+      "earningsAmount": "₦2,400",
+      "slideLabel": "Slide {{n}} of {{total}}"
     }
   },
   "chooseAccount": {

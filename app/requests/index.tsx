@@ -20,6 +20,7 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
+import { colors, fonts } from '@/theme';
 
 type RequestsDemoMode =
   | '12.1_active'
@@ -101,7 +102,7 @@ export default function RequestsScreen() {
                 style={styles.backBtnRow}
                 onPress={() => setMode('12.1_active')}
               >
-                <ArrowLeft size={20} color="#0F1E12" strokeWidth={2.3} />
+                <ArrowLeft size={20} color={colors.ink} strokeWidth={2.3} />
                 <Text style={styles.backTitle}>Your pickup</Text>
               </TouchableOpacity>
               <Text style={styles.reqIdText}>REQ-001</Text>
@@ -109,7 +110,7 @@ export default function RequestsScreen() {
 
             <View style={styles.cancelledCard}>
               <View style={styles.cancelledXCircle}>
-                <X size={22} color="#475569" />
+                <X size={22} color={colors.inkMuted} />
               </View>
               <Text style={styles.cancelledTitle}>Kubwa Green Hub cancelled</Text>
               <Text style={styles.cancelledDesc}>
@@ -149,14 +150,14 @@ export default function RequestsScreen() {
               style={[styles.backBtnRow, { marginBottom: 14 }]}
               onPress={() => setMode('12.1_active')}
             >
-              <ArrowLeft size={20} color="#0F1E12" strokeWidth={2.3} />
+              <ArrowLeft size={20} color={colors.ink} strokeWidth={2.3} />
               <Text style={styles.backTitle}>Your request</Text>
             </TouchableOpacity>
 
             <View style={styles.timePassedCard}>
               <View style={styles.timePassedHeader}>
                 <View style={styles.amberClockCircle}>
-                  <Clock size={18} color="#B45309" />
+                  <Clock size={18} color={colors.pendingText} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.timePassedTitle}>Pickup time has passed</Text>
@@ -188,13 +189,13 @@ export default function RequestsScreen() {
                   </Text>
                 </View>
                 <View style={styles.darkGreenLockCircle}>
-                  <Lock size={18} color="#DCFCE7" />
+                  <Lock size={18} color={colors.brandTint} />
                 </View>
               </View>
             </View>
 
             <View style={styles.infoHintRow}>
-              <Info size={14} color="#64748B" />
+              <Info size={14} color={colors.inkMuted} />
               <Text style={styles.infoHintText}>
                 Ask them what happened, or pick a new time.
               </Text>
@@ -314,7 +315,7 @@ export default function RequestsScreen() {
                       </Text>
                     </View>
                     <View style={styles.acceptedBadge}>
-                      <Check size={12} color="#2D6A2E" strokeWidth={2.8} />
+                      <Check size={12} color={colors.action} strokeWidth={2.8} />
                       <Text style={styles.acceptedBadgeText}>Accepted</Text>
                     </View>
                     <Text style={styles.chevron}>›</Text>
@@ -334,7 +335,7 @@ export default function RequestsScreen() {
                       </Text>
                     </View>
                     <View style={styles.waitingBadge}>
-                      <Clock size={12} color="#B45309" />
+                      <Clock size={12} color={colors.pendingText} />
                       <Text style={styles.waitingBadgeText}>Waiting</Text>
                     </View>
                     <Text style={styles.chevron}>›</Text>
@@ -475,7 +476,7 @@ export default function RequestsScreen() {
               mode === '6.07_closed_empty') && (
               <View style={styles.emptyCard}>
                 <View style={styles.emptyIconCircle}>
-                  <Inbox size={26} color="#2D6A2E" />
+                  <Inbox size={26} color={colors.action} />
                 </View>
                 <Text style={styles.emptyTitle}>
                   {mode === '6.05_active_empty'
@@ -521,10 +522,10 @@ export default function RequestsScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#F4F6F4',
+    backgroundColor: colors.surfaceSunken,
   },
   demoBar: {
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     borderBottomWidth: 1,
     borderBottomColor: '#C7E4B2',
   },
@@ -537,21 +538,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: '#C7E4B2',
   },
   demoPillActive: {
-    backgroundColor: '#2D6A2E',
-    borderColor: '#2D6A2E',
+    backgroundColor: colors.action,
+    borderColor: colors.action,
   },
   demoPillText: {
     fontSize: 11,
-    fontWeight: '600',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   demoPillTextActive: {
-    color: '#FFFFFF',
+    color: colors.onAction,
   },
   scrollView: {
     flex: 1,
@@ -568,53 +569,54 @@ const styles = StyleSheet.create({
   },
   pageTitle: {
     fontSize: 24,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     letterSpacing: -0.4,
   },
   messagesGreenLink: {
     fontSize: 13.5,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   pageSubtitle: {
     fontSize: 13,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginBottom: 14,
   },
   segmentedBar: {
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 22,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 4,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginBottom: 16,
   },
   segmentTab: {
     flex: 1,
     paddingVertical: 8,
-    borderRadius: 18,
+    borderRadius: 16,
     alignItems: 'center',
   },
   segmentTabActive: {
-    backgroundColor: '#E4F3D8',
+    backgroundColor: colors.brandTint,
   },
   segmentTabText: {
     fontSize: 13,
-    fontWeight: '600',
-    color: '#64748B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
   },
   segmentTabTextActive: {
-    color: '#2D6A2E',
-    fontWeight: '700',
+    color: colors.action,
+    fontFamily: fonts.interSemiBold,
   },
   requestCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   requestCardRow: {
     flexDirection: 'row',
@@ -623,80 +625,82 @@ const styles = StyleSheet.create({
   },
   requestRecyclerName: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
     marginBottom: 2,
   },
   requestMetaText: {
     fontSize: 12.5,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   acceptedBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#E4F3D8',
+    backgroundColor: colors.brandTint,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,
   },
   acceptedBadgeText: {
     fontSize: 11.5,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   waitingBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: colors.pendingBg,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,
   },
   waitingBadgeText: {
     fontSize: 11.5,
-    fontWeight: '700',
-    color: '#B45309',
+    fontFamily: fonts.interSemiBold,
+    color: colors.pendingText,
   },
   chevron: {
     fontSize: 18,
-    color: '#94A3B8',
+    fontFamily: fonts.interRegular,
+    color: colors.disabled,
   },
 
   /* 4.04 Completed & Closed Detail Cards */
   detailRequestCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   completedPill: {
     alignSelf: 'flex-start',
-    backgroundColor: '#E4F3D8',
+    backgroundColor: colors.brandTint,
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 10,
+    borderRadius: 12,
     marginBottom: 12,
   },
   completedPillText: {
     fontSize: 11.5,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   closedNeutralPill: {
     alignSelf: 'flex-start',
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.border,
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 10,
+    borderRadius: 12,
     marginBottom: 12,
   },
   closedNeutralPillText: {
     fontSize: 11.5,
-    fontWeight: '700',
-    color: '#475569',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
   },
   recyclerMiniRow: {
     flexDirection: 'row',
@@ -707,35 +711,38 @@ const styles = StyleSheet.create({
   recyclerMiniThumb: {
     width: 40,
     height: 40,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   recyclerMiniName: {
-    fontSize: 14.5,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   recyclerPartnerSub: {
     fontSize: 12,
-    color: '#2D6A2E',
+    fontFamily: fonts.interRegular,
+    color: colors.action,
   },
   recyclerMiniSub: {
     fontSize: 12,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   itemBreakdownBox: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.surfaceSunken,
     borderRadius: 12,
     padding: 12,
     marginBottom: 12,
   },
   itemBreakdownTitle: {
     fontSize: 13.5,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   itemBreakdownSub: {
     fontSize: 12,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   kvRow: {
@@ -745,82 +752,86 @@ const styles = StyleSheet.create({
   },
   kvLabel: {
     fontSize: 12.5,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   kvVal: {
     fontSize: 12.5,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   kvValGreen: {
     fontSize: 13,
-    fontWeight: '800',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   dateFooterText: {
     fontSize: 11.5,
-    color: '#94A3B8',
+    fontFamily: fonts.interRegular,
+    color: colors.disabled,
     marginTop: 4,
   },
   closedReasonText: {
     fontSize: 12,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginBottom: 12,
   },
   outlineFullBtn: {
     height: 42,
     borderRadius: 21,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   outlineFullBtnText: {
     fontSize: 13.5,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   emptyCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 24,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   emptyIconCircle: {
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: '#E4F3D8',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,
   },
   emptyTitle: {
     fontSize: 17,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginBottom: 6,
   },
   emptyDesc: {
     fontSize: 13,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
     lineHeight: 19,
     marginBottom: 18,
   },
   primaryGreenBtn: {
-    backgroundColor: '#38762B',
+    backgroundColor: colors.action,
     height: 48,
     borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
   primaryGreenBtnText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
   secondaryTextBtn: {
     paddingVertical: 12,
@@ -828,8 +839,8 @@ const styles = StyleSheet.create({
   },
   secondaryTextBtnLabel: {
     fontSize: 13.5,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
 
   /* 12.3 Cancelled & 4.02 Time Passed */
@@ -846,60 +857,63 @@ const styles = StyleSheet.create({
   },
   backTitle: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   reqIdText: {
     fontSize: 12.5,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   cancelledCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 20,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   cancelledXCircle: {
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
   },
   cancelledTitle: {
     fontSize: 18,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginBottom: 6,
   },
   cancelledDesc: {
     fontSize: 13,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
     lineHeight: 19,
     marginBottom: 14,
   },
   reliabilityNoteBox: {
-    backgroundColor: '#F8FAFC',
-    borderRadius: 10,
+    backgroundColor: colors.surfaceSunken,
+    borderRadius: 12,
     padding: 10,
     width: '100%',
   },
   reliabilityNoteText: {
     fontSize: 12,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
   },
   timePassedCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginBottom: 12,
   },
   timePassedHeader: {
@@ -912,40 +926,43 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: colors.pendingBg,
     alignItems: 'center',
     justifyContent: 'center',
   },
   timePassedTitle: {
     fontSize: 16,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   timePassedSub: {
     fontSize: 12.5,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   darkGreenEscrowBox: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#1E5D2E',
+    backgroundColor: colors.brandDeep,
     borderRadius: 16,
     padding: 16,
   },
   darkGreenLabel: {
     fontSize: 12,
-    color: '#DCFCE7',
+    fontFamily: fonts.interRegular,
+    color: colors.brandTint,
   },
   darkGreenAmount: {
     fontSize: 28,
-    fontWeight: '800',
+    fontFamily: fonts.manropeExtraBold,
     color: '#FCD34D',
     marginVertical: 2,
   },
   darkGreenMeta: {
     fontSize: 11.5,
-    color: '#DCFCE7',
+    fontFamily: fonts.interRegular,
+    color: colors.brandTint,
   },
   darkGreenLockCircle: {
     width: 40,
@@ -962,7 +979,8 @@ const styles = StyleSheet.create({
   },
   infoHintText: {
     fontSize: 12,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   twoButtonsRow: {
     flexDirection: 'row',
@@ -972,28 +990,28 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 46,
     borderRadius: 23,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1.5,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   outlineHalfBtnText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   primaryHalfBtn: {
     flex: 1,
     height: 46,
     borderRadius: 23,
-    backgroundColor: '#38762B',
+    backgroundColor: colors.action,
     alignItems: 'center',
     justifyContent: 'center',
   },
   primaryHalfBtnText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
 });

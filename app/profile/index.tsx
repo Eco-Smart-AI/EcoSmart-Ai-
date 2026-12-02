@@ -24,6 +24,7 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
+import { colors, fonts } from '@/theme';
 
 type ProfileDemoMode =
   | '12.2_profile'
@@ -122,7 +123,7 @@ export default function ProfileScreen() {
                 style={styles.menuRow}
                 onPress={() => router.push('/wallet')}
               >
-                <Wallet size={18} color="#2D6A2E" />
+                <Wallet size={18} color={colors.action} />
                 <Text style={styles.menuLabel}>Wallet</Text>
                 <Text style={styles.menuValue}>₦1,624</Text>
                 <Text style={styles.chevron}>›</Text>
@@ -134,7 +135,7 @@ export default function ProfileScreen() {
                 style={styles.menuRow}
                 onPress={() => router.push('/wallet')}
               >
-                <Landmark size={18} color="#2D6A2E" />
+                <Landmark size={18} color={colors.action} />
                 <Text style={styles.menuLabel}>Payout account</Text>
                 <Text style={styles.menuValue}>OPay •••• 4421</Text>
                 <Text style={styles.chevron}>›</Text>
@@ -148,7 +149,7 @@ export default function ProfileScreen() {
                 style={styles.menuRow}
                 onPress={() => router.push('/recyclers')}
               >
-                <MapPin size={18} color="#475569" />
+                <MapPin size={18} color={colors.inkMuted} />
                 <Text style={styles.menuLabel}>Saved addresses</Text>
                 <Text style={styles.menuValue}>Home</Text>
                 <Text style={styles.chevron}>›</Text>
@@ -160,7 +161,7 @@ export default function ProfileScreen() {
                 style={styles.menuRow}
                 onPress={() => setMode('5.10_notifications')}
               >
-                <Bell size={18} color="#475569" />
+                <Bell size={18} color={colors.inkMuted} />
                 <Text style={styles.menuLabel}>Notifications</Text>
                 <Text style={styles.chevron}>›</Text>
               </TouchableOpacity>
@@ -171,7 +172,7 @@ export default function ProfileScreen() {
                 style={styles.menuRow}
                 onPress={() => setMode('5.11_language')}
               >
-                <Globe size={18} color="#475569" />
+                <Globe size={18} color={colors.inkMuted} />
                 <Text style={styles.menuLabel}>Language</Text>
                 <Text style={styles.menuValue}>
                   {LANGUAGES.find((l) => l.code === selectedLang)?.label || 'English'}
@@ -185,7 +186,7 @@ export default function ProfileScreen() {
                 style={styles.menuRow}
                 onPress={() => router.push('/reports' as any)}
               >
-                <HelpCircle size={18} color="#475569" />
+                <HelpCircle size={18} color={colors.inkMuted} />
                 <Text style={styles.menuLabel}>Help and support</Text>
                 <Text style={styles.chevron}>›</Text>
               </TouchableOpacity>
@@ -196,7 +197,7 @@ export default function ProfileScreen() {
                 style={styles.menuRow}
                 onPress={() => router.push('/reports' as any)}
               >
-                <ShieldAlert size={18} color="#475569" />
+                <ShieldAlert size={18} color={colors.inkMuted} />
                 <Text style={styles.menuLabel}>My reports</Text>
                 <Text style={styles.chevron}>›</Text>
               </TouchableOpacity>
@@ -207,7 +208,7 @@ export default function ProfileScreen() {
               style={styles.logoutCard}
               onPress={() => setMode('6.18_session_expired')}
             >
-              <LogOut size={18} color="#DC2626" />
+              <LogOut size={18} color={colors.errorText} />
               <Text style={styles.logoutText}>Log out</Text>
             </TouchableOpacity>
           </View>
@@ -223,7 +224,7 @@ export default function ProfileScreen() {
                 style={styles.backBtnRow}
                 onPress={() => setMode('12.2_profile')}
               >
-                <ArrowLeft size={20} color="#0F1E12" strokeWidth={2.3} />
+                <ArrowLeft size={20} color={colors.ink} strokeWidth={2.3} />
                 <Text style={styles.backTitle}>Notifications</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={() => setMode('6.10_notif_empty')}>
@@ -257,7 +258,7 @@ export default function ProfileScreen() {
                     onPress={() => router.push(n.route as any)}
                   >
                     <View style={styles.notifIconGreen}>
-                      <Check size={14} color="#2D6A2E" strokeWidth={2.6} />
+                      <Check size={14} color={colors.action} strokeWidth={2.6} />
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={styles.notifTitle}>{n.title}</Text>
@@ -287,7 +288,7 @@ export default function ProfileScreen() {
                     onPress={() => router.push('/pickup/REQ-001')}
                   >
                     <View style={styles.notifIconAmber}>
-                      <Bell size={14} color="#B45309" />
+                      <Bell size={14} color={colors.pendingText} />
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={styles.notifTitle}>{n.title}</Text>
@@ -310,7 +311,7 @@ export default function ProfileScreen() {
               style={[styles.backBtnRow, { marginBottom: 14 }]}
               onPress={() => setMode('12.2_profile')}
             >
-              <ArrowLeft size={20} color="#0F1E12" strokeWidth={2.3} />
+              <ArrowLeft size={20} color={colors.ink} strokeWidth={2.3} />
               <Text style={styles.backTitle}>Notifications</Text>
             </TouchableOpacity>
 
@@ -321,7 +322,7 @@ export default function ProfileScreen() {
 
             <View style={styles.emptyCard}>
               <View style={styles.emptyIconCircle}>
-                <Bell size={24} color="#2D6A2E" />
+                <Bell size={24} color={colors.action} />
               </View>
               <Text style={styles.emptyTitle}>You're all caught up</Text>
               <Text style={styles.emptyDesc}>
@@ -346,7 +347,7 @@ export default function ProfileScreen() {
               style={[styles.backBtnRow, { marginBottom: 14 }]}
               onPress={() => setMode('12.2_profile')}
             >
-              <ArrowLeft size={20} color="#0F1E12" strokeWidth={2.3} />
+              <ArrowLeft size={20} color={colors.ink} strokeWidth={2.3} />
               <Text style={styles.backTitle}>Language</Text>
             </TouchableOpacity>
 
@@ -415,13 +416,13 @@ export default function ProfileScreen() {
               style={[styles.backBtnRow, { marginBottom: 18 }]}
               onPress={() => setMode('12.2_profile')}
             >
-              <ArrowLeft size={20} color="#0F1E12" strokeWidth={2.3} />
+              <ArrowLeft size={20} color={colors.ink} strokeWidth={2.3} />
               <Text style={styles.backTitle}>Account</Text>
             </TouchableOpacity>
 
             <View style={styles.sessionCard}>
               <View style={styles.emptyIconCircle}>
-                <Lock size={22} color="#2D6A2E" />
+                <Lock size={22} color={colors.action} />
               </View>
               <Text style={styles.emptyTitle}>You've been signed out</Text>
               <Text style={styles.emptyDesc}>
@@ -430,7 +431,7 @@ export default function ProfileScreen() {
 
               <View style={styles.handoverSafeBanner}>
                 <View style={styles.handoverSafeRow}>
-                  <Check size={14} color="#2D6A2E" strokeWidth={2.8} />
+                  <Check size={14} color={colors.action} strokeWidth={2.8} />
                   <Text style={styles.handoverSafeTitle}>
                     In the middle of a handover?
                   </Text>
@@ -461,10 +462,10 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#F4F6F4',
+    backgroundColor: colors.surfaceSunken,
   },
   demoBar: {
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     borderBottomWidth: 1,
     borderBottomColor: '#C7E4B2',
   },
@@ -477,21 +478,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: '#C7E4B2',
   },
   demoPillActive: {
-    backgroundColor: '#2D6A2E',
-    borderColor: '#2D6A2E',
+    backgroundColor: colors.action,
+    borderColor: colors.action,
   },
   demoPillText: {
     fontSize: 11,
-    fontWeight: '600',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   demoPillTextActive: {
-    color: '#FFFFFF',
+    color: colors.onAction,
   },
   scrollView: {
     flex: 1,
@@ -502,25 +503,26 @@ const styles = StyleSheet.create({
   },
   pageTitle: {
     fontSize: 24,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     letterSpacing: -0.4,
     marginBottom: 4,
   },
   pageSubtitle: {
     fontSize: 13.5,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginBottom: 14,
   },
   userCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginTop: 8,
     marginBottom: 16,
   },
@@ -528,39 +530,40 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: '#E4F3D8',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   userAvatarText: {
     fontSize: 16,
-    fontWeight: '800',
-    color: '#2D6A2E',
+    fontFamily: fonts.manropeBold,
+    color: colors.action,
   },
   userName: {
     fontSize: 16,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   userMeta: {
     fontSize: 12.5,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   sectionHeader: {
     fontSize: 11.5,
-    fontWeight: '800',
-    color: '#64748B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
     letterSpacing: 0.6,
     marginBottom: 8,
     marginTop: 4,
   },
   menuCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     paddingHorizontal: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginBottom: 16,
   },
   menuRow: {
@@ -571,38 +574,39 @@ const styles = StyleSheet.create({
   },
   menuLabel: {
     flex: 1,
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#0F1E12',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   menuValue: {
     fontSize: 13,
-    fontWeight: '600',
-    color: '#64748B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
   },
   chevron: {
     fontSize: 18,
-    color: '#94A3B8',
+    fontFamily: fonts.interRegular,
+    color: colors.disabled,
   },
   menuDivider: {
     height: 1,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.border,
   },
   logoutCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     paddingHorizontal: 16,
     paddingVertical: 14,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   logoutText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#DC2626',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.errorText,
   },
 
   /* Notifications */
@@ -619,20 +623,20 @@ const styles = StyleSheet.create({
   },
   backTitle: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   markReadGreen: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   notifGroupCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     paddingHorizontal: 14,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginBottom: 16,
   },
   notifRow: {
@@ -645,7 +649,7 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: '#E4F3D8',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -653,76 +657,78 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: colors.pendingBg,
     alignItems: 'center',
     justifyContent: 'center',
   },
   notifTitle: {
     fontSize: 13.5,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   notifTime: {
     fontSize: 11.5,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   unreadGreenDot: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#2D6A2E',
+    backgroundColor: colors.action,
   },
   emptyCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 24,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   emptyIconCircle: {
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: '#E4F3D8',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
   },
   emptyTitle: {
     fontSize: 17,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginBottom: 6,
   },
   emptyDesc: {
     fontSize: 13,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
     lineHeight: 19,
     marginBottom: 16,
   },
   primaryGreenBtn: {
-    backgroundColor: '#38762B',
+    backgroundColor: colors.action,
     height: 48,
     borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
   primaryGreenBtnText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
 
   /* 5.11 Language */
   langListCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     gap: 8,
     marginBottom: 14,
   },
@@ -735,65 +741,66 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   langOptionRowSelected: {
-    backgroundColor: '#E4F3D8',
+    backgroundColor: colors.brandTint,
   },
   langOptionLabel: {
-    fontSize: 14.5,
-    fontWeight: '600',
-    color: '#0F1E12',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   langOptionLabelSelected: {
-    fontWeight: '800',
-    color: '#1E5D2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.brandDeep,
   },
   radioOuter: {
     width: 20,
     height: 20,
     borderRadius: 10,
     borderWidth: 2,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   radioOuterSelected: {
-    borderColor: '#2D6A2E',
+    borderColor: colors.action,
   },
   radioInner: {
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: '#2D6A2E',
+    backgroundColor: colors.action,
   },
   langHintBox: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   langHintTitle: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   langHintSub: {
     fontSize: 12,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
 
   /* 6.18 Session Expired */
   sessionCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 20,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   handoverSafeBanner: {
-    backgroundColor: '#EAF5EA',
-    borderRadius: 14,
+    backgroundColor: colors.brandTint,
+    borderRadius: 16,
     padding: 14,
     width: '100%',
   },
@@ -804,12 +811,13 @@ const styles = StyleSheet.create({
   },
   handoverSafeTitle: {
     fontSize: 13,
-    fontWeight: '800',
-    color: '#1E5D2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.brandDeep,
   },
   handoverSafeSub: {
     fontSize: 12,
-    color: '#2D6A2E',
+    fontFamily: fonts.interRegular,
+    color: colors.action,
     marginTop: 2,
     marginLeft: 20,
   },

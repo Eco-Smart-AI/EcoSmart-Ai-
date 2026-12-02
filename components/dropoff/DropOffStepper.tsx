@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Check } from 'lucide-react-native';
+import { colors, fonts } from '@/theme';
 
 export type DropOffStage = 'accepted' | 'on_my_way' | 'at_yard' | 'paid';
 
@@ -36,7 +37,7 @@ export const DropOffStepper: React.FC<Props> = ({ currentStage }) => {
                   ]}
                 >
                   {isCompleted ? (
-                    <Check size={12} color="#FFFFFF" strokeWidth={3} />
+                    <Check size={12} color={colors.onAction} strokeWidth={3} />
                   ) : (
                     <Text
                       style={[
@@ -79,12 +80,12 @@ export const DropOffStepper: React.FC<Props> = ({ currentStage }) => {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     paddingVertical: 14,
     paddingHorizontal: 16,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginBottom: 16,
   },
   stepperRow: {
@@ -100,48 +101,48 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 4,
   },
   circleActive: {
-    backgroundColor: '#2D6A2E',
+    backgroundColor: colors.action,
     borderWidth: 2,
     borderColor: '#C7E4B2',
   },
   circleCompleted: {
-    backgroundColor: '#2D6A2E',
+    backgroundColor: colors.action,
   },
   circleNumber: {
     fontSize: 11,
-    fontWeight: '700',
-    color: '#64748B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
   },
   circleNumberActive: {
-    color: '#FFFFFF',
+    color: colors.onAction,
   },
   stageLabel: {
-    fontSize: 10,
-    fontWeight: '600',
-    color: '#94A3B8',
+    fontSize: 11,
+    fontFamily: fonts.interSemiBold,
+    color: colors.disabled,
   },
   stageLabelActive: {
-    color: '#2D6A2E',
-    fontWeight: '700',
+    color: colors.action,
+    fontFamily: fonts.interSemiBold,
   },
   stageLabelCompleted: {
-    color: '#0F1E12',
-    fontWeight: '600',
+    color: colors.ink,
+    fontFamily: fonts.interSemiBold,
   },
   connectingLine: {
     flex: 1,
     height: 2,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: colors.border,
     marginHorizontal: 4,
     marginBottom: 16,
   },
   connectingLineCompleted: {
-    backgroundColor: '#2D6A2E',
+    backgroundColor: colors.action,
   },
 });

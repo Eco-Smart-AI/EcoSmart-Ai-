@@ -24,6 +24,7 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
+import { colors, fonts } from '@/theme';
 
 type WalletDemoMode =
   | '11.1_wallet'
@@ -102,7 +103,7 @@ export default function WalletScreen() {
             {mode === '6.21_toast' && (
               <View style={styles.releasedToast}>
                 <View style={styles.toastCheckCircle}>
-                  <Check size={15} color="#2D6A2E" strokeWidth={2.8} />
+                  <Check size={15} color={colors.action} strokeWidth={2.8} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.toastTitle}>₦384 added to your wallet</Text>
@@ -152,7 +153,7 @@ export default function WalletScreen() {
             <View style={styles.txListCard}>
               <View style={styles.txRow}>
                 <View style={styles.txIconGreen}>
-                  <ArrowDownLeft size={16} color="#2D6A2E" />
+                  <ArrowDownLeft size={16} color={colors.action} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.txTitle}>Kubwa Green Hub</Text>
@@ -165,7 +166,7 @@ export default function WalletScreen() {
 
               <View style={styles.txRow}>
                 <View style={styles.txIconNeutral}>
-                  <ArrowUpRight size={16} color="#475569" />
+                  <ArrowUpRight size={16} color={colors.inkMuted} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.txTitle}>Cash out to OPay</Text>
@@ -178,7 +179,7 @@ export default function WalletScreen() {
 
               <View style={styles.txRow}>
                 <View style={styles.txIconGreen}>
-                  <ArrowDownLeft size={16} color="#2D6A2E" />
+                  <ArrowDownLeft size={16} color={colors.action} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.txTitle}>Bwari Renew</Text>
@@ -200,7 +201,7 @@ export default function WalletScreen() {
               onPress={() => setMode('11.1_wallet')}
               activeOpacity={0.7}
             >
-              <ArrowLeft size={20} color="#0F1E12" strokeWidth={2.3} />
+              <ArrowLeft size={20} color={colors.ink} strokeWidth={2.3} />
               <Text style={styles.backText}>Cash out</Text>
             </TouchableOpacity>
 
@@ -230,7 +231,7 @@ export default function WalletScreen() {
             <Text style={styles.microSectionLabel}>SEND TO</Text>
             <View style={styles.bankRecipientCard}>
               <View style={styles.bankIconCircle}>
-                <Landmark size={18} color="#2563EB" />
+                <Landmark size={18} color={colors.focus} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.bankNameTitle}>OPay · ending 4421</Text>
@@ -242,7 +243,7 @@ export default function WalletScreen() {
             </View>
 
             <View style={styles.pilotInfoBar}>
-              <Clock size={14} color="#64748B" />
+              <Clock size={14} color={colors.inkMuted} />
               <Text style={styles.pilotInfoText}>
                 Usually arrives in a few minutes. Free during the pilot.
               </Text>
@@ -253,7 +254,7 @@ export default function WalletScreen() {
               onPress={() => router.push('/mina' as any)}
               activeOpacity={0.8}
             >
-              <Sparkles size={15} color="#2D6A2E" />
+              <Sparkles size={15} color={colors.action} />
               <Text style={styles.askMinaLeft}>Questions about cash out?</Text>
               <Text style={styles.askMinaRight}>Ask Mina →</Text>
             </TouchableOpacity>
@@ -282,13 +283,13 @@ export default function WalletScreen() {
               onPress={() => setMode('11.3_cashout')}
               activeOpacity={0.7}
             >
-              <ArrowLeft size={20} color="#0F1E12" strokeWidth={2.3} />
+              <ArrowLeft size={20} color={colors.ink} strokeWidth={2.3} />
               <Text style={styles.backText}>Cash out</Text>
             </TouchableOpacity>
 
             <View style={styles.pendingCard}>
               <View style={styles.pendingCheckCircle}>
-                <Check size={24} color="#2D6A2E" strokeWidth={2.8} />
+                <Check size={24} color={colors.action} strokeWidth={2.8} />
               </View>
               <Text style={styles.pendingTitle}>
                 ₦{cashOutAmount || '1,624'} cash out pending
@@ -297,7 +298,7 @@ export default function WalletScreen() {
                 To OPay · ending 4421. Awaiting bank confirmation.
               </Text>
               <View style={styles.pendingNoteRow}>
-                <Info size={13} color="#64748B" />
+                <Info size={13} color={colors.inkMuted} />
                 <Text style={styles.pendingNoteText}>
                   Not received after 30 minutes? Contact support from Profile.
                 </Text>
@@ -326,7 +327,7 @@ export default function WalletScreen() {
               onPress={() => setMode('11.3_cashout')}
               activeOpacity={0.7}
             >
-              <ArrowLeft size={20} color="#0F1E12" strokeWidth={2.3} />
+              <ArrowLeft size={20} color={colors.ink} strokeWidth={2.3} />
               <Text style={styles.backText}>Link your bank</Text>
             </TouchableOpacity>
 
@@ -371,7 +372,7 @@ export default function WalletScreen() {
               value={accountNumber}
               onChangeText={setAccountNumber}
               placeholder="Enter 10-digit account number"
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={colors.disabled}
             />
             <Text style={styles.inputHelperText}>
               10-digit account number · Masked after lookup
@@ -407,7 +408,7 @@ export default function WalletScreen() {
               onPress={() => setMode('11.3_cashout')}
               activeOpacity={0.7}
             >
-              <ArrowLeft size={20} color="#0F1E12" strokeWidth={2.3} />
+              <ArrowLeft size={20} color={colors.ink} strokeWidth={2.3} />
               <Text style={styles.backText}>Cash out</Text>
             </TouchableOpacity>
 
@@ -430,7 +431,7 @@ export default function WalletScreen() {
 
               <View style={styles.ninFoundBox}>
                 <View style={styles.ninFoundRow}>
-                  <Check size={15} color="#2D6A2E" strokeWidth={2.8} />
+                  <Check size={15} color={colors.action} strokeWidth={2.8} />
                   <Text style={styles.ninFoundTitle}>Found: MUSA ABDULLAHI</Text>
                 </View>
                 <Text style={styles.ninFoundSub}>Is this you?</Text>
@@ -438,7 +439,7 @@ export default function WalletScreen() {
             </View>
 
             <View style={styles.privacyLockRow}>
-              <Lock size={14} color="#64748B" />
+              <Lock size={14} color={colors.inkMuted} />
               <Text style={styles.privacyLockText}>
                 Only used to check it's you. Recyclers never see it.
               </Text>
@@ -466,7 +467,7 @@ export default function WalletScreen() {
               onPress={() => setMode('11.1_wallet')}
               activeOpacity={0.7}
             >
-              <ArrowLeft size={20} color="#0F1E12" strokeWidth={2.3} />
+              <ArrowLeft size={20} color={colors.ink} strokeWidth={2.3} />
               <Text style={styles.backText}>Wallet</Text>
             </TouchableOpacity>
 
@@ -485,7 +486,7 @@ export default function WalletScreen() {
 
             <View style={styles.failedCard}>
               <View style={styles.failedIconCircle}>
-                <AlertCircle size={22} color="#2D6A2E" />
+                <AlertCircle size={22} color={colors.action} />
               </View>
               <Text style={styles.failedCardTitle}>
                 Your money is safe in your wallet
@@ -560,7 +561,7 @@ export default function WalletScreen() {
             <Text style={[styles.fieldLabel, { marginTop: 14 }]}>Transactions</Text>
             <View style={styles.noTxCard}>
               <View style={styles.pendingCheckCircle}>
-                <WalletIcon size={20} color="#2D6A2E" />
+                <WalletIcon size={20} color={colors.action} />
               </View>
               <Text style={styles.noTxTitle}>No transactions yet</Text>
               <Text style={styles.noTxSub}>
@@ -585,10 +586,10 @@ export default function WalletScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#F4F6F4',
+    backgroundColor: colors.surfaceSunken,
   },
   demoBar: {
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     borderBottomWidth: 1,
     borderBottomColor: '#C7E4B2',
   },
@@ -601,21 +602,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: '#C7E4B2',
   },
   demoPillActive: {
-    backgroundColor: '#2D6A2E',
-    borderColor: '#2D6A2E',
+    backgroundColor: colors.action,
+    borderColor: colors.action,
   },
   demoPillText: {
     fontSize: 11,
-    fontWeight: '600',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   demoPillTextActive: {
-    color: '#FFFFFF',
+    color: colors.onAction,
   },
   scrollView: {
     flex: 1,
@@ -632,19 +633,20 @@ const styles = StyleSheet.create({
   },
   backText: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   pageTitle: {
     fontSize: 24,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     letterSpacing: -0.4,
     marginBottom: 4,
   },
   pageSubtitle: {
     fontSize: 13.5,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     lineHeight: 19,
     marginBottom: 14,
   },
@@ -652,7 +654,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 14,
     borderWidth: 1.5,
@@ -663,22 +665,23 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#E4F3D8',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   toastTitle: {
     fontSize: 13.5,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   toastSub: {
     fontSize: 12,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   walletGreenCard: {
-    backgroundColor: '#1E5D2E',
-    borderRadius: 20,
+    backgroundColor: colors.brandDeep,
+    borderRadius: 16,
     padding: 18,
     marginTop: 8,
     marginBottom: 14,
@@ -691,18 +694,19 @@ const styles = StyleSheet.create({
   },
   walletTagText: {
     fontSize: 11,
-    fontWeight: '800',
+    fontFamily: fonts.interSemiBold,
     color: '#A7D7A9',
     letterSpacing: 0.7,
   },
   walletCanCashOut: {
     fontSize: 12.5,
-    color: '#DCFCE7',
+    fontFamily: fonts.interRegular,
+    color: colors.brandTint,
   },
   walletBigBalance: {
     fontSize: 34,
-    fontWeight: '800',
-    color: '#FFFFFF',
+    fontFamily: fonts.manropeExtraBold,
+    color: colors.onAction,
     marginVertical: 4,
   },
   walletSubBoxesRow: {
@@ -713,60 +717,62 @@ const styles = StyleSheet.create({
   walletSubBox: {
     flex: 1,
     backgroundColor: 'rgba(255, 255, 255, 0.12)',
-    borderRadius: 14,
+    borderRadius: 16,
     padding: 12,
   },
   walletSubLabel: {
     fontSize: 11.5,
-    color: '#DCFCE7',
+    fontFamily: fonts.interRegular,
+    color: colors.brandTint,
     marginBottom: 2,
   },
   walletSubVal: {
     fontSize: 17,
-    fontWeight: '800',
-    color: '#FFFFFF',
+    fontFamily: fonts.manropeBold,
+    color: colors.onAction,
   },
   walletSubMeta: {
     fontSize: 11,
+    fontFamily: fonts.interRegular,
     color: '#A7D7A9',
     marginTop: 2,
   },
   primaryGreenBtn: {
-    backgroundColor: '#38762B',
+    backgroundColor: colors.action,
     height: 48,
     borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
   primaryGreenBtnText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
   secondaryTextBtn: {
     paddingVertical: 14,
     alignItems: 'center',
   },
   secondaryTextBtnLabel: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   recentHeader: {
     fontSize: 11.5,
-    fontWeight: '800',
-    color: '#64748B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
     letterSpacing: 0.6,
     marginTop: 18,
     marginBottom: 10,
   },
   txListCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     paddingHorizontal: 16,
     paddingVertical: 6,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   txRow: {
     flexDirection: 'row',
@@ -778,7 +784,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#E4F3D8',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -786,94 +792,96 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   txTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   txSub: {
     fontSize: 12,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 1,
   },
   txAmountGreen: {
-    fontSize: 14.5,
-    fontWeight: '800',
-    color: '#2D6A2E',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   txAmountDark: {
-    fontSize: 14.5,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   txDivider: {
     height: 1,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.border,
   },
 
   /* 11.3 Cash out */
   canCashOutCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 18,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginBottom: 16,
   },
   canCashOutLabel: {
     fontSize: 12.5,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginBottom: 4,
   },
   canCashOutAmount: {
     fontSize: 28,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeExtraBold,
+    color: colors.ink,
   },
   fieldLabel: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
     marginBottom: 8,
   },
   amountInputBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 2,
-    borderColor: '#2D6A2E',
-    borderRadius: 14,
+    borderColor: colors.action,
+    borderRadius: 16,
     paddingHorizontal: 14,
     height: 52,
   },
   currencyPrefix: {
     fontSize: 18,
-    fontWeight: '700',
-    color: '#64748B',
+    fontFamily: fonts.manropeBold,
+    color: colors.inkMuted,
     marginRight: 8,
   },
   amountTextInput: {
     flex: 1,
     fontSize: 20,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   cashOutAllLink: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
     marginTop: 8,
     marginBottom: 16,
   },
   microSectionLabel: {
     fontSize: 11,
-    fontWeight: '800',
-    color: '#64748B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
     letterSpacing: 0.6,
     marginBottom: 8,
   },
@@ -881,11 +889,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginBottom: 12,
   },
   bankIconCircle: {
@@ -897,85 +905,88 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   bankNameTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   bankOwnerSub: {
     fontSize: 12,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 1,
   },
   changeGreenText: {
     fontSize: 13.5,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   pilotInfoBar: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     padding: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginBottom: 10,
   },
   pilotInfoText: {
     fontSize: 12,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     flex: 1,
   },
   askMinaBar: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     borderRadius: 12,
     padding: 12,
   },
   askMinaLeft: {
     fontSize: 12.5,
-    fontWeight: '600',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
     flex: 1,
   },
   askMinaRight: {
     fontSize: 12.5,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
 
   /* 11.4 Pending */
   pendingCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 22,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginTop: 10,
   },
   pendingCheckCircle: {
     width: 50,
     height: 50,
     borderRadius: 25,
-    backgroundColor: '#E4F3D8',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,
   },
   pendingTitle: {
     fontSize: 19,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginBottom: 6,
     textAlign: 'center',
   },
   pendingSub: {
     fontSize: 13,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
     marginBottom: 16,
   },
@@ -985,30 +996,32 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: colors.border,
   },
   pendingNoteText: {
     fontSize: 11.5,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     flex: 1,
   },
 
   /* 4.05 Link bank */
   noBankLinkedBanner: {
-    backgroundColor: '#E4F3D8',
-    borderRadius: 14,
+    backgroundColor: colors.brandTint,
+    borderRadius: 16,
     padding: 14,
     marginBottom: 16,
   },
   noBankLinkedTitle: {
     fontSize: 13.5,
-    fontWeight: '800',
-    color: '#1E5D2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.brandDeep,
     marginBottom: 2,
   },
   noBankLinkedSub: {
     fontSize: 12,
-    color: '#2D6A2E',
+    fontFamily: fonts.interRegular,
+    color: colors.action,
     lineHeight: 17,
   },
   bankPillsWrap: {
@@ -1019,44 +1032,45 @@ const styles = StyleSheet.create({
   bankOptionPill: {
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 18,
-    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
   },
   bankOptionPillActive: {
-    backgroundColor: '#E4F3D8',
-    borderColor: '#2D6A2E',
+    backgroundColor: colors.brandTint,
+    borderColor: colors.action,
     borderWidth: 1.5,
   },
   bankOptionText: {
     fontSize: 13,
-    fontWeight: '600',
-    color: '#1E293B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   bankOptionTextActive: {
-    color: '#2D6A2E',
-    fontWeight: '700',
+    color: colors.action,
+    fontFamily: fonts.interSemiBold,
   },
   standardInput: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
-    borderRadius: 14,
+    borderColor: colors.border,
+    borderRadius: 16,
     paddingHorizontal: 14,
     height: 48,
     fontSize: 15,
-    fontWeight: '600',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   inputHelperText: {
     fontSize: 11.5,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 6,
   },
   confirmedNameCard: {
-    backgroundColor: '#EAF5EA',
-    borderRadius: 14,
+    backgroundColor: colors.brandTint,
+    borderRadius: 16,
     padding: 14,
     marginTop: 14,
   },
@@ -1070,31 +1084,32 @@ const styles = StyleSheet.create({
   },
   confirmedBadgeText: {
     fontSize: 11,
-    fontWeight: '700',
-    color: '#1E5D2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.brandDeep,
   },
   confirmedOwnerName: {
     fontSize: 15,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   confirmedOwnerHint: {
     fontSize: 12,
-    color: '#2D6A2E',
+    fontFamily: fonts.interRegular,
+    color: colors.action,
     marginTop: 2,
   },
 
   /* 11.2 Verify for high cash outs */
   verifyWhiteCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginBottom: 12,
   },
   ninFoundBox: {
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     borderRadius: 12,
     padding: 12,
     marginTop: 14,
@@ -1106,12 +1121,13 @@ const styles = StyleSheet.create({
   },
   ninFoundTitle: {
     fontSize: 13.5,
-    fontWeight: '800',
-    color: '#1E5D2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.brandDeep,
   },
   ninFoundSub: {
     fontSize: 12,
-    color: '#2D6A2E',
+    fontFamily: fonts.interRegular,
+    color: colors.action,
     marginTop: 2,
     marginLeft: 21,
   },
@@ -1122,65 +1138,68 @@ const styles = StyleSheet.create({
   },
   privacyLockText: {
     fontSize: 12,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
 
   /* 6.16 Failed & 6.09 Empty */
   lightGreenBalanceBox: {
-    backgroundColor: '#E4F3D8',
-    borderRadius: 18,
+    backgroundColor: colors.brandTint,
+    borderRadius: 16,
     padding: 16,
     marginBottom: 14,
   },
   lightGreenBalLabel: {
     fontSize: 12,
-    fontWeight: '600',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   lightGreenBalAmount: {
     fontSize: 28,
-    fontWeight: '800',
-    color: '#1E5D2E',
+    fontFamily: fonts.manropeExtraBold,
+    color: colors.brandDeep,
     marginVertical: 4,
   },
   lightGreenBalSub: {
     fontSize: 12,
-    color: '#2D6A2E',
+    fontFamily: fonts.interRegular,
+    color: colors.action,
   },
   failedCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 18,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   failedIconCircle: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#E4F3D8',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 10,
   },
   failedCardTitle: {
     fontSize: 16,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginBottom: 6,
     textAlign: 'center',
   },
   failedCardDesc: {
     fontSize: 12.5,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
     lineHeight: 18,
   },
   failedBreakdown: {
     width: '100%',
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: colors.border,
     paddingTop: 10,
     gap: 6,
   },
@@ -1190,68 +1209,72 @@ const styles = StyleSheet.create({
   },
   failedBreakdownLabel: {
     fontSize: 12,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   failedBreakdownVal: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   disabledCashOutBtn: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.border,
     height: 46,
     borderRadius: 23,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginBottom: 8,
   },
   disabledCashOutText: {
-    fontSize: 14.5,
-    fontWeight: '700',
-    color: '#94A3B8',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.disabled,
   },
   emptyCashOutHint: {
     fontSize: 12,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     lineHeight: 17,
     marginBottom: 14,
   },
   linkedBankMiniCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   linkedBankMiniTitle: {
     fontSize: 13.5,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   linkedBankMiniSub: {
     fontSize: 12,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   noTxCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 20,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   noTxTitle: {
     fontSize: 16,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginBottom: 6,
   },
   noTxSub: {
     fontSize: 12.5,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
     lineHeight: 18,
     marginBottom: 16,

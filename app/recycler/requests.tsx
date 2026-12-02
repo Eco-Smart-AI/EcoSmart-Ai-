@@ -23,6 +23,7 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
+import { colors, fonts } from '@/theme';
 
 type RequestTab = 'new' | 'active' | 'done';
 
@@ -47,7 +48,7 @@ export default function RecyclerRequestsScreen() {
           onPress={() => router.push('/recycler/messages' as any)}
           style={{ paddingVertical: 4, paddingHorizontal: 8 }}
         >
-          <Text style={{ fontSize: 13, fontWeight: '700', color: '#2E7D32' }}>Messages →</Text>
+          <Text style={{ fontSize: 13, fontFamily: fonts.interSemiBold, color: colors.action }}>Messages →</Text>
         </TouchableOpacity>
       </View>
 
@@ -184,7 +185,7 @@ export default function RecyclerRequestsScreen() {
 
             {/* Tip Banner */}
             <View style={styles.tipBanner}>
-              <Clock size={16} color="#166534" />
+              <Clock size={16} color={colors.action} />
               <Text style={styles.tipBannerText}>
                 Replying within 30 minutes helps you get more requests.
               </Text>
@@ -252,7 +253,7 @@ export default function RecyclerRequestsScreen() {
             </View>
 
             <View style={styles.tipBanner}>
-              <Clock size={16} color="#166534" />
+              <Clock size={16} color={colors.action} />
               <Text style={styles.tipBannerText}>
                 Money stays set aside until the household gives you their code.
               </Text>
@@ -277,8 +278,8 @@ export default function RecyclerRequestsScreen() {
               </View>
 
               <View style={styles.cardDetailsRow}>
-                <View style={[styles.statusOnWayBadge, { backgroundColor: '#DCFCE7' }]}>
-                  <Text style={[styles.statusOnWayText, { color: '#15803D' }]}>Paid</Text>
+                <View style={[styles.statusOnWayBadge, { backgroundColor: colors.brandTint }]}>
+                  <Text style={[styles.statusOnWayText, { color: colors.action }]}>Paid</Text>
                 </View>
                 <Text style={styles.priceEstimateText}>₦384 paid</Text>
               </View>
@@ -294,8 +295,8 @@ export default function RecyclerRequestsScreen() {
             {/* Done Card 2: Ibrahim K. */}
             <View style={styles.requestCard}>
               <View style={styles.cardTopRow}>
-                <View style={[styles.avatarCircle, { backgroundColor: '#FEF3C7' }]}>
-                  <Text style={[styles.avatarText, { color: '#B45309' }]}>IK</Text>
+                <View style={[styles.avatarCircle, { backgroundColor: colors.pendingBg }]}>
+                  <Text style={[styles.avatarText, { color: colors.pendingText }]}>IK</Text>
                 </View>
                 <View style={{ flex: 1, marginLeft: 12 }}>
                   <Text style={styles.cardUserName}>Ibrahim K.</Text>
@@ -305,8 +306,8 @@ export default function RecyclerRequestsScreen() {
               </View>
 
               <View style={styles.cardDetailsRow}>
-                <View style={[styles.statusOnWayBadge, { backgroundColor: '#F3F4F6' }]}>
-                  <Text style={[styles.statusOnWayText, { color: '#6B7280' }]}>No-show · money back</Text>
+                <View style={[styles.statusOnWayBadge, { backgroundColor: colors.canvas }]}>
+                  <Text style={[styles.statusOnWayText, { color: colors.inkMuted }]}>No-show · money back</Text>
                 </View>
                 <Text style={styles.priceEstimateText}>₦300 returned</Text>
               </View>
@@ -320,7 +321,7 @@ export default function RecyclerRequestsScreen() {
             </View>
 
             <View style={styles.tipBanner}>
-              <Clock size={16} color="#166534" />
+              <Clock size={16} color={colors.action} />
               <Text style={styles.tipBannerText}>
                 Finished requests stay here for 90 days.
               </Text>
@@ -382,7 +383,7 @@ export default function RecyclerRequestsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFCF8',
+    backgroundColor: colors.surfaceSunken,
   },
   header: {
     flexDirection: 'row',
@@ -390,14 +391,14 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: colors.border,
   },
   headerTitle: {
     fontSize: 20,
-    fontWeight: '800',
-    color: '#111827',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   bellBtn: {
     padding: 6,
@@ -407,7 +408,7 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#EF4444',
+    backgroundColor: colors.errorText,
     position: 'absolute',
     top: 6,
     right: 6,
@@ -416,9 +417,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingHorizontal: 16,
     paddingVertical: 10,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: colors.canvas,
     gap: 10,
   },
   tabBtn: {
@@ -426,39 +427,39 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: '#F3F4F6',
+    borderRadius: 16,
+    backgroundColor: colors.canvas,
     gap: 6,
   },
   tabBtnActive: {
-    backgroundColor: '#2E7D32',
+    backgroundColor: colors.action,
   },
   tabBtnText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#4B5563',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.neutralText,
   },
   tabBtnTextActive: {
-    color: '#FFFFFF',
+    color: colors.onAction,
   },
   badgePill: {
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   badgePillActive: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
   },
   badgePillText: {
     fontSize: 11,
-    fontWeight: '700',
-    color: '#4B5563',
+    fontFamily: fonts.interSemiBold,
+    color: colors.neutralText,
   },
   badgePillTextActive: {
-    color: '#2E7D32',
+    color: colors.action,
   },
   scrollContent: {
     padding: 16,
@@ -468,10 +469,10 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   requestCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
     padding: 16,
   },
   cardTopRow: {
@@ -482,28 +483,30 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: '#E8F5E9',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarText: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#2E7D32',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   cardUserName: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#111827',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   cardLocation: {
     fontSize: 12,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   timeAgo: {
     fontSize: 12,
-    color: '#9CA3AF',
+    fontFamily: fonts.interRegular,
+    color: colors.disabled,
   },
   cardDetailsRow: {
     flexDirection: 'row',
@@ -512,20 +515,20 @@ const styles = StyleSheet.create({
     marginTop: 14,
   },
   materialBadge: {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: colors.canvas,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 6,
+    borderRadius: 8,
   },
   materialBadgeText: {
     fontSize: 13,
-    fontWeight: '600',
-    color: '#374151',
+    fontFamily: fonts.interSemiBold,
+    color: colors.neutralText,
   },
   priceEstimateText: {
     fontSize: 16,
-    fontWeight: '800',
-    color: '#111827',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   cardButtonsRow: {
     flexDirection: 'row',
@@ -534,67 +537,68 @@ const styles = StyleSheet.create({
   },
   viewRequestBtn: {
     flex: 1,
-    backgroundColor: '#2E7D32',
+    backgroundColor: colors.action,
     paddingVertical: 12,
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
   viewRequestBtnText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
   cardDeclineBtn: {
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   cardDeclineBtnText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#DC2626',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.errorText,
   },
   outlineSecondaryBtn: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
     paddingVertical: 12,
     borderRadius: 8,
     alignItems: 'center',
   },
   outlineSecondaryBtnText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#4B5563',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.neutralText,
   },
   statusOnWayBadge: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: colors.pendingBg,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 6,
+    borderRadius: 8,
   },
   statusOnWayText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#B45309',
+    fontFamily: fonts.interSemiBold,
+    color: colors.pendingText,
   },
   tipBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#E8F5E9',
+    backgroundColor: colors.brandTint,
     padding: 12,
     borderRadius: 8,
     marginTop: 6,
   },
   tipBannerText: {
     fontSize: 12,
-    color: '#166534',
+    fontFamily: fonts.interRegular,
+    color: colors.action,
     flex: 1,
   },
   floatingMinaBtn: {
@@ -604,9 +608,9 @@ const styles = StyleSheet.create({
     width: 46,
     height: 46,
     borderRadius: 23,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1.5,
-    borderColor: '#2E7D32',
+    borderColor: colors.action,
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000',
@@ -621,34 +625,35 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   declineModalBox: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 20,
   },
   declineModalTitle: {
     fontSize: 18,
-    fontWeight: '800',
-    color: '#111827',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     textAlign: 'center',
   },
   declineModalSub: {
     fontSize: 13,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
     marginTop: 6,
     lineHeight: 18,
   },
   keepRequestBtn: {
-    backgroundColor: '#2E7D32',
+    backgroundColor: colors.action,
     paddingVertical: 14,
-    borderRadius: 10,
+    borderRadius: 12,
     alignItems: 'center',
     marginTop: 20,
   },
   keepRequestBtnText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
   confirmDeclineBtn: {
     paddingVertical: 12,
@@ -656,8 +661,8 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   confirmDeclineBtnText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#DC2626',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.errorText,
   },
 });

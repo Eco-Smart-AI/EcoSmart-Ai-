@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { ShieldCheck, Star, Clock, ChevronRight } from 'lucide-react-native';
 import { Recycler } from '../../types/recycler';
+import { colors, fonts } from '@/theme';
 
 interface Props {
   recycler: Recycler;
@@ -37,7 +38,7 @@ export const RecyclerCard: React.FC<Props> = ({
               <Text style={styles.recyclerName}>{recycler.name}</Text>
               {recycler.verified && (
                 <View style={styles.verifiedTag}>
-                  <ShieldCheck size={12} color="#15803D" />
+                  <ShieldCheck size={12} color={colors.action} />
                   <Text style={styles.verifiedText}>Verified</Text>
                 </View>
               )}
@@ -45,7 +46,7 @@ export const RecyclerCard: React.FC<Props> = ({
 
             <View style={styles.metaRow}>
               <View style={styles.ratingBox}>
-                <Star size={11} color="#EAB308" fill="#EAB308" />
+                <Star size={11} color={colors.rating} fill={colors.rating} />
                 <Text style={styles.ratingNumber}>{recycler.rating}</Text>
                 <Text style={styles.reviewCount}>({recycler.reviewCount})</Text>
               </View>
@@ -77,7 +78,7 @@ export const RecyclerCard: React.FC<Props> = ({
           )}
           {recycler.openToday ? (
             <View style={styles.openBadge}>
-              <Clock size={11} color="#15803D" />
+              <Clock size={11} color={colors.action} />
               <Text style={styles.openBadgeText}>Available today</Text>
             </View>
           ) : (
@@ -113,7 +114,7 @@ export const RecyclerCard: React.FC<Props> = ({
           activeOpacity={0.8}
         >
           <Text style={styles.detailsBtnText}>View details</Text>
-          <ChevronRight size={16} color="#0F1E12" />
+          <ChevronRight size={16} color={colors.ink} />
         </TouchableOpacity>
       </View>
     </View>
@@ -122,10 +123,10 @@ export const RecyclerCard: React.FC<Props> = ({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginBottom: 14,
     overflow: 'hidden',
     shadowColor: '#000',
@@ -135,12 +136,12 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   bestMatchCard: {
-    borderColor: '#C8E6C9',
-    backgroundColor: '#FAFCF8',
+    borderColor: colors.brandTint,
+    backgroundColor: colors.surfaceSunken,
     borderWidth: 1.5,
   },
   bestMatchHeader: {
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     paddingVertical: 5,
     paddingHorizontal: 16,
     borderBottomWidth: 1,
@@ -148,8 +149,8 @@ const styles = StyleSheet.create({
   },
   bestMatchHeaderText: {
     fontSize: 11,
-    fontWeight: '800',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
     letterSpacing: 0.3,
   },
   cardBody: {
@@ -173,22 +174,22 @@ const styles = StyleSheet.create({
   },
   recyclerName: {
     fontSize: 16,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   verifiedTag: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: colors.brandTint,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 8,
   },
   verifiedText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: '#15803D',
+    fontSize: 11,
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   metaRow: {
     flexDirection: 'row',
@@ -202,35 +203,36 @@ const styles = StyleSheet.create({
   },
   ratingNumber: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
     marginLeft: 2,
   },
   reviewCount: {
     fontSize: 11,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   dot: {
     marginHorizontal: 5,
-    color: '#94A3B8',
+    color: colors.disabled,
   },
   distanceText: {
     fontSize: 12,
-    color: '#64748B',
-    fontWeight: '500',
+    color: colors.inkMuted,
+    fontFamily: fonts.interMedium,
   },
   pricingBox: {
     alignItems: 'flex-end',
   },
   rateValue: {
     fontSize: 17,
-    fontWeight: '900',
-    color: '#2D6A2E',
+    fontFamily: fonts.manropeBold,
+    color: colors.action,
   },
   totalEstimate: {
     fontSize: 11,
-    color: '#64748B',
-    fontWeight: '500',
+    color: colors.inkMuted,
+    fontFamily: fonts.interMedium,
     marginTop: 2,
   },
   badgesRow: {
@@ -240,73 +242,75 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   badge: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.border,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   badgeText: {
     fontSize: 11,
-    color: '#334155',
-    fontWeight: '600',
+    color: colors.neutralText,
+    fontFamily: fonts.interSemiBold,
   },
   openBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   openBadgeText: {
     fontSize: 11,
-    color: '#15803D',
-    fontWeight: '700',
+    color: colors.action,
+    fontFamily: fonts.interSemiBold,
   },
   closedBadge: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: colors.errorBg,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   closedBadgeText: {
     fontSize: 11,
-    color: '#B91C1C',
-    fontWeight: '600',
+    color: colors.errorText,
+    fontFamily: fonts.interSemiBold,
   },
   minDetailText: {
     fontSize: 12,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginBottom: 8,
   },
   warningBox: {
-    backgroundColor: '#FFFBEB',
+    backgroundColor: colors.pendingBg,
     padding: 10,
-    borderRadius: 10,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#FEF3C7',
+    borderColor: colors.pendingBg,
     marginBottom: 10,
   },
   warningText: {
     fontSize: 11.5,
-    color: '#92400E',
+    fontFamily: fonts.interRegular,
+    color: colors.pendingText,
     lineHeight: 16,
   },
   detailsBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#F4F9F2',
+    backgroundColor: colors.brandWash,
     borderWidth: 1.2,
-    borderColor: '#0F1E12',
+    borderColor: colors.ink,
     paddingVertical: 10,
     borderRadius: 12,
     gap: 4,
   },
   detailsBtnText: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
 });

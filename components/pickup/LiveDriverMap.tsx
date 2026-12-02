@@ -11,6 +11,7 @@ import Svg, {
   Stop,
 } from 'react-native-svg';
 import { Truck, MapPin, Navigation } from 'lucide-react-native';
+import { colors, fonts } from '@/theme';
 
 interface Props {
   distanceKm?: number;
@@ -30,7 +31,7 @@ export const LiveDriverMap: React.FC<Props> = ({
           <Text style={styles.etaSubText}>Get your bottles ready by the gate</Text>
         </View>
         <View style={styles.distanceBadge}>
-          <Navigation size={12} color="#15803D" />
+          <Navigation size={12} color={colors.action} />
           <Text style={styles.distanceBadgeText}>{distanceKm} km away</Text>
         </View>
       </View>
@@ -40,12 +41,12 @@ export const LiveDriverMap: React.FC<Props> = ({
         <Svg width="100%" height={190} viewBox="0 0 380 190">
           <Defs>
             <LinearGradient id="mapBgGradLive" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0%" stopColor="#EBF4E5" stopOpacity="1" />
-              <Stop offset="100%" stopColor="#E3EFE0" stopOpacity="1" />
+              <Stop offset="0%" stopColor={colors.brandTint} stopOpacity="1" />
+              <Stop offset="100%" stopColor={colors.brandTint} stopOpacity="1" />
             </LinearGradient>
             <LinearGradient id="routeLineGrad" x1="0" y1="0" x2="1" y2="0">
-              <Stop offset="0%" stopColor="#2D6A2E" stopOpacity="1" />
-              <Stop offset="100%" stopColor="#15803D" stopOpacity="1" />
+              <Stop offset="0%" stopColor={colors.action} stopOpacity="1" />
+              <Stop offset="100%" stopColor={colors.action} stopOpacity="1" />
             </LinearGradient>
           </Defs>
 
@@ -68,13 +69,13 @@ export const LiveDriverMap: React.FC<Props> = ({
           {/* Main Gado Nasko Road */}
           <Path
             d="M 0,80 Q 190,60 380,95"
-            stroke="#FFFFFF"
+            stroke={colors.surface}
             strokeWidth="10"
             fill="none"
           />
           <Path
             d="M 0,80 Q 190,60 380,95"
-            stroke="#CBD5E1"
+            stroke={colors.border}
             strokeWidth="1.5"
             strokeDasharray="5,5"
             fill="none"
@@ -83,7 +84,7 @@ export const LiveDriverMap: React.FC<Props> = ({
           {/* Byazhin Cross Road */}
           <Path
             d="M 150,190 Q 170,100 200,0"
-            stroke="#FFFFFF"
+            stroke={colors.surface}
             strokeWidth="8"
             fill="none"
           />
@@ -91,16 +92,16 @@ export const LiveDriverMap: React.FC<Props> = ({
           {/* Inner Connector Road */}
           <Path
             d="M 200,100 L 330,160"
-            stroke="#FFFFFF"
+            stroke={colors.surface}
             strokeWidth="6"
             fill="none"
           />
 
           {/* Road labels */}
-          <SvgText x="60" y="72" fill="#64748B" fontSize="9" fontWeight="600">
+          <SvgText x="60" y="72" fill={colors.inkMuted} fontSize="9" fontWeight="600">
             GADO NASKO ROAD
           </SvgText>
-          <SvgText x="195" y="45" fill="#64748B" fontSize="9" fontWeight="600">
+          <SvgText x="195" y="45" fill={colors.inkMuted} fontSize="9" fontWeight="600">
             BYAZHIN ROAD
           </SvgText>
 
@@ -115,24 +116,24 @@ export const LiveDriverMap: React.FC<Props> = ({
 
           {/* Destination Marker (User House · 12 Byazhin Road) */}
           <G x="178" y="125">
-            <Circle r="14" fill="#15803D" opacity={0.2} />
-            <Circle r="7" fill="#15803D" />
-            <Circle r="3" fill="#FFFFFF" />
+            <Circle r="14" fill={colors.action} opacity={0.2} />
+            <Circle r="7" fill={colors.action} />
+            <Circle r="3" fill={colors.surface} />
           </G>
-          <SvgText x="155" y="152" fill="#15803D" fontSize="10" fontWeight="700">
+          <SvgText x="155" y="152" fill={colors.action} fontSize="10" fontWeight="700">
             Your Gate
           </SvgText>
 
           {/* Moving Recycler Truck Marker */}
           <G x="80" y="78">
-            <Circle r="18" fill="#F59E0B" opacity={0.25} />
-            <Circle r="12" fill="#F59E0B" />
+            <Circle r="18" fill={colors.pendingText} opacity={0.25} />
+            <Circle r="12" fill={colors.pendingText} />
           </G>
         </Svg>
 
         {/* Floating Truck Badge Overlay */}
         <View style={styles.truckIconBadge}>
-          <Truck size={14} color="#FFFFFF" />
+          <Truck size={14} color={colors.onAction} />
         </View>
       </View>
     </View>
@@ -141,11 +142,11 @@ export const LiveDriverMap: React.FC<Props> = ({
 
 const styles = StyleSheet.create({
   cardContainer: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 18,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginBottom: 14,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -158,42 +159,43 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: 14,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: colors.border,
   },
   etaBox: {
     flex: 1,
   },
   etaText: {
     fontSize: 16,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   etaSubText: {
     fontSize: 11.5,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   distanceBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: colors.brandTint,
     paddingHorizontal: 9,
     paddingVertical: 5,
     borderRadius: 12,
   },
   distanceBadgeText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#15803D',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   mapCanvas: {
     height: 190,
     width: '100%',
     position: 'relative',
-    backgroundColor: '#EBF4E5',
+    backgroundColor: colors.brandTint,
   },
   truckIconBadge: {
     position: 'absolute',
@@ -202,11 +204,11 @@ const styles = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: '#D97706',
+    backgroundColor: colors.pendingText,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: '#FFFFFF',
+    borderColor: colors.surface,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,

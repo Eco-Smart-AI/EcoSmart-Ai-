@@ -2,17 +2,18 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Scan, Sparkles, Banknote, MapPin, Calendar, MessageSquare } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
+import { colors, type, radius } from '@/theme';
 
 export const AiFeaturesGrid: React.FC = () => {
   const { t } = useTranslation();
 
   const features = [
-    { key: 'wasteId', label: t('landing.aiFeatures.wasteId'), icon: <Scan size={18} color="#2D6A2E" /> },
-    { key: 'materialType', label: t('landing.aiFeatures.materialType'), icon: <Sparkles size={18} color="#2D6A2E" /> },
-    { key: 'valueEstimate', label: t('landing.aiFeatures.valueEstimate'), icon: <Banknote size={18} color="#2D6A2E" /> },
-    { key: 'recyclerMatch', label: t('landing.aiFeatures.recyclerMatch'), icon: <MapPin size={18} color="#2D6A2E" /> },
-    { key: 'pickupScheduling', label: t('landing.aiFeatures.pickupScheduling'), icon: <Calendar size={18} color="#2D6A2E" /> },
-    { key: 'aiAssistant', label: t('landing.aiFeatures.aiAssistant'), icon: <MessageSquare size={18} color="#2D6A2E" /> },
+    { key: 'wasteId', label: t('landing.aiFeatures.wasteId'), icon: <Scan size={16} color={colors.action} /> },
+    { key: 'materialType', label: t('landing.aiFeatures.materialType'), icon: <Sparkles size={16} color={colors.action} /> },
+    { key: 'valueEstimate', label: t('landing.aiFeatures.valueEstimate'), icon: <Banknote size={16} color={colors.action} /> },
+    { key: 'recyclerMatch', label: t('landing.aiFeatures.recyclerMatch'), icon: <MapPin size={16} color={colors.action} /> },
+    { key: 'pickupScheduling', label: t('landing.aiFeatures.pickupScheduling'), icon: <Calendar size={16} color={colors.action} /> },
+    { key: 'aiAssistant', label: t('landing.aiFeatures.aiAssistant'), icon: <MessageSquare size={16} color={colors.action} /> },
   ];
 
   return (
@@ -30,47 +31,46 @@ export const AiFeaturesGrid: React.FC = () => {
   );
 };
 
+// Figma: S-01 → "Powered by AI" (2 columns, gap 12).
 const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 20,
-    marginVertical: 14,
+    paddingTop: 28,
+    gap: 12,
   },
   sectionTitle: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: '#0F1E12',
-    marginBottom: 14,
-    letterSpacing: -0.3,
+    ...type.title2,
+    color: colors.ink,
+    textAlign: 'center',
   },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10,
+    justifyContent: 'space-between',
+    rowGap: 12,
   },
   chip: {
-    width: '48%',
+    width: '48.5%',
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    paddingVertical: 14,
-    paddingHorizontal: 12,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
     gap: 10,
+    padding: 14,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 14,
   },
   iconBox: {
     width: 32,
     height: 32,
-    borderRadius: 8,
-    backgroundColor: '#E8F5E9',
+    borderRadius: radius.tile,
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   label: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#0F1E12',
-    flexShrink: 1,
+    ...type.bodyStrong,
+    color: colors.ink,
+    flex: 1,
   },
 });

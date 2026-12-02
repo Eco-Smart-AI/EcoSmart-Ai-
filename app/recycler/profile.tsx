@@ -38,6 +38,7 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
+import { colors, fonts } from '@/theme';
 
 type ProfileView =
   | 'overview'
@@ -138,11 +139,11 @@ export default function RecyclerProfileScreen() {
 
         <View style={styles.badgesRow}>
           <View style={styles.verifiedTag}>
-            <ShieldCheck size={13} color="#2E7D32" />
+            <ShieldCheck size={13} color={colors.action} />
             <Text style={styles.verifiedTagText}>✓ ID verified</Text>
           </View>
           <View style={styles.verifiedTag}>
-            <Award size={13} color="#2E7D32" />
+            <Award size={13} color={colors.action} />
             <Text style={styles.verifiedTagText}>✓ Licensed</Text>
           </View>
         </View>
@@ -173,49 +174,49 @@ export default function RecyclerProfileScreen() {
           style={styles.menuRow}
           onPress={() => router.push('/recycler/setup' as any)}
         >
-          <Building2 size={18} color="#4B5563" />
+          <Building2 size={18} color={colors.neutralText} />
           <Text style={styles.menuRowTitle}>Business details</Text>
-          <ChevronRight size={18} color="#9CA3AF" />
+          <ChevronRight size={18} color={colors.disabled} />
         </TouchableOpacity>
 
         <TouchableOpacity
           style={styles.menuRow}
           onPress={() => router.push('/recycler/verification' as any)}
         >
-          <FileCheck size={18} color="#4B5563" />
+          <FileCheck size={18} color={colors.neutralText} />
           <Text style={styles.menuRowTitle}>Verification and documents</Text>
           <Text style={styles.menuRowRightVal}>Approved</Text>
-          <ChevronRight size={18} color="#9CA3AF" />
+          <ChevronRight size={18} color={colors.disabled} />
         </TouchableOpacity>
 
         <TouchableOpacity
           style={styles.menuRow}
           onPress={() => router.push('/recycler/wallet' as any)}
         >
-          <Wallet size={18} color="#4B5563" />
+          <Wallet size={18} color={colors.neutralText} />
           <Text style={styles.menuRowTitle}>Payout account</Text>
           <Text style={styles.menuRowRightVal}>OPay · 6789</Text>
-          <ChevronRight size={18} color="#9CA3AF" />
+          <ChevronRight size={18} color={colors.disabled} />
         </TouchableOpacity>
 
         <TouchableOpacity
           style={styles.menuRow}
           onPress={() => setView('reviews')}
         >
-          <Star size={18} color="#EAB308" />
+          <Star size={18} color={colors.rating} />
           <Text style={styles.menuRowTitle}>Reviews</Text>
           <Text style={styles.menuRowRightVal}>4.8</Text>
-          <ChevronRight size={18} color="#9CA3AF" />
+          <ChevronRight size={18} color={colors.disabled} />
         </TouchableOpacity>
 
         <TouchableOpacity
           style={[styles.menuRow, { borderBottomWidth: 0 }]}
           onPress={() => router.push('/recycler/analytics' as any)}
         >
-          <BarChart3 size={18} color="#EAB308" />
+          <BarChart3 size={18} color={colors.rating} />
           <Text style={styles.menuRowTitle}>Analytics</Text>
           <Text style={styles.menuRowRightVal}>₦166,600 this month</Text>
-          <ChevronRight size={18} color="#9CA3AF" />
+          <ChevronRight size={18} color={colors.disabled} />
         </TouchableOpacity>
       </View>
 
@@ -226,26 +227,26 @@ export default function RecyclerProfileScreen() {
           style={styles.menuRow}
           onPress={() => setView('settings')}
         >
-          <Settings size={18} color="#4B5563" />
+          <Settings size={18} color={colors.neutralText} />
           <Text style={styles.menuRowTitle}>Settings</Text>
-          <ChevronRight size={18} color="#9CA3AF" />
+          <ChevronRight size={18} color={colors.disabled} />
         </TouchableOpacity>
 
         <TouchableOpacity
           style={styles.menuRow}
           onPress={() => setView('help')}
         >
-          <HelpCircle size={18} color="#4B5563" />
+          <HelpCircle size={18} color={colors.neutralText} />
           <Text style={styles.menuRowTitle}>Help and support</Text>
-          <ChevronRight size={18} color="#9CA3AF" />
+          <ChevronRight size={18} color={colors.disabled} />
         </TouchableOpacity>
 
         <TouchableOpacity
           style={[styles.menuRow, { borderBottomWidth: 0 }]}
           onPress={() => setView('logout_modal')}
         >
-          <LogOut size={18} color="#DC2626" />
-          <Text style={[styles.menuRowTitle, { color: '#DC2626' }]}>Log out</Text>
+          <LogOut size={18} color={colors.errorText} />
+          <Text style={[styles.menuRowTitle, { color: colors.errorText }]}>Log out</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -275,7 +276,7 @@ export default function RecyclerProfileScreen() {
               }
               style={styles.backBtn}
             >
-              <ArrowLeft size={20} color="#1F2937" />
+              <ArrowLeft size={20} color={colors.ink} />
             </TouchableOpacity>
             <Text style={styles.headerTitleSmall}>
               {view === 'reviews'
@@ -389,7 +390,7 @@ export default function RecyclerProfileScreen() {
                 <Switch
                   value={notifRequests}
                   onValueChange={setNotifRequests}
-                  trackColor={{ false: '#D1D5DB', true: '#2E7D32' }}
+                  trackColor={{ false: colors.border, true: colors.action }}
                 />
               </View>
               <View style={styles.switchRow}>
@@ -397,7 +398,7 @@ export default function RecyclerProfileScreen() {
                 <Switch
                   value={notifMessages}
                   onValueChange={setNotifMessages}
-                  trackColor={{ false: '#D1D5DB', true: '#2E7D32' }}
+                  trackColor={{ false: colors.border, true: colors.action }}
                 />
               </View>
               <View style={styles.switchRow}>
@@ -405,7 +406,7 @@ export default function RecyclerProfileScreen() {
                 <Switch
                   value={notifMoney}
                   onValueChange={setNotifMoney}
-                  trackColor={{ false: '#D1D5DB', true: '#2E7D32' }}
+                  trackColor={{ false: colors.border, true: colors.action }}
                 />
               </View>
               <View style={[styles.switchRow, { borderBottomWidth: 0 }]}>
@@ -413,7 +414,7 @@ export default function RecyclerProfileScreen() {
                 <Switch
                   value={notifTips}
                   onValueChange={setNotifTips}
-                  trackColor={{ false: '#D1D5DB', true: '#2E7D32' }}
+                  trackColor={{ false: colors.border, true: colors.action }}
                 />
               </View>
             </View>
@@ -427,7 +428,7 @@ export default function RecyclerProfileScreen() {
                   onPress={() => setLanguage(lang)}
                 >
                   <Text style={styles.menuRowTitle}>{lang}</Text>
-                  {language === lang && <Check size={18} color="#2E7D32" />}
+                  {language === lang && <Check size={18} color={colors.action} />}
                 </TouchableOpacity>
               ))}
             </View>
@@ -442,9 +443,9 @@ export default function RecyclerProfileScreen() {
               style={styles.deleteAccountRow}
               onPress={() => setView('delete_account')}
             >
-              <Trash2 size={18} color="#DC2626" />
+              <Trash2 size={18} color={colors.errorText} />
               <Text style={styles.deleteAccountRowText}>Delete account</Text>
-              <ChevronRight size={18} color="#9CA3AF" />
+              <ChevronRight size={18} color={colors.disabled} />
             </TouchableOpacity>
           </View>
         )}
@@ -469,15 +470,15 @@ export default function RecyclerProfileScreen() {
                   Your AI helper. Instant answers, any time.
                 </Text>
               </View>
-              <ChevronRight size={18} color="#2E7D32" />
+              <ChevronRight size={18} color={colors.action} />
             </TouchableOpacity>
 
             <View style={styles.searchBarBox}>
-              <Search size={18} color="#9CA3AF" />
+              <Search size={18} color={colors.disabled} />
               <TextInput
                 style={styles.searchTextInput}
                 placeholder="Search help"
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={colors.disabled}
                 value={helpSearch}
                 onChangeText={setHelpSearch}
               />
@@ -490,7 +491,7 @@ export default function RecyclerProfileScreen() {
                 onPress={() => setView('faq_set_aside')}
               >
                 <Text style={styles.menuRowTitle}>How does money set aside work?</Text>
-                <ChevronRight size={18} color="#9CA3AF" />
+                <ChevronRight size={18} color={colors.disabled} />
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -498,7 +499,7 @@ export default function RecyclerProfileScreen() {
                 onPress={() => setView('faq_no_code')}
               >
                 <Text style={styles.menuRowTitle}>Household didn't give the code</Text>
-                <ChevronRight size={18} color="#9CA3AF" />
+                <ChevronRight size={18} color={colors.disabled} />
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -506,7 +507,7 @@ export default function RecyclerProfileScreen() {
                 onPress={() => setView('faq_change_prices')}
               >
                 <Text style={styles.menuRowTitle}>How do I change my prices?</Text>
-                <ChevronRight size={18} color="#9CA3AF" />
+                <ChevronRight size={18} color={colors.disabled} />
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -514,7 +515,7 @@ export default function RecyclerProfileScreen() {
                 onPress={() => setView('faq_cash_out')}
               >
                 <Text style={styles.menuRowTitle}>My cash out hasn't arrived</Text>
-                <ChevronRight size={18} color="#9CA3AF" />
+                <ChevronRight size={18} color={colors.disabled} />
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -522,7 +523,7 @@ export default function RecyclerProfileScreen() {
                 onPress={() => setView('faq_renew_licence')}
               >
                 <Text style={styles.menuRowTitle}>How do I renew my licence?</Text>
-                <ChevronRight size={18} color="#9CA3AF" />
+                <ChevronRight size={18} color={colors.disabled} />
               </TouchableOpacity>
             </View>
 
@@ -532,21 +533,21 @@ export default function RecyclerProfileScreen() {
                 style={styles.menuRow}
                 onPress={() => router.push('/recycler/mina' as any)}
               >
-                <MessageSquare size={18} color="#2E7D32" />
+                <MessageSquare size={18} color={colors.action} />
                 <View style={{ flex: 1, marginLeft: 12 }}>
                   <Text style={styles.talkTitle}>Chat with support</Text>
                   <Text style={styles.talkSub}>Usually replies in 10 minutes</Text>
                 </View>
-                <ChevronRight size={18} color="#9CA3AF" />
+                <ChevronRight size={18} color={colors.disabled} />
               </TouchableOpacity>
 
               <TouchableOpacity style={[styles.menuRow, { borderBottomWidth: 0 }]}>
-                <Phone size={18} color="#2E7D32" />
+                <Phone size={18} color={colors.action} />
                 <View style={{ flex: 1, marginLeft: 12 }}>
                   <Text style={styles.talkTitle}>Call support</Text>
                   <Text style={styles.talkSub}>Mon–Sat, 8am–6pm</Text>
                 </View>
-                <ChevronRight size={18} color="#9CA3AF" />
+                <ChevronRight size={18} color={colors.disabled} />
               </TouchableOpacity>
             </View>
           </View>
@@ -563,7 +564,7 @@ export default function RecyclerProfileScreen() {
             <View style={styles.menuCard}>
               <View style={styles.prereqRow}>
                 <View style={styles.prereqXCircle}>
-                  <X size={14} color="#6B7280" />
+                  <X size={14} color={colors.inkMuted} />
                 </View>
                 <View style={{ flex: 1, marginLeft: 12 }}>
                   <Text style={styles.talkTitle}>Cash out your wallet</Text>
@@ -576,7 +577,7 @@ export default function RecyclerProfileScreen() {
 
               <View style={styles.prereqRow}>
                 <View style={styles.prereqXCircle}>
-                  <X size={14} color="#6B7280" />
+                  <X size={14} color={colors.inkMuted} />
                 </View>
                 <View style={{ flex: 1, marginLeft: 12 }}>
                   <Text style={styles.talkTitle}>Finish your active pickup</Text>
@@ -589,7 +590,7 @@ export default function RecyclerProfileScreen() {
 
               <View style={[styles.prereqRow, { borderBottomWidth: 0 }]}>
                 <View style={styles.prereqCheckCircle}>
-                  <Check size={14} color="#2E7D32" />
+                  <Check size={14} color={colors.action} />
                 </View>
                 <View style={{ flex: 1, marginLeft: 12 }}>
                   <Text style={styles.talkTitle}>No open disputes</Text>
@@ -601,14 +602,14 @@ export default function RecyclerProfileScreen() {
             <Text style={styles.groupHeader}>WHAT HAPPENS WHEN YOU DELETE</Text>
             <View style={styles.menuCard}>
               <View style={styles.prereqRow}>
-                <Building2 size={18} color="#6B7280" />
+                <Building2 size={18} color={colors.inkMuted} />
                 <View style={{ flex: 1, marginLeft: 12 }}>
                   <Text style={styles.talkTitle}>Your listings and profile are removed</Text>
                   <Text style={styles.talkSub}>Households can't find you any more</Text>
                 </View>
               </View>
               <View style={[styles.prereqRow, { borderBottomWidth: 0 }]}>
-                <Lock size={18} color="#6B7280" />
+                <Lock size={18} color={colors.inkMuted} />
                 <View style={{ flex: 1, marginLeft: 12 }}>
                   <Text style={styles.talkTitle}>We keep payment records for 6 years</Text>
                   <Text style={styles.talkSub}>
@@ -689,7 +690,7 @@ export default function RecyclerProfileScreen() {
 
             <View style={styles.logoutPointRow}>
               <View style={styles.logoutGreenCircle}>
-                <Lock size={16} color="#2E7D32" />
+                <Lock size={16} color={colors.action} />
               </View>
               <View style={{ flex: 1, marginLeft: 12 }}>
                 <Text style={styles.talkTitle}>Your money stays safe</Text>
@@ -699,7 +700,7 @@ export default function RecyclerProfileScreen() {
 
             <View style={[styles.logoutPointRow, { marginTop: 12, marginBottom: 20 }]}>
               <View style={styles.logoutAmberCircle}>
-                <AlertCircle size={16} color="#D97706" />
+                <AlertCircle size={16} color={colors.pendingText} />
               </View>
               <View style={{ flex: 1, marginLeft: 12 }}>
                 <Text style={styles.talkTitle}>You won't get new requests</Text>
@@ -736,7 +737,7 @@ export default function RecyclerProfileScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFCF8',
+    backgroundColor: colors.surfaceSunken,
   },
   header: {
     flexDirection: 'row',
@@ -744,9 +745,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: colors.border,
   },
   backBtn: {
     padding: 4,
@@ -754,21 +755,21 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 22,
-    fontWeight: '800',
-    color: '#111827',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   headerTitleSmall: {
     fontSize: 17,
-    fontWeight: '700',
-    color: '#111827',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   bellBtn: {
     padding: 6,
   },
   demoPillsContainer: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: colors.canvas,
     paddingVertical: 8,
   },
   demoPillsScroll: {
@@ -779,18 +780,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: colors.canvas,
   },
   demoPillActive: {
-    backgroundColor: '#2E7D32',
+    backgroundColor: colors.action,
   },
   demoPillText: {
     fontSize: 12,
-    fontWeight: '600',
-    color: '#4B5563',
+    fontFamily: fonts.interSemiBold,
+    color: colors.neutralText,
   },
   demoPillTextActive: {
-    color: '#FFFFFF',
+    color: colors.onAction,
   },
   scrollContent: {
     padding: 16,
@@ -800,10 +801,10 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   businessCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
     padding: 16,
   },
   bizHeaderRow: {
@@ -814,23 +815,24 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: '#1E6B34',
+    backgroundColor: colors.action,
     alignItems: 'center',
     justifyContent: 'center',
   },
   bizAvatarText: {
     fontSize: 16,
-    fontWeight: '800',
-    color: '#FFFFFF',
+    fontFamily: fonts.manropeBold,
+    color: colors.onAction,
   },
   bizName: {
     fontSize: 16,
-    fontWeight: '800',
-    color: '#111827',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   bizRole: {
     fontSize: 12,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   badgesRow: {
@@ -842,15 +844,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#E8F5E9',
+    backgroundColor: colors.brandTint,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,
   },
   verifiedTagText: {
     fontSize: 11,
-    fontWeight: '700',
-    color: '#2E7D32',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   metricsRow: {
     flexDirection: 'row',
@@ -859,39 +861,41 @@ const styles = StyleSheet.create({
   },
   metricTile: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
-    borderRadius: 10,
+    backgroundColor: colors.surfaceSunken,
+    borderRadius: 12,
     padding: 10,
     borderWidth: 1,
-    borderColor: '#F3F4F6',
+    borderColor: colors.canvas,
   },
   metricLabel: {
     fontSize: 11,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   metricVal: {
     fontSize: 16,
-    fontWeight: '800',
-    color: '#111827',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginTop: 2,
   },
   metricSub: {
-    fontSize: 10,
-    color: '#9CA3AF',
+    fontSize: 11,
+    fontFamily: fonts.interRegular,
+    color: colors.disabled,
     marginTop: 1,
   },
   groupHeader: {
     fontSize: 11,
-    fontWeight: '700',
-    color: '#6B7280',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
     letterSpacing: 0.5,
     marginTop: 4,
   },
   menuCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
     overflow: 'hidden',
   },
   menuRow: {
@@ -900,26 +904,27 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: colors.canvas,
     gap: 10,
   },
   menuRowTitle: {
     flex: 1,
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#111827',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   menuRowRightVal: {
     fontSize: 12,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginRight: 4,
   },
   ratingOverviewCard: {
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
     padding: 16,
     alignItems: 'center',
   },
@@ -929,17 +934,19 @@ const styles = StyleSheet.create({
   },
   ratingScoreBig: {
     fontSize: 32,
-    fontWeight: '900',
-    color: '#111827',
+    fontFamily: fonts.manropeExtraBold,
+    color: colors.ink,
   },
   starsGold: {
     fontSize: 13,
-    color: '#EAB308',
+    fontFamily: fonts.interRegular,
+    color: colors.rating,
     marginTop: 2,
   },
   ratingCountSub: {
     fontSize: 11,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   ratingRightCol: {
@@ -954,32 +961,33 @@ const styles = StyleSheet.create({
   },
   barStarText: {
     fontSize: 11,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     width: 10,
   },
   barTrack: {
     flex: 1,
     height: 6,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: colors.canvas,
     borderRadius: 3,
     overflow: 'hidden',
   },
   barFill: {
     height: '100%',
-    backgroundColor: '#EAB308',
+    backgroundColor: colors.rating,
     borderRadius: 3,
   },
   reviewsListCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
     paddingHorizontal: 16,
   },
   reviewItem: {
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: colors.canvas,
   },
   reviewTopRow: {
     flexDirection: 'row',
@@ -988,16 +996,18 @@ const styles = StyleSheet.create({
   },
   reviewerName: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#111827',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   reviewDate: {
     fontSize: 11,
-    color: '#9CA3AF',
+    fontFamily: fonts.interRegular,
+    color: colors.disabled,
   },
   reviewBody: {
     fontSize: 13,
-    color: '#4B5563',
+    fontFamily: fonts.interRegular,
+    color: colors.neutralText,
     marginTop: 4,
   },
   switchRow: {
@@ -1007,34 +1017,35 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: colors.canvas,
   },
   settingsDisclaimer: {
     fontSize: 12,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     lineHeight: 18,
   },
   deleteAccountRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
     padding: 14,
     gap: 10,
   },
   deleteAccountRowText: {
     flex: 1,
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#DC2626',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.errorText,
   },
   askMinaHeroCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#E8F5E9',
-    borderRadius: 14,
+    backgroundColor: colors.brandTint,
+    borderRadius: 16,
     padding: 14,
     borderWidth: 1,
     borderColor: '#A7F3D0',
@@ -1043,67 +1054,71 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   askMinaCardTitle: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#111827',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   askMinaCardSub: {
     fontSize: 12,
-    color: '#166534',
+    fontFamily: fonts.interRegular,
+    color: colors.action,
     marginTop: 1,
   },
   searchBarBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
     paddingHorizontal: 12,
     paddingVertical: 10,
     gap: 8,
   },
   searchTextInput: {
     flex: 1,
-    fontSize: 14,
-    color: '#111827',
+    fontSize: 15,
+    fontFamily: fonts.interRegular,
+    color: colors.ink,
   },
   talkTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#111827',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   talkSub: {
     fontSize: 12,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   deleteMainTitle: {
     fontSize: 20,
-    fontWeight: '800',
-    color: '#111827',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   deleteMainSub: {
     fontSize: 13,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   prereqRow: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: colors.canvas,
   },
   prereqXCircle: {
     width: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: colors.canvas,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1111,70 +1126,73 @@ const styles = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: '#E8F5E9',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   prereqActionLink: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#2E7D32',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   disabledDeleteBtn: {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: colors.canvas,
     paddingVertical: 15,
     borderRadius: 24,
     alignItems: 'center',
     marginTop: 12,
   },
   disabledDeleteBtnText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#9CA3AF',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.disabled,
   },
   disabledCaption: {
     fontSize: 12,
-    color: '#9CA3AF',
+    fontFamily: fonts.interRegular,
+    color: colors.disabled,
     textAlign: 'center',
   },
   faqTitle: {
     fontSize: 20,
-    fontWeight: '800',
-    color: '#111827',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   faqBodyCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
     padding: 16,
   },
   faqParagraph: {
-    fontSize: 14,
-    color: '#374151',
+    fontSize: 15,
+    fontFamily: fonts.interRegular,
+    color: colors.neutralText,
     lineHeight: 21,
   },
   faqSupportCard: {
-    backgroundColor: '#E8F5E9',
-    borderRadius: 14,
+    backgroundColor: colors.brandTint,
+    borderRadius: 16,
     padding: 16,
     gap: 12,
   },
   faqSupportHint: {
     fontSize: 12,
-    color: '#166534',
+    fontFamily: fonts.interRegular,
+    color: colors.action,
   },
   primaryBtn: {
-    backgroundColor: '#2E7D32',
+    backgroundColor: colors.action,
     paddingVertical: 14,
     borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
   primaryBtnText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
   floatingMinaBtn: {
     position: 'absolute',
@@ -1183,9 +1201,9 @@ const styles = StyleSheet.create({
     width: 46,
     height: 46,
     borderRadius: 23,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1.5,
-    borderColor: '#2E7D32',
+    borderColor: colors.action,
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000',
@@ -1200,14 +1218,14 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   logoutCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 22,
   },
   logoutTitle: {
     fontSize: 19,
-    fontWeight: '800',
-    color: '#111827',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     textAlign: 'center',
     marginBottom: 16,
   },
@@ -1219,7 +1237,7 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: '#E8F5E9',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1227,7 +1245,7 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: colors.pendingBg,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1237,8 +1255,8 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   logoutRedLinkText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#DC2626',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.errorText,
   },
 });

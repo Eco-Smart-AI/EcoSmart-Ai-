@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Check } from 'lucide-react-native';
+import { colors, fonts } from '@/theme';
 
 export type PickupStage = 'accepted' | 'on_the_way' | 'arrived' | 'agreed' | 'paid';
 
@@ -38,7 +39,7 @@ export const PickupStepper: React.FC<Props> = ({ currentStage }) => {
                   ]}
                 >
                   {isCompleted ? (
-                    <Check size={12} color="#FFFFFF" strokeWidth={3} />
+                    <Check size={12} color={colors.onAction} strokeWidth={3} />
                   ) : (
                     <Text
                       style={[
@@ -84,10 +85,10 @@ const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 8,
     paddingVertical: 10,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginBottom: 12,
   },
   stepperRow: {
@@ -104,50 +105,50 @@ const styles = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1.5,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
   },
   circleActive: {
-    backgroundColor: '#2D6A2E',
-    borderColor: '#2D6A2E',
+    backgroundColor: colors.action,
+    borderColor: colors.action,
   },
   circleCompleted: {
-    backgroundColor: '#15803D',
-    borderColor: '#15803D',
+    backgroundColor: colors.action,
+    borderColor: colors.action,
   },
   circleNumber: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: '#64748B',
+    fontSize: 11,
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
   },
   circleNumberActive: {
-    color: '#FFFFFF',
+    color: colors.onAction,
   },
   stageLabel: {
-    fontSize: 9.5,
-    fontWeight: '600',
-    color: '#94A3B8',
+    fontSize: 11,
+    fontFamily: fonts.interSemiBold,
+    color: colors.disabled,
     textAlign: 'center',
   },
   stageLabelActive: {
-    color: '#0F1E12',
-    fontWeight: '800',
+    color: colors.ink,
+    fontFamily: fonts.interSemiBold,
   },
   stageLabelCompleted: {
-    color: '#15803D',
-    fontWeight: '700',
+    color: colors.action,
+    fontFamily: fonts.interSemiBold,
   },
   line: {
     flex: 1,
     height: 2,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: colors.border,
     marginTop: -14,
     marginHorizontal: 2,
   },
   lineCompleted: {
-    backgroundColor: '#15803D',
+    backgroundColor: colors.action,
   },
 });

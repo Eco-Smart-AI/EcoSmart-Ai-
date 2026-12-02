@@ -17,6 +17,7 @@ import {
   Phone,
   MessageSquare,
 } from 'lucide-react-native';
+import { colors, fonts } from '@/theme';
 
 type CallState = 'calling' | 'active' | 'incoming';
 
@@ -109,7 +110,7 @@ export default function RecyclerCallScreen() {
                 style={[styles.controlBtn, isMuted && styles.controlBtnActive]}
                 onPress={() => setIsMuted(!isMuted)}
               >
-                {isMuted ? <MicOff size={24} color="#111827" /> : <Mic size={24} color="#FFFFFF" />}
+                {isMuted ? <MicOff size={24} color={colors.ink} /> : <Mic size={24} color={colors.onAction} />}
               </TouchableOpacity>
               <Text style={styles.controlLabel}>Mute</Text>
             </View>
@@ -120,7 +121,7 @@ export default function RecyclerCallScreen() {
                 style={styles.endCallBtn}
                 onPress={() => router.push('/recycler/requests' as any)}
               >
-                <PhoneOff size={26} color="#FFFFFF" />
+                <PhoneOff size={26} color={colors.onAction} />
               </TouchableOpacity>
               <Text style={styles.controlLabel}>End</Text>
             </View>
@@ -131,7 +132,7 @@ export default function RecyclerCallScreen() {
                 style={[styles.controlBtn, isSpeaker && styles.controlBtnActive]}
                 onPress={() => setIsSpeaker(!isSpeaker)}
               >
-                <Volume2 size={24} color={isSpeaker ? '#111827' : '#FFFFFF'} />
+                <Volume2 size={24} color={isSpeaker ? colors.ink : colors.surface} />
               </TouchableOpacity>
               <Text style={styles.controlLabel}>Speaker</Text>
             </View>
@@ -144,7 +145,7 @@ export default function RecyclerCallScreen() {
                 style={styles.endCallBtn}
                 onPress={() => router.push('/recycler/requests' as any)}
               >
-                <PhoneOff size={26} color="#FFFFFF" />
+                <PhoneOff size={26} color={colors.onAction} />
               </TouchableOpacity>
               <Text style={styles.controlLabel}>Decline</Text>
             </View>
@@ -155,7 +156,7 @@ export default function RecyclerCallScreen() {
                 style={styles.controlBtn}
                 onPress={() => router.push('/recycler/chat' as any)}
               >
-                <MessageSquare size={24} color="#FFFFFF" />
+                <MessageSquare size={24} color={colors.onAction} />
               </TouchableOpacity>
               <Text style={styles.controlLabel}>Message</Text>
             </View>
@@ -166,7 +167,7 @@ export default function RecyclerCallScreen() {
                 style={styles.acceptCallBtn}
                 onPress={() => setCallState('active')}
               >
-                <Phone size={26} color="#FFFFFF" />
+                <Phone size={26} color={colors.onAction} />
               </TouchableOpacity>
               <Text style={styles.controlLabel}>Accept</Text>
             </View>
@@ -180,7 +181,7 @@ export default function RecyclerCallScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#1C5B28',
+    backgroundColor: colors.brandDeep,
     justifyContent: 'space-between',
   },
   demoSwitcher: {
@@ -197,16 +198,16 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.2)',
   },
   switcherPillActive: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
   },
   switcherPillText: {
     fontSize: 12,
-    color: '#D1FAE5',
-    fontWeight: '600',
+    color: colors.brandTint,
+    fontFamily: fonts.interSemiBold,
   },
   switcherPillTextActive: {
-    color: '#1C5B28',
-    fontWeight: '700',
+    color: colors.brandDeep,
+    fontFamily: fonts.interSemiBold,
   },
   securityHeader: {
     flexDirection: 'row',
@@ -218,7 +219,7 @@ const styles = StyleSheet.create({
   securityHeaderText: {
     fontSize: 13,
     color: '#A7F3D0',
-    fontWeight: '500',
+    fontFamily: fonts.interMedium,
   },
   centerInfo: {
     alignItems: 'center',
@@ -239,27 +240,29 @@ const styles = StyleSheet.create({
   },
   avatarText: {
     fontSize: 34,
-    fontWeight: '800',
-    color: '#1C5B28',
+    fontFamily: fonts.manropeExtraBold,
+    color: colors.brandDeep,
   },
   callerName: {
     fontSize: 26,
-    fontWeight: '800',
-    color: '#FFFFFF',
+    fontFamily: fonts.manropeBold,
+    color: colors.onAction,
   },
   callSubStatus: {
     fontSize: 16,
-    color: '#D1FAE5',
+    fontFamily: fonts.interRegular,
+    color: colors.brandTint,
     marginTop: 8,
   },
   dataNotice: {
     fontSize: 13,
+    fontFamily: fonts.interRegular,
     color: '#A7F3D0',
     marginTop: 4,
   },
   callTimerText: {
     fontSize: 18,
-    fontWeight: '700',
+    fontFamily: fonts.manropeBold,
     color: '#A7F3D0',
     marginTop: 8,
   },
@@ -288,13 +291,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   controlBtnActive: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
   },
   endCallBtn: {
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: '#DC2626',
+    backgroundColor: colors.errorText,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -302,14 +305,14 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: '#16A34A',
+    backgroundColor: colors.action,
     alignItems: 'center',
     justifyContent: 'center',
   },
   controlLabel: {
     fontSize: 12,
-    color: '#FFFFFF',
+    color: colors.onAction,
     marginTop: 8,
-    fontWeight: '500',
+    fontFamily: fonts.interMedium,
   },
 });

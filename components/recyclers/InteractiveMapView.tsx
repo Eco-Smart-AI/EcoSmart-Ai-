@@ -12,6 +12,7 @@ import Svg, {
 } from 'react-native-svg';
 import { ShieldCheck, Star, MapPin, ChevronRight, Clock, Navigation } from 'lucide-react-native';
 import { Recycler } from '../../types/recycler';
+import { colors, fonts } from '@/theme';
 
 interface Props {
   recyclers: Recycler[];
@@ -45,9 +46,9 @@ export const InteractiveMapView: React.FC<Props> = ({
         <Svg width="100%" height={320} viewBox="0 0 380 320">
           <Defs>
             <LinearGradient id="mapBgGrad" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0%" stopColor="#EBF4E5" stopOpacity="1" />
-              <Stop offset="50%" stopColor="#EEF6E8" stopOpacity="1" />
-              <Stop offset="100%" stopColor="#E2EFE0" stopOpacity="1" />
+              <Stop offset="0%" stopColor={colors.brandTint} stopOpacity="1" />
+              <Stop offset="50%" stopColor={colors.brandTint} stopOpacity="1" />
+              <Stop offset="100%" stopColor={colors.brandTint} stopOpacity="1" />
             </LinearGradient>
             <LinearGradient id="riverGrad" x1="0" y1="0" x2="1" y2="0">
               <Stop offset="0%" stopColor="#C4E0E5" stopOpacity="0.8" />
@@ -83,13 +84,13 @@ export const InteractiveMapView: React.FC<Props> = ({
           {/* Main Expressway (Bwari - Kubwa Expressway) */}
           <Path
             d="M 30,0 L 350,320"
-            stroke="#FFFFFF"
+            stroke={colors.surface}
             strokeWidth="10"
             fill="none"
           />
           <Path
             d="M 30,0 L 350,320"
-            stroke="#CBD5E1"
+            stroke={colors.border}
             strokeWidth="2"
             strokeDasharray="6,6"
             fill="none"
@@ -98,13 +99,13 @@ export const InteractiveMapView: React.FC<Props> = ({
           {/* Gado Nasko Road */}
           <Path
             d="M 0,120 Q 180,100 380,140"
-            stroke="#FFFFFF"
+            stroke={colors.surface}
             strokeWidth="8"
             fill="none"
           />
           <Path
             d="M 0,120 Q 180,100 380,140"
-            stroke="#CBD5E1"
+            stroke={colors.border}
             strokeWidth="1.5"
             fill="none"
           />
@@ -112,7 +113,7 @@ export const InteractiveMapView: React.FC<Props> = ({
           {/* Byazhin Road */}
           <Path
             d="M 120,320 Q 160,200 200,40"
-            stroke="#FFFFFF"
+            stroke={colors.surface}
             strokeWidth="7"
             fill="none"
           />
@@ -120,36 +121,36 @@ export const InteractiveMapView: React.FC<Props> = ({
           {/* Arab Road / Inner Arteries */}
           <Path
             d="M 60,260 L 280,240"
-            stroke="#FFFFFF"
+            stroke={colors.surface}
             strokeWidth="5"
             fill="none"
           />
           <Path
             d="M 220,20 L 360,80"
-            stroke="#FFFFFF"
+            stroke={colors.surface}
             strokeWidth="5"
             fill="none"
           />
 
           {/* Road Labels */}
-          <SvgText x="190" y="98" fill="#64748B" fontSize="9" fontWeight="600">
+          <SvgText x="190" y="98" fill={colors.inkMuted} fontSize="9" fontWeight="600">
             GADO NASKO ROAD
           </SvgText>
-          <SvgText x="60" y="190" fill="#64748B" fontSize="9" fontWeight="600">
+          <SvgText x="60" y="190" fill={colors.inkMuted} fontSize="9" fontWeight="600">
             KUBWA DISTRICT
           </SvgText>
-          <SvgText x="270" y="60" fill="#64748B" fontSize="9" fontWeight="600">
+          <SvgText x="270" y="60" fill={colors.inkMuted} fontSize="9" fontWeight="600">
             BWARI WAY
           </SvgText>
 
           {/* User Location Pulse Indicator (Home · Kubwa) */}
           <G x="145" y="160">
-            <Circle r="18" fill="#15803D" opacity={0.15} />
-            <Circle r="10" fill="#15803D" opacity={0.35} />
-            <Circle r="5" fill="#15803D" />
-            <Circle r="2.5" fill="#FFFFFF" />
+            <Circle r="18" fill={colors.action} opacity={0.15} />
+            <Circle r="10" fill={colors.action} opacity={0.35} />
+            <Circle r="5" fill={colors.action} />
+            <Circle r="2.5" fill={colors.surface} />
           </G>
-          <SvgText x="130" y="190" fill="#15803D" fontSize="10" fontWeight="700">
+          <SvgText x="130" y="190" fill={colors.action} fontSize="10" fontWeight="700">
             You (Kubwa)
           </SvgText>
         </Svg>
@@ -201,7 +202,7 @@ export const InteractiveMapView: React.FC<Props> = ({
               <Text style={styles.recyclerName}>{selectedRecycler.name}</Text>
               {selectedRecycler.verified && (
                 <View style={styles.verifiedBadge}>
-                  <ShieldCheck size={13} color="#15803D" />
+                  <ShieldCheck size={13} color={colors.action} />
                   <Text style={styles.verifiedText}>Verified</Text>
                 </View>
               )}
@@ -209,7 +210,7 @@ export const InteractiveMapView: React.FC<Props> = ({
 
             <View style={styles.metaRow}>
               <View style={styles.ratingBadge}>
-                <Star size={12} color="#EAB308" fill="#EAB308" />
+                <Star size={12} color={colors.rating} fill={colors.rating} />
                 <Text style={styles.ratingText}>
                   {selectedRecycler.rating} ({selectedRecycler.reviewCount})
                 </Text>
@@ -250,7 +251,7 @@ export const InteractiveMapView: React.FC<Props> = ({
           )}
           {selectedRecycler.openToday ? (
             <View style={styles.openBadge}>
-              <Clock size={11} color="#15803D" />
+              <Clock size={11} color={colors.action} />
               <Text style={styles.openBadgeText}>Available today</Text>
             </View>
           ) : (
@@ -279,7 +280,7 @@ export const InteractiveMapView: React.FC<Props> = ({
           activeOpacity={0.85}
         >
           <Text style={styles.viewDetailsBtnText}>View details</Text>
-          <ChevronRight size={17} color="#0F1E12" />
+          <ChevronRight size={17} color={colors.ink} />
         </TouchableOpacity>
       </View>
     </View>
@@ -291,16 +292,16 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   mapHeaderBanner: {
-    backgroundColor: '#F1F8EE',
+    backgroundColor: colors.brandWash,
     paddingVertical: 10,
     paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: colors.border,
   },
   mapHeaderText: {
     fontSize: 13,
-    color: '#2D6A2E',
-    fontWeight: '600',
+    color: colors.action,
+    fontFamily: fonts.interSemiBold,
     textAlign: 'center',
   },
   mapCanvasContainer: {
@@ -308,16 +309,16 @@ const styles = StyleSheet.create({
     width: '100%',
     position: 'relative',
     overflow: 'hidden',
-    backgroundColor: '#EBF4E5',
+    backgroundColor: colors.brandTint,
   },
   mapPin: {
     position: 'absolute',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 20,
     borderWidth: 1.5,
-    borderColor: '#0F1E12',
+    borderColor: colors.ink,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.16,
@@ -326,26 +327,26 @@ const styles = StyleSheet.create({
     transform: [{ translateX: -24 }, { translateY: -16 }],
   },
   mapPinActive: {
-    backgroundColor: '#0F1E12',
-    borderColor: '#0F1E12',
+    backgroundColor: colors.ink,
+    borderColor: colors.ink,
     transform: [{ translateX: -28 }, { translateY: -22 }, { scale: 1.15 }],
     zIndex: 10,
   },
   mapPinClosed: {
-    backgroundColor: '#F8FAFC',
-    borderColor: '#94A3B8',
+    backgroundColor: colors.surfaceSunken,
+    borderColor: colors.disabled,
     opacity: 0.85,
   },
   mapPinPrice: {
     fontSize: 13,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   mapPinPriceActive: {
-    color: '#FFFFFF',
+    color: colors.onAction,
   },
   mapPinPriceClosed: {
-    color: '#64748B',
+    color: colors.inkMuted,
   },
   pinArrow: {
     position: 'absolute',
@@ -359,15 +360,15 @@ const styles = StyleSheet.create({
     borderTopWidth: 6,
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
-    borderTopColor: '#0F1E12',
+    borderTopColor: colors.ink,
   },
   previewCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     padding: 18,
     borderTopWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: -3 },
     shadowOpacity: 0.08,
@@ -376,16 +377,16 @@ const styles = StyleSheet.create({
   },
   bestMatchTag: {
     alignSelf: 'flex-start',
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,
     marginBottom: 8,
   },
   bestMatchTagText: {
-    color: '#2D6A2E',
+    color: colors.action,
     fontSize: 11,
-    fontWeight: '700',
+    fontFamily: fonts.interSemiBold,
   },
   previewHeaderRow: {
     flexDirection: 'row',
@@ -401,22 +402,22 @@ const styles = StyleSheet.create({
   },
   recyclerName: {
     fontSize: 17,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   verifiedBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: colors.brandTint,
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   verifiedText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: '#15803D',
+    fontSize: 11,
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   metaRow: {
     flexDirection: 'row',
@@ -431,30 +432,32 @@ const styles = StyleSheet.create({
   },
   ratingText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   metaDot: {
     marginHorizontal: 5,
-    color: '#94A3B8',
+    color: colors.disabled,
     fontSize: 12,
+    fontFamily: fonts.interRegular,
   },
   metaText: {
     fontSize: 12,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   priceContainer: {
     alignItems: 'flex-end',
   },
   rateHighlight: {
     fontSize: 18,
-    fontWeight: '900',
-    color: '#2D6A2E',
+    fontFamily: fonts.manropeBold,
+    color: colors.action,
   },
   estimatedTotal: {
     fontSize: 11,
-    color: '#64748B',
-    fontWeight: '500',
+    color: colors.inkMuted,
+    fontFamily: fonts.interMedium,
     marginTop: 2,
   },
   badgeRow: {
@@ -464,68 +467,69 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   pillBadge: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.border,
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 12,
   },
   pillBadgeText: {
     fontSize: 11,
-    color: '#334155',
-    fontWeight: '600',
+    color: colors.neutralText,
+    fontFamily: fonts.interSemiBold,
   },
   openBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 12,
   },
   openBadgeText: {
     fontSize: 11,
-    color: '#15803D',
-    fontWeight: '700',
+    color: colors.action,
+    fontFamily: fonts.interSemiBold,
   },
   closedBadge: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: colors.errorBg,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 12,
   },
   closedBadgeText: {
     fontSize: 11,
-    color: '#B91C1C',
-    fontWeight: '600',
+    color: colors.errorText,
+    fontFamily: fonts.interSemiBold,
   },
   belowMinNotice: {
-    backgroundColor: '#FFFBEB',
+    backgroundColor: colors.pendingBg,
     padding: 10,
-    borderRadius: 10,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#FEF3C7',
+    borderColor: colors.pendingBg,
     marginBottom: 12,
   },
   belowMinNoticeText: {
     fontSize: 12,
-    color: '#92400E',
+    fontFamily: fonts.interRegular,
+    color: colors.pendingText,
     lineHeight: 16,
   },
   viewDetailsBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#F4F9F2',
+    backgroundColor: colors.brandWash,
     borderWidth: 1.2,
-    borderColor: '#0F1E12',
+    borderColor: colors.ink,
     paddingVertical: 12,
-    borderRadius: 14,
+    borderRadius: 16,
     gap: 6,
   },
   viewDetailsBtnText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
 });

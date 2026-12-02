@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { colors, type, radius } from '@/theme';
 
 export const TrustMetrics: React.FC = () => {
   const { t } = useTranslation();
@@ -36,43 +37,44 @@ export const TrustMetrics: React.FC = () => {
   );
 };
 
+// Figma: S-01 → "Pilot facts" (bordered 2×2 grid, radius 16, inside 20/24 padding).
 const styles = StyleSheet.create({
   container: {
-    marginVertical: 20,
-    backgroundColor: '#FFFFFF',
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: '#F1F5F9',
+    paddingHorizontal: 20,
+    paddingVertical: 24,
   },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.card,
+    overflow: 'hidden',
   },
   cell: {
     width: '50%',
-    paddingVertical: 18,
-    paddingHorizontal: 16,
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: 2,
+    paddingHorizontal: 12,
+    paddingVertical: 16,
   },
   borderRight: {
     borderRightWidth: 1,
-    borderColor: '#F1F5F9',
+    borderColor: colors.border,
   },
   borderBottom: {
     borderBottomWidth: 1,
-    borderColor: '#F1F5F9',
+    borderColor: colors.border,
   },
   value: {
-    fontSize: 24,
-    fontWeight: '800',
-    color: '#0F1E12',
-    letterSpacing: -0.5,
+    ...type.title2,
+    color: colors.action,
+    textAlign: 'center',
   },
   label: {
-    fontSize: 13,
-    color: '#64748B',
-    marginTop: 3,
+    ...type.small,
+    color: colors.inkMuted,
     textAlign: 'center',
   },
 });

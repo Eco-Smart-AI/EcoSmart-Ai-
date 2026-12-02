@@ -25,6 +25,7 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
+import { colors, fonts } from '@/theme';
 
 type WhatIfScenario =
   | 'no_show_timer'
@@ -72,7 +73,7 @@ export default function RecyclerPickupWhatIfsScreen() {
           style={styles.headerBackBtn}
           activeOpacity={0.7}
         >
-          <ArrowLeft size={20} color="#1F2937" />
+          <ArrowLeft size={20} color={colors.ink} />
         </TouchableOpacity>
         <View style={styles.headerTitleWrap}>
           <Text style={styles.headerTitle}>
@@ -108,7 +109,7 @@ export default function RecyclerPickupWhatIfsScreen() {
         {scenario === 'no_show_timer' && (
           <View style={styles.contentWrap}>
             <View style={styles.clockCircleWrap}>
-              <Clock size={36} color="#D97706" />
+              <Clock size={36} color={colors.pendingText} />
             </View>
             <Text style={styles.mainTitle}>Waiting for Musa</Text>
             <Text style={styles.mainSub}>
@@ -124,18 +125,18 @@ export default function RecyclerPickupWhatIfsScreen() {
               <Text style={styles.checklistTitle}>Before you can cancel</Text>
               
               <View style={styles.checkItem}>
-                <Check size={16} color="#2E7D32" />
+                <Check size={16} color={colors.action} />
                 <Text style={styles.checkItemText}>You're at the pickup area</Text>
               </View>
 
               <View style={styles.checkItem}>
-                <Check size={16} color="#2E7D32" />
+                <Check size={16} color={colors.action} />
                 <Text style={styles.checkItemText}>You called or messaged Musa</Text>
               </View>
 
               <View style={styles.checkItem}>
-                <Clock size={16} color="#9CA3AF" />
-                <Text style={[styles.checkItemText, { color: '#9CA3AF' }]}>15 minutes have passed</Text>
+                <Clock size={16} color={colors.disabled} />
+                <Text style={[styles.checkItemText, { color: colors.disabled }]}>15 minutes have passed</Text>
               </View>
             </View>
 
@@ -144,14 +145,14 @@ export default function RecyclerPickupWhatIfsScreen() {
                 style={styles.contactBtn}
                 onPress={() => router.push('/recycler/call' as any)}
               >
-                <Phone size={18} color="#2E7D32" />
+                <Phone size={18} color={colors.action} />
                 <Text style={styles.contactBtnText}>Call Musa</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.contactBtn}
                 onPress={() => router.push('/recycler/chat' as any)}
               >
-                <MessageSquare size={18} color="#2E7D32" />
+                <MessageSquare size={18} color={colors.action} />
                 <Text style={styles.contactBtnText}>Message</Text>
               </TouchableOpacity>
             </View>
@@ -169,7 +170,7 @@ export default function RecyclerPickupWhatIfsScreen() {
         {scenario === 'refunded_wallet' && (
           <View style={styles.contentWrap}>
             <View style={styles.walletSuccessWrap}>
-              <Wallet size={36} color="#2E7D32" />
+              <Wallet size={36} color={colors.action} />
             </View>
             <Text style={styles.mainTitle}>₦450 is back in your wallet</Text>
             <Text style={styles.mainSub}>
@@ -223,7 +224,7 @@ export default function RecyclerPickupWhatIfsScreen() {
               </View>
 
               <View style={styles.payMethodWrap}>
-                <Wallet size={18} color="#2E7D32" />
+                <Wallet size={18} color={colors.action} />
                 <View style={{ flex: 1, marginLeft: 10 }}>
                   <Text style={styles.payMethodTitle}>Bank transfer</Text>
                   <Text style={styles.payMethodSub}>Or change method</Text>
@@ -350,12 +351,12 @@ export default function RecyclerPickupWhatIfsScreen() {
             </View>
 
             <TouchableOpacity style={styles.photoUploadBtn}>
-              <Camera size={20} color="#2E7D32" />
+              <Camera size={20} color={colors.action} />
               <Text style={styles.photoUploadText}>Add a photo (optional)</Text>
             </TouchableOpacity>
 
             <View style={styles.reassuranceBox}>
-              <ShieldCheck size={20} color="#2E7D32" />
+              <ShieldCheck size={20} color={colors.action} />
               <Text style={styles.reassuranceText}>
                 Stay calm. Support will look at the photos, chat and amounts and decide fairly.
               </Text>
@@ -378,7 +379,7 @@ export default function RecyclerPickupWhatIfsScreen() {
 
               <View style={styles.consequenceBox}>
                 <View style={styles.consequenceRow}>
-                  <Wallet size={20} color="#2E7D32" />
+                  <Wallet size={20} color={colors.action} />
                   <View style={{ flex: 1, marginLeft: 12 }}>
                     <Text style={styles.consequenceTitle}>₦450 comes back to your wallet</Text>
                     <Text style={styles.consequenceSub}>Straight away</Text>
@@ -386,7 +387,7 @@ export default function RecyclerPickupWhatIfsScreen() {
                 </View>
 
                 <View style={[styles.consequenceRow, { marginTop: 14 }]}>
-                  <TrendingDown size={20} color="#D97706" />
+                  <TrendingDown size={20} color={colors.pendingText} />
                   <View style={{ flex: 1, marginLeft: 12 }}>
                     <Text style={styles.consequenceTitle}>Your reliability score goes down</Text>
                     <Text style={styles.consequenceSub}>Musa is already waiting for you</Text>
@@ -415,7 +416,7 @@ export default function RecyclerPickupWhatIfsScreen() {
         {scenario === 'timeout_question' && (
           <View style={styles.contentWrap}>
             <View style={styles.helpCircleWrap}>
-              <HelpCircle size={40} color="#2E7D32" />
+              <HelpCircle size={40} color={colors.action} />
             </View>
             <Text style={styles.mainTitle}>Did the pickup with Musa happen?</Text>
             <Text style={styles.mainSub}>
@@ -435,7 +436,7 @@ export default function RecyclerPickupWhatIfsScreen() {
             </View>
 
             <View style={styles.timeoutTipRow}>
-              <Info size={14} color="#6B7280" />
+              <Info size={14} color={colors.inkMuted} />
               <Text style={styles.timeoutTipText}>
                 If no one answers in 24 hours, the pickup closes and your ₦450 comes back.
               </Text>
@@ -467,16 +468,16 @@ export default function RecyclerPickupWhatIfsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFCF8',
+    backgroundColor: colors.surfaceSunken,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: colors.border,
   },
   headerBackBtn: {
     padding: 6,
@@ -487,18 +488,19 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 17,
-    fontWeight: '700',
-    color: '#111827',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   headerSub: {
     fontSize: 12,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   demoPillsContainer: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: colors.canvas,
     paddingVertical: 8,
   },
   demoPillsScroll: {
@@ -509,18 +511,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: colors.canvas,
   },
   demoPillActive: {
-    backgroundColor: '#2E7D32',
+    backgroundColor: colors.action,
   },
   demoPillText: {
     fontSize: 12,
-    fontWeight: '600',
-    color: '#4B5563',
+    fontFamily: fonts.interSemiBold,
+    color: colors.neutralText,
   },
   demoPillTextActive: {
-    color: '#FFFFFF',
+    color: colors.onAction,
   },
   scrollContent: {
     padding: 16,
@@ -533,7 +535,7 @@ const styles = StyleSheet.create({
     width: 68,
     height: 68,
     borderRadius: 34,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: colors.pendingBg,
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',
@@ -543,7 +545,7 @@ const styles = StyleSheet.create({
     width: 68,
     height: 68,
     borderRadius: 34,
-    backgroundColor: '#E8F5E9',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',
@@ -553,7 +555,7 @@ const styles = StyleSheet.create({
     width: 68,
     height: 68,
     borderRadius: 34,
-    backgroundColor: '#E8F5E9',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',
@@ -561,48 +563,50 @@ const styles = StyleSheet.create({
   },
   mainTitle: {
     fontSize: 22,
-    fontWeight: '800',
-    color: '#111827',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     textAlign: 'center',
     marginTop: 12,
   },
   mainSub: {
-    fontSize: 14,
-    color: '#6B7280',
+    fontSize: 15,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
     marginTop: 4,
     paddingHorizontal: 16,
   },
   timerBox: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
     padding: 20,
     alignItems: 'center',
     marginTop: 8,
   },
   timerDigits: {
     fontSize: 36,
-    fontWeight: '800',
-    color: '#111827',
+    fontFamily: fonts.manropeExtraBold,
+    color: colors.ink,
   },
   timerSubText: {
     fontSize: 12,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 4,
   },
   checklistCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
     padding: 16,
   },
   checklistTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#111827',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
     marginBottom: 10,
   },
   checkItem: {
@@ -613,7 +617,8 @@ const styles = StyleSheet.create({
   },
   checkItemText: {
     fontSize: 13,
-    color: '#374151',
+    fontFamily: fonts.interRegular,
+    color: colors.neutralText,
   },
   contactRow: {
     flexDirection: 'row',
@@ -626,16 +631,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
     paddingVertical: 12,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   contactBtnText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#111827',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   dangerActionBtn: {
     paddingVertical: 14,
@@ -643,15 +648,15 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   dangerActionText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#DC2626',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.errorText,
   },
   infoSummaryCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
     padding: 16,
     marginTop: 12,
   },
@@ -662,62 +667,65 @@ const styles = StyleSheet.create({
   },
   infoLabel: {
     fontSize: 13,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   infoValue: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#111827',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   infoDivider: {
     height: 1,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: colors.canvas,
     marginVertical: 8,
   },
   primaryBtn: {
-    backgroundColor: '#2E7D32',
+    backgroundColor: colors.action,
     paddingVertical: 15,
-    borderRadius: 10,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
   primaryBtnText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
   sheetBox: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     padding: 18,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
   },
   sheetTitle: {
     fontSize: 20,
-    fontWeight: '800',
-    color: '#111827',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   sheetSub: {
     fontSize: 13,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 4,
   },
   amountNeededBox: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: colors.pendingBg,
     padding: 14,
-    borderRadius: 10,
+    borderRadius: 12,
     marginTop: 14,
     alignItems: 'center',
   },
   neededLabel: {
     fontSize: 12,
-    color: '#92400E',
+    fontFamily: fonts.interRegular,
+    color: colors.pendingText,
   },
   neededAmount: {
     fontSize: 26,
-    fontWeight: '800',
-    color: '#92400E',
+    fontFamily: fonts.manropeBold,
+    color: colors.pendingText,
     marginTop: 2,
   },
   breakdownRow: {
@@ -728,43 +736,46 @@ const styles = StyleSheet.create({
   },
   breakdownLabel: {
     fontSize: 12,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   breakdownVal: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#111827',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
     marginTop: 2,
   },
   payMethodWrap: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: 12,
-    backgroundColor: '#F9FAFB',
-    borderRadius: 10,
+    backgroundColor: colors.surfaceSunken,
+    borderRadius: 12,
     marginTop: 16,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
   },
   payMethodTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#111827',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   payMethodSub: {
     fontSize: 12,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   subtextNotice: {
     fontSize: 12,
-    color: '#9CA3AF',
+    fontFamily: fonts.interRegular,
+    color: colors.disabled,
     textAlign: 'center',
     marginTop: 10,
   },
   fieldHeading: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#111827',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
     marginTop: 12,
   },
   tagsRow: {
@@ -776,68 +787,70 @@ const styles = StyleSheet.create({
   rateTag: {
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: '#F3F4F6',
+    borderRadius: 16,
+    backgroundColor: colors.canvas,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
   },
   rateTagActive: {
-    backgroundColor: '#E8F5E9',
-    borderColor: '#2E7D32',
+    backgroundColor: colors.brandTint,
+    borderColor: colors.action,
   },
   rateTagText: {
     fontSize: 13,
-    color: '#4B5563',
-    fontWeight: '500',
+    color: colors.neutralText,
+    fontFamily: fonts.interMedium,
   },
   rateTagTextActive: {
-    color: '#2E7D32',
-    fontWeight: '700',
+    color: colors.action,
+    fontFamily: fonts.interSemiBold,
   },
   rateInputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1.5,
-    borderColor: '#2E7D32',
-    borderRadius: 10,
+    borderColor: colors.action,
+    borderRadius: 12,
     paddingHorizontal: 16,
     paddingVertical: 8,
     marginTop: 8,
   },
   rateCurrency: {
     fontSize: 20,
-    fontWeight: '800',
-    color: '#111827',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginRight: 6,
   },
   rateTextInput: {
     flex: 1,
     fontSize: 24,
-    fontWeight: '800',
-    color: '#111827',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   rateUnit: {
     fontSize: 16,
-    color: '#6B7280',
-    fontWeight: '600',
+    color: colors.inkMuted,
+    fontFamily: fonts.interSemiBold,
   },
   rateSubInfo: {
     fontSize: 12,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 4,
   },
   musaCalculationCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
     padding: 14,
     marginTop: 14,
   },
   calcTitle: {
     fontSize: 12,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   priceWithDiscountRow: {
     flexDirection: 'row',
@@ -847,47 +860,51 @@ const styles = StyleSheet.create({
   },
   newPrice: {
     fontSize: 24,
-    fontWeight: '800',
-    color: '#111827',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   oldStrikethrough: {
     fontSize: 16,
-    color: '#9CA3AF',
+    fontFamily: fonts.interRegular,
+    color: colors.disabled,
     textDecorationLine: 'line-through',
   },
   discountBadge: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: colors.pendingBg,
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: 8,
   },
   discountBadgeText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#B45309',
+    fontFamily: fonts.interSemiBold,
+    color: colors.pendingText,
   },
   rateCalcFormula: {
     fontSize: 13,
-    color: '#4B5563',
+    fontFamily: fonts.interRegular,
+    color: colors.neutralText,
     marginTop: 4,
   },
   infoRowDivider: {
     height: 1,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: colors.canvas,
     marginVertical: 10,
   },
   rateCancelNote: {
     fontSize: 12,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   messageInputBox: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 10,
+    backgroundColor: colors.surface,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
     padding: 12,
-    fontSize: 14,
-    color: '#111827',
+    fontSize: 15,
+    fontFamily: fonts.interRegular,
+    color: colors.ink,
     minHeight: 70,
     textAlignVertical: 'top',
     marginTop: 8,
@@ -897,9 +914,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   cancelTextBtnText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#4B5563',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.neutralText,
   },
   problemOptionsList: {
     gap: 8,
@@ -909,20 +926,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
     padding: 14,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   problemOptionActive: {
-    borderColor: '#2E7D32',
-    backgroundColor: '#F8FDF7',
+    borderColor: colors.action,
+    backgroundColor: colors.surfaceSunken,
   },
   problemOptionText: {
-    fontSize: 14,
-    color: '#111827',
-    fontWeight: '600',
+    fontSize: 15,
+    color: colors.ink,
+    fontFamily: fonts.interSemiBold,
     flex: 1,
   },
   radioCircle: {
@@ -930,69 +947,70 @@ const styles = StyleSheet.create({
     height: 20,
     borderRadius: 10,
     borderWidth: 2,
-    borderColor: '#D1D5DB',
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 10,
   },
   radioCircleSelected: {
-    borderColor: '#2E7D32',
+    borderColor: colors.action,
   },
   radioInner: {
     width: 10,
     height: 10,
     borderRadius: 5,
-    backgroundColor: '#2E7D32',
+    backgroundColor: colors.action,
   },
   photoUploadBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#2E7D32',
+    borderColor: colors.action,
     borderStyle: 'dashed',
     paddingVertical: 14,
-    borderRadius: 10,
+    borderRadius: 12,
     marginTop: 10,
   },
   photoUploadText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#2E7D32',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   reassuranceBox: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 10,
-    backgroundColor: '#E8F5E9',
+    backgroundColor: colors.brandTint,
     padding: 14,
-    borderRadius: 10,
+    borderRadius: 12,
     marginTop: 12,
   },
   reassuranceText: {
     fontSize: 12,
-    color: '#166534',
+    fontFamily: fonts.interRegular,
+    color: colors.action,
     flex: 1,
     lineHeight: 18,
   },
   modalCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
     padding: 20,
     marginTop: 20,
   },
   modalHeading: {
     fontSize: 20,
-    fontWeight: '800',
-    color: '#111827',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     textAlign: 'center',
   },
   consequenceBox: {
-    backgroundColor: '#F9FAFB',
+    backgroundColor: colors.surfaceSunken,
     borderRadius: 12,
     padding: 14,
     marginVertical: 18,
@@ -1002,13 +1020,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   consequenceTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#111827',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   consequenceSub: {
     fontSize: 12,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 1,
   },
   cancelPickupDangerBtn: {
@@ -1017,15 +1036,15 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   cancelPickupDangerText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#DC2626',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.errorText,
   },
   timeoutInfoBox: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
     padding: 16,
     marginTop: 10,
   },
@@ -1036,39 +1055,41 @@ const styles = StyleSheet.create({
   },
   timeoutLabel: {
     fontSize: 13,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   timeoutVal: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#111827',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   timeoutTipRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: colors.surfaceSunken,
     padding: 12,
     borderRadius: 8,
     marginTop: 10,
   },
   timeoutTipText: {
     fontSize: 12,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     flex: 1,
   },
   outlineActionBtn: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: colors.border,
     paddingVertical: 14,
-    borderRadius: 10,
+    borderRadius: 12,
     alignItems: 'center',
     marginTop: 10,
   },
   outlineActionText: {
     fontSize: 15,
-    fontWeight: '600',
-    color: '#374151',
+    fontFamily: fonts.interSemiBold,
+    color: colors.neutralText,
   },
 });

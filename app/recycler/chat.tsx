@@ -20,6 +20,7 @@ import {
   Lock,
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
+import { colors, fonts } from '@/theme';
 
 export default function RecyclerChatScreen() {
   const router = useRouter();
@@ -87,7 +88,7 @@ export default function RecyclerChatScreen() {
           onPress={() => router.push('/recycler/requests' as any)}
           style={styles.backBtn}
         >
-          <ArrowLeft size={22} color="#1F2937" />
+          <ArrowLeft size={22} color={colors.ink} />
         </TouchableOpacity>
         <View style={styles.headerInfo}>
           <Text style={styles.headerName}>Musa A.</Text>
@@ -99,7 +100,7 @@ export default function RecyclerChatScreen() {
           style={styles.callIconBtn}
           onPress={() => router.push('/recycler/call' as any)}
         >
-          <Phone size={18} color="#2E7D32" />
+          <Phone size={18} color={colors.action} />
         </TouchableOpacity>
       </View>
 
@@ -172,7 +173,7 @@ export default function RecyclerChatScreen() {
         {/* Bottom Input Area */}
         <View style={styles.inputContainer}>
           <TouchableOpacity style={styles.attachBtn}>
-            <Camera size={22} color="#6B7280" />
+            <Camera size={22} color={colors.inkMuted} />
           </TouchableOpacity>
 
           <TextInput
@@ -180,7 +181,7 @@ export default function RecyclerChatScreen() {
             value={inputText}
             onChangeText={setInputText}
             placeholder="Message Musa"
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor={colors.disabled}
           />
 
           <TouchableOpacity
@@ -188,16 +189,16 @@ export default function RecyclerChatScreen() {
             onPress={() => handleSend()}
           >
             {inputText.trim() ? (
-              <Send size={18} color="#FFFFFF" />
+              <Send size={18} color={colors.onAction} />
             ) : (
-              <Mic size={18} color="#FFFFFF" />
+              <Mic size={18} color={colors.onAction} />
             )}
           </TouchableOpacity>
         </View>
 
         {/* Footnote */}
         <View style={styles.footnoteRow}>
-          <Lock size={11} color="#9CA3AF" />
+          <Lock size={11} color={colors.disabled} />
           <Text style={styles.footnoteText}>
             Calls and messages stay in EcoSmart · numbers are private
           </Text>
@@ -210,16 +211,16 @@ export default function RecyclerChatScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFCF8',
+    backgroundColor: colors.surfaceSunken,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 10,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: colors.border,
   },
   backBtn: {
     padding: 6,
@@ -230,19 +231,20 @@ const styles = StyleSheet.create({
   },
   headerName: {
     fontSize: 16,
-    fontWeight: '700',
-    color: '#111827',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   headerSub: {
     fontSize: 11,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   callIconBtn: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#E8F5E9',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -256,8 +258,9 @@ const styles = StyleSheet.create({
   },
   stampText: {
     fontSize: 11,
-    color: '#9CA3AF',
-    backgroundColor: '#F3F4F6',
+    fontFamily: fonts.interRegular,
+    color: colors.disabled,
+    backgroundColor: colors.canvas,
     paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 12,
@@ -278,67 +281,69 @@ const styles = StyleSheet.create({
     borderRadius: 16,
   },
   bubbleRecycler: {
-    backgroundColor: '#E8F5E9',
+    backgroundColor: colors.brandTint,
     borderBottomRightRadius: 4,
   },
   bubbleHousehold: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomLeftRadius: 4,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
   },
   msgText: {
-    fontSize: 14,
+    fontSize: 15,
+    fontFamily: fonts.interRegular,
     lineHeight: 20,
   },
   msgTextRecycler: {
-    color: '#111827',
+    color: colors.ink,
   },
   msgTextHousehold: {
-    color: '#111827',
+    color: colors.ink,
   },
   msgTime: {
-    fontSize: 10,
+    fontSize: 11,
+    fontFamily: fonts.interRegular,
     marginTop: 4,
     alignSelf: 'flex-end',
   },
   msgTimeRecycler: {
-    color: '#166534',
+    color: colors.action,
   },
   msgTimeHousehold: {
-    color: '#9CA3AF',
+    color: colors.disabled,
   },
   quickRepliesContainer: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     paddingVertical: 8,
     borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
+    borderTopColor: colors.canvas,
   },
   quickRepliesScroll: {
     paddingHorizontal: 16,
     gap: 8,
   },
   quickReplyChip: {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: colors.canvas,
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 20,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
   },
   quickReplyText: {
     fontSize: 12,
-    fontWeight: '600',
-    color: '#374151',
+    fontFamily: fonts.interSemiBold,
+    color: colors.neutralText,
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 8,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
+    borderTopColor: colors.border,
     gap: 10,
   },
   attachBtn: {
@@ -346,18 +351,19 @@ const styles = StyleSheet.create({
   },
   textInput: {
     flex: 1,
-    backgroundColor: '#F3F4F6',
-    borderRadius: 20,
+    backgroundColor: colors.canvas,
+    borderRadius: 16,
     paddingHorizontal: 16,
     paddingVertical: 8,
-    fontSize: 14,
-    color: '#111827',
+    fontSize: 15,
+    fontFamily: fonts.interRegular,
+    color: colors.ink,
   },
   sendBtn: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#2E7D32',
+    backgroundColor: colors.action,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -366,11 +372,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     paddingBottom: 8,
   },
   footnoteText: {
     fontSize: 11,
-    color: '#9CA3AF',
+    fontFamily: fonts.interRegular,
+    color: colors.disabled,
   },
 });

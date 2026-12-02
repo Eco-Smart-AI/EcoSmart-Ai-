@@ -16,6 +16,7 @@ import { Check, AlertCircle, MessageSquare } from 'lucide-react-native';
 import { TopGreenWave } from '../components/common/TopGreenWave';
 import { AppHeader } from '../components/common/AppHeader';
 import { LanguageBottomSheet } from '../components/sheets/LanguageBottomSheet';
+import { colors, fonts } from '@/theme';
 
 export default function VerifyPhoneScreen() {
   const router = useRouter();
@@ -141,14 +142,14 @@ export default function VerifyPhoneScreen() {
         <View style={styles.bannerContainer}>
           {hasError ? (
             <View style={styles.errorBanner}>
-              <AlertCircle size={18} color="#B91C1C" />
+              <AlertCircle size={18} color={colors.errorText} />
               <Text style={styles.errorBannerText}>
                 {t('verifyPhone.wrongCode')}
               </Text>
             </View>
           ) : (
             <View style={styles.successBanner}>
-              <Check size={16} color="#15803D" strokeWidth={2.5} />
+              <Check size={16} color={colors.action} strokeWidth={2.5} />
               <Text style={styles.successBannerText}>
                 {t('verifyPhone.codeSent', { phone: maskedPhone })}
               </Text>
@@ -159,7 +160,7 @@ export default function VerifyPhoneScreen() {
         {/* Message Bubble Icon Badge */}
         <View style={styles.iconCircleWrapper}>
           <View style={styles.iconCircle}>
-            <MessageSquare size={28} color="#2D6A2E" />
+            <MessageSquare size={28} color={colors.action} />
           </View>
         </View>
 
@@ -277,7 +278,7 @@ export default function VerifyPhoneScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     position: 'relative',
   },
   scrollContent: {
@@ -293,32 +294,32 @@ const styles = StyleSheet.create({
   successBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     paddingVertical: 12,
     paddingHorizontal: 16,
-    borderRadius: 14,
+    borderRadius: 16,
     gap: 8,
   },
   successBannerText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#15803D',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   errorBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FEF2F2',
+    backgroundColor: colors.errorBg,
     borderWidth: 1,
     borderColor: '#FECACA',
     paddingVertical: 12,
     paddingHorizontal: 16,
-    borderRadius: 14,
+    borderRadius: 16,
     gap: 8,
   },
   errorBannerText: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#B91C1C',
+    fontFamily: fonts.interSemiBold,
+    color: colors.errorText,
     flex: 1,
     lineHeight: 18,
   },
@@ -329,7 +330,7 @@ const styles = StyleSheet.create({
     width: 68,
     height: 68,
     borderRadius: 34,
-    backgroundColor: '#E8F5E9',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -339,31 +340,32 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 26,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     textAlign: 'center',
     marginBottom: 8,
     letterSpacing: -0.4,
   },
   subtitle: {
-    fontSize: 14,
-    color: '#475569',
+    fontSize: 15,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
     lineHeight: 20,
     paddingHorizontal: 10,
   },
   boldPhone: {
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   changeNumberBtn: {
     marginTop: 6,
     paddingVertical: 4,
   },
   changeNumberText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   otpRow: {
     flexDirection: 'row',
@@ -377,8 +379,8 @@ const styles = StyleSheet.create({
     height: 56,
     borderRadius: 14,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000',
@@ -388,31 +390,32 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   otpBoxFilled: {
-    borderColor: '#CBD5E1',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
   otpBoxActive: {
-    borderColor: '#2D6A2E',
-    backgroundColor: '#F7FCF8',
+    borderColor: colors.action,
+    backgroundColor: colors.surfaceSunken,
   },
   otpBoxError: {
-    borderColor: '#DC2626',
-    backgroundColor: '#FFF5F5',
+    borderColor: colors.errorText,
+    backgroundColor: colors.errorBg,
   },
   otpInput: {
     fontSize: 22,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     textAlign: 'center',
     width: '100%',
     height: '100%',
   },
   otpInputError: {
-    color: '#B91C1C',
+    color: colors.errorText,
   },
   autoCheckText: {
     fontSize: 13,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
     marginBottom: 20,
   },
@@ -420,17 +423,17 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 52,
     borderRadius: 26,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.surfaceSunken,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 24,
   },
   verifyBtnActive: {
-    backgroundColor: '#2D6A2E',
-    borderColor: '#2D6A2E',
-    shadowColor: '#2D6A2E',
+    backgroundColor: colors.action,
+    borderColor: colors.action,
+    shadowColor: colors.action,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 8,
@@ -438,11 +441,11 @@ const styles = StyleSheet.create({
   },
   verifyBtnText: {
     fontSize: 16,
-    fontWeight: '700',
-    color: '#94A3B8',
+    fontFamily: fonts.interSemiBold,
+    color: colors.disabled,
   },
   verifyBtnTextActive: {
-    color: '#FFFFFF',
+    color: colors.onAction,
   },
   bottomActions: {
     alignItems: 'center',
@@ -453,24 +456,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   didntGetText: {
-    fontSize: 14,
-    color: '#64748B',
+    fontSize: 15,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   resendLinkText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   timerText: {
-    fontSize: 14,
-    color: '#64748B',
+    fontSize: 15,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   callLinkBtn: {
     paddingVertical: 6,
   },
   callLinkText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
 });

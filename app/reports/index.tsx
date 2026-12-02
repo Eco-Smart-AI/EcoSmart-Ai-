@@ -25,6 +25,7 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
+import { colors, fonts } from '@/theme';
 
 type ReportsDemoMode =
   | '5.06_report_form'
@@ -151,7 +152,7 @@ export default function ReportsAndSupportScreen() {
               style={styles.backRow}
               onPress={() => router.back()}
             >
-              <ArrowLeft size={20} color="#0F1E12" strokeWidth={2.3} />
+              <ArrowLeft size={20} color={colors.ink} strokeWidth={2.3} />
               <Text style={styles.backText}>Report a problem</Text>
             </TouchableOpacity>
 
@@ -197,7 +198,7 @@ export default function ReportsAndSupportScreen() {
                     onPress={() => setSelectedReason(reason)}
                   >
                     {selected && (
-                      <Check size={13} color="#2D6A2E" strokeWidth={2.8} />
+                      <Check size={13} color={colors.action} strokeWidth={2.8} />
                     )}
                     <Text
                       style={[
@@ -223,7 +224,7 @@ export default function ReportsAndSupportScreen() {
               value={reportNote}
               onChangeText={setReportNote}
               placeholder="Describe what happened..."
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={colors.disabled}
             />
 
             {/* Dashed Add Photos */}
@@ -231,7 +232,7 @@ export default function ReportsAndSupportScreen() {
               style={styles.addPhotoDashed}
               onPress={() => setPhotosCount((c) => (c < 3 ? c + 1 : 0))}
             >
-              <Camera size={16} color="#2D6A2E" />
+              <Camera size={16} color={colors.action} />
               <Text style={styles.addPhotoText}>
                 {photosCount > 0
                   ? `✓ ${photosCount} photo${photosCount > 1 ? 's' : ''} attached`
@@ -241,7 +242,7 @@ export default function ReportsAndSupportScreen() {
 
             {/* Escrow hold banner */}
             <View style={styles.escrowHoldBanner}>
-              <Lock size={16} color="#2D6A2E" />
+              <Lock size={16} color={colors.action} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.escrowHoldTitle}>
                   Your ₦450 stays on hold
@@ -271,7 +272,7 @@ export default function ReportsAndSupportScreen() {
               style={styles.backRow}
               onPress={() => router.push('/profile')}
             >
-              <ArrowLeft size={20} color="#0F1E12" strokeWidth={2.3} />
+              <ArrowLeft size={20} color={colors.ink} strokeWidth={2.3} />
               <Text style={styles.backText}>Reports</Text>
             </TouchableOpacity>
 
@@ -286,7 +287,7 @@ export default function ReportsAndSupportScreen() {
                 onPress={() => setMode('5.08_paid')}
               >
                 <View style={styles.reportIconGreen}>
-                  <Check size={16} color="#2D6A2E" strokeWidth={2.6} />
+                  <Check size={16} color={colors.action} strokeWidth={2.6} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.reportItemTitle}>
@@ -304,7 +305,7 @@ export default function ReportsAndSupportScreen() {
                 onPress={() => setMode('5.08_adjusted')}
               >
                 <View style={styles.reportIconAmber}>
-                  <Clock size={16} color="#B45309" />
+                  <Clock size={16} color={colors.pendingText} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.reportItemTitle}>
@@ -338,7 +339,7 @@ export default function ReportsAndSupportScreen() {
               style={styles.backRow}
               onPress={() => router.push('/profile')}
             >
-              <ArrowLeft size={20} color="#0F1E12" strokeWidth={2.3} />
+              <ArrowLeft size={20} color={colors.ink} strokeWidth={2.3} />
               <Text style={styles.backText}>Reports</Text>
             </TouchableOpacity>
 
@@ -349,7 +350,7 @@ export default function ReportsAndSupportScreen() {
 
             <View style={styles.emptyCard}>
               <View style={styles.emptyIconCircle}>
-                <ShieldAlert size={24} color="#2D6A2E" />
+                <ShieldAlert size={24} color={colors.action} />
               </View>
               <Text style={styles.emptyTitle}>No reports yet</Text>
               <Text style={styles.emptyDesc}>
@@ -376,7 +377,7 @@ export default function ReportsAndSupportScreen() {
               style={styles.backRow}
               onPress={() => setMode('5.07_my_reports')}
             >
-              <ArrowLeft size={20} color="#0F1E12" strokeWidth={2.3} />
+              <ArrowLeft size={20} color={colors.ink} strokeWidth={2.3} />
               <Text style={styles.backText}>Reports</Text>
             </TouchableOpacity>
 
@@ -389,9 +390,9 @@ export default function ReportsAndSupportScreen() {
                 }
               >
                 {mode === '5.08_refunded' ? (
-                  <RefreshCw size={20} color="#475569" />
+                  <RefreshCw size={20} color={colors.inkMuted} />
                 ) : (
-                  <Check size={22} color="#2D6A2E" strokeWidth={2.8} />
+                  <Check size={22} color={colors.action} strokeWidth={2.8} />
                 )}
               </View>
               <View style={{ flex: 1 }}>
@@ -481,7 +482,7 @@ export default function ReportsAndSupportScreen() {
             </View>
 
             <View style={styles.refFootnoteRow}>
-              <Lock size={13} color="#64748B" />
+              <Lock size={13} color={colors.inkMuted} />
               <Text style={styles.refFootnoteText}>
                 {mode === '5.08_refunded'
                   ? 'Reference ES-1048 · You can sell to another recycler any time.'
@@ -521,7 +522,7 @@ export default function ReportsAndSupportScreen() {
               style={styles.backRow}
               onPress={() => router.push('/profile')}
             >
-              <ArrowLeft size={20} color="#0F1E12" strokeWidth={2.3} />
+              <ArrowLeft size={20} color={colors.ink} strokeWidth={2.3} />
               <Text style={styles.backText}>Help and support</Text>
             </TouchableOpacity>
 
@@ -529,13 +530,13 @@ export default function ReportsAndSupportScreen() {
 
             {/* Search Help */}
             <View style={styles.searchBox}>
-              <Search size={16} color="#94A3B8" />
+              <Search size={16} color={colors.disabled} />
               <TextInput
                 style={styles.searchInput}
                 value={searchQuery}
                 onChangeText={setSearchQuery}
                 placeholder="Search help"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor={colors.disabled}
               />
             </View>
 
@@ -546,7 +547,7 @@ export default function ReportsAndSupportScreen() {
               activeOpacity={0.85}
             >
               <View style={styles.minaAvatarCircle}>
-                <Sparkles size={18} color="#1E5D2E" />
+                <Sparkles size={18} color={colors.brandDeep} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.minaBannerTitle}>Ask Mina</Text>
@@ -588,7 +589,7 @@ export default function ReportsAndSupportScreen() {
             </View>
 
             <View style={styles.supportHoursRow}>
-              <Clock size={13} color="#64748B" />
+              <Clock size={13} color={colors.inkMuted} />
               <Text style={styles.supportHoursText}>
                 Support replies within 24 hours, Monday to Saturday.
               </Text>
@@ -624,7 +625,7 @@ export default function ReportsAndSupportScreen() {
             onPress={(e) => e.stopPropagation()}
           >
             <View style={styles.sentCheckCircle}>
-              <Check size={24} color="#FFFFFF" strokeWidth={3} />
+              <Check size={24} color={colors.onAction} strokeWidth={3} />
             </View>
             <Text style={styles.sentSheetTitle}>Report sent</Text>
             <Text style={styles.sentSheetSub}>
@@ -672,10 +673,10 @@ export default function ReportsAndSupportScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#F4F6F4',
+    backgroundColor: colors.surfaceSunken,
   },
   demoBar: {
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     borderBottomWidth: 1,
     borderBottomColor: '#C7E4B2',
   },
@@ -688,21 +689,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: '#C7E4B2',
   },
   demoPillActive: {
-    backgroundColor: '#2D6A2E',
-    borderColor: '#2D6A2E',
+    backgroundColor: colors.action,
+    borderColor: colors.action,
   },
   demoPillText: {
     fontSize: 11,
-    fontWeight: '600',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   demoPillTextActive: {
-    color: '#FFFFFF',
+    color: colors.onAction,
   },
   scrollView: {
     flex: 1,
@@ -719,27 +720,28 @@ const styles = StyleSheet.create({
   },
   backText: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   pageTitle: {
     fontSize: 24,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     letterSpacing: -0.4,
     marginBottom: 4,
   },
   pageSubtitle: {
     fontSize: 13.5,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginBottom: 14,
   },
   contextCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginBottom: 16,
   },
   contextRow: {
@@ -751,31 +753,33 @@ const styles = StyleSheet.create({
   recyclerThumb: {
     width: 40,
     height: 40,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   recyclerName: {
-    fontSize: 14.5,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   recyclerPartner: {
     fontSize: 12,
-    color: '#2D6A2E',
+    fontFamily: fonts.interRegular,
+    color: colors.action,
   },
   contextMetaBold: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   contextMetaSub: {
     fontSize: 12,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   sectionLabel: {
     fontSize: 13.5,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
     marginBottom: 8,
   },
   chipsWrap: {
@@ -789,33 +793,34 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 13,
     paddingVertical: 8,
-    borderRadius: 18,
-    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
   },
   reasonChipSelected: {
-    backgroundColor: '#E4F3D8',
-    borderColor: '#2D6A2E',
+    backgroundColor: colors.brandTint,
+    borderColor: colors.action,
     borderWidth: 1.5,
   },
   reasonChipText: {
     fontSize: 12.5,
-    fontWeight: '600',
-    color: '#334155',
+    fontFamily: fonts.interSemiBold,
+    color: colors.neutralText,
   },
   reasonChipTextSelected: {
-    color: '#2D6A2E',
-    fontWeight: '700',
+    color: colors.action,
+    fontFamily: fonts.interSemiBold,
   },
   textArea: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     padding: 12,
     fontSize: 13.5,
-    color: '#0F1E12',
+    fontFamily: fonts.interRegular,
+    color: colors.ink,
     minHeight: 78,
     textAlignVertical: 'top',
     marginBottom: 12,
@@ -826,47 +831,48 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     borderWidth: 1.5,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     borderStyle: 'dashed',
-    borderRadius: 14,
+    borderRadius: 16,
     paddingVertical: 12,
-    backgroundColor: '#FAFDF9',
+    backgroundColor: colors.surfaceSunken,
     marginBottom: 14,
   },
   addPhotoText: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   escrowHoldBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#E4F3D8',
-    borderRadius: 14,
+    backgroundColor: colors.brandTint,
+    borderRadius: 16,
     padding: 12,
     marginBottom: 16,
   },
   escrowHoldTitle: {
     fontSize: 13,
-    fontWeight: '800',
-    color: '#1E5D2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.brandDeep,
   },
   escrowHoldSub: {
     fontSize: 12,
-    color: '#2D6A2E',
+    fontFamily: fonts.interRegular,
+    color: colors.action,
   },
   primaryGreenBtn: {
-    backgroundColor: '#38762B',
+    backgroundColor: colors.action,
     height: 48,
     borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
   primaryGreenBtnText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
   secondaryTextBtn: {
     paddingVertical: 12,
@@ -874,22 +880,22 @@ const styles = StyleSheet.create({
   },
   secondaryTextBtnLabel: {
     fontSize: 13.5,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   outlineGreenBtn: {
     height: 46,
     borderRadius: 23,
     borderWidth: 1.5,
-    borderColor: '#2D6A2E',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.action,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   outlineGreenBtnText: {
-    fontSize: 14.5,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
 
   /* 5.07 My reports */
@@ -897,17 +903,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   reportIconGreen: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#E4F3D8',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -915,68 +921,70 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: colors.pendingBg,
     alignItems: 'center',
     justifyContent: 'center',
   },
   reportItemTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   reportItemSub: {
     fontSize: 12,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   solvedBadge: {
-    backgroundColor: '#E4F3D8',
+    backgroundColor: colors.brandTint,
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   solvedBadgeText: {
     fontSize: 11.5,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   inReviewBadge: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: colors.pendingBg,
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   inReviewBadgeText: {
     fontSize: 11.5,
-    fontWeight: '700',
-    color: '#B45309',
+    fontFamily: fonts.interSemiBold,
+    color: colors.pendingText,
   },
   emptyCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 24,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   emptyIconCircle: {
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: '#E4F3D8',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,
   },
   emptyTitle: {
     fontSize: 17,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginBottom: 6,
   },
   emptyDesc: {
     fontSize: 12.5,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
     lineHeight: 19,
     marginBottom: 18,
@@ -993,7 +1001,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#E4F3D8',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1001,51 +1009,54 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   disputeHeroTitle: {
     fontSize: 20,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   disputeHeroSub: {
     fontSize: 13,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   disputeOutcomeCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginBottom: 10,
   },
   outcomeLabel: {
     fontSize: 12,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   outcomeBigAmount: {
     fontSize: 30,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeExtraBold,
+    color: colors.ink,
     marginVertical: 4,
   },
   outcomeFormula: {
     fontSize: 12.5,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   outcomeDivider: {
     height: 1,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.border,
     marginVertical: 14,
   },
   whatChangedHeader: {
     fontSize: 13,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
     marginBottom: 4,
   },
   kvRow: {
@@ -1055,17 +1066,18 @@ const styles = StyleSheet.create({
   },
   kvLabel: {
     fontSize: 12.5,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   kvVal: {
     fontSize: 12.5,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   kvValGreen: {
     fontSize: 13,
-    fontWeight: '800',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   refFootnoteRow: {
     flexDirection: 'row',
@@ -1074,7 +1086,8 @@ const styles = StyleSheet.create({
   },
   refFootnoteText: {
     fontSize: 11.5,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
 
   /* 5.09 Help & Support */
@@ -1082,24 +1095,25 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     paddingHorizontal: 14,
     height: 44,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginVertical: 12,
   },
   searchInput: {
     flex: 1,
-    fontSize: 14,
-    color: '#0F1E12',
+    fontSize: 15,
+    fontFamily: fonts.interRegular,
+    color: colors.ink,
   },
   minaSupportBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#1E5D2E',
+    backgroundColor: colors.brandDeep,
     borderRadius: 16,
     padding: 14,
     marginBottom: 16,
@@ -1108,30 +1122,32 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#E4F3D8',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   minaBannerTitle: {
     fontSize: 15,
-    fontWeight: '800',
-    color: '#FFFFFF',
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
   minaBannerSub: {
     fontSize: 12,
-    color: '#DCFCE7',
+    fontFamily: fonts.interRegular,
+    color: colors.brandTint,
     marginTop: 1,
   },
   minaBannerChevron: {
     fontSize: 20,
-    color: '#FFFFFF',
+    fontFamily: fonts.interRegular,
+    color: colors.onAction,
   },
   faqListCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     paddingHorizontal: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginBottom: 12,
   },
   faqRow: {
@@ -1143,22 +1159,24 @@ const styles = StyleSheet.create({
   },
   faqQuestionText: {
     fontSize: 13.5,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   faqAnswerText: {
     fontSize: 12.5,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     lineHeight: 18,
     marginTop: 6,
   },
   faqChevron: {
     fontSize: 16,
-    color: '#94A3B8',
+    fontFamily: fonts.interRegular,
+    color: colors.disabled,
   },
   faqDivider: {
     height: 1,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.border,
   },
   supportHoursRow: {
     flexDirection: 'row',
@@ -1167,7 +1185,8 @@ const styles = StyleSheet.create({
   },
   supportHoursText: {
     fontSize: 11.5,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
 
   /* 5.07 Sent Modal Sheet */
@@ -1177,7 +1196,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   sentSheetCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     paddingHorizontal: 22,
@@ -1189,27 +1208,28 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: '#38762B',
+    backgroundColor: colors.action,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
   },
   sentSheetTitle: {
     fontSize: 19,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginBottom: 4,
   },
   sentSheetSub: {
     fontSize: 13,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
     lineHeight: 19,
     marginBottom: 16,
   },
   sentDetailsBox: {
-    backgroundColor: '#F8FAFC',
-    borderRadius: 14,
+    backgroundColor: colors.surfaceSunken,
+    borderRadius: 16,
     padding: 14,
     width: '100%',
     marginBottom: 16,
