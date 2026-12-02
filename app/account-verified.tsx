@@ -166,12 +166,12 @@ const styles = StyleSheet.create({
     marginBottom: 44,
   },
   title: {
-    fontSize: 28,
-    fontFamily: fonts.manropeExtraBold,
+    fontSize: 22,
+    lineHeight: 28,
+    fontFamily: fonts.manropeBold,
     color: colors.brandDeep,
     textAlign: 'center',
     marginBottom: 8,
-    letterSpacing: -0.5,
   },
   subtitle: {
     fontSize: 15,

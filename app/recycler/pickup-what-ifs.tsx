@@ -25,7 +25,7 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, shadows } from '@/theme';
 
 type WhatIfScenario =
   | 'no_show_timer'
@@ -468,7 +468,7 @@ export default function RecyclerPickupWhatIfsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.surfaceSunken,
+    backgroundColor: colors.canvas,
   },
   header: {
     flexDirection: 'row',
@@ -599,9 +599,8 @@ const styles = StyleSheet.create({
   checklistCard: {
     backgroundColor: colors.surface,
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: 16,
+    ...shadows.card,
   },
   checklistTitle: {
     fontSize: 15,
@@ -655,10 +654,9 @@ const styles = StyleSheet.create({
   infoSummaryCard: {
     backgroundColor: colors.surface,
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: 16,
     marginTop: 12,
+    ...shadows.card,
   },
   infoRow: {
     flexDirection: 'row',
@@ -842,10 +840,9 @@ const styles = StyleSheet.create({
   musaCalculationCard: {
     backgroundColor: colors.surface,
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: 14,
     marginTop: 14,
+    ...shadows.card,
   },
   calcTitle: {
     fontSize: 13,
@@ -998,10 +995,9 @@ const styles = StyleSheet.create({
   modalCard: {
     backgroundColor: colors.surface,
     borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: 20,
     marginTop: 20,
+    ...shadows.card,
   },
   modalHeading: {
     fontSize: 20,

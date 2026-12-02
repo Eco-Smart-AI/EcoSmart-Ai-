@@ -30,7 +30,7 @@ import Svg, { Path, Defs, LinearGradient, Stop } from 'react-native-svg';
 
 import { TopGreenWave } from '../components/common/TopGreenWave';
 import { BottomNavBar } from '../components/common/BottomNavBar';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, shadows } from '@/theme';
 import { WalletCard } from '@/components/common/WalletCard';
 
 export default function HomeScreen() {
@@ -378,7 +378,7 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: colors.surface, position: 'relative' },
+  safeArea: { flex: 1, backgroundColor: colors.canvas, position: 'relative' },
   topHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -392,7 +392,7 @@ const styles = StyleSheet.create({
   },
   logoRow: { flexDirection: 'row', alignItems: 'center' },
   logoImage: { width: 120, height: 32 },
-  floatingMinaAvatar: { width: 54, height: 54, borderRadius: 27 },
+  floatingMinaAvatar: { width: 44, height: 44, borderRadius: 22 },
   stateTogglePill: {
     paddingHorizontal: 10,
     paddingVertical: 5,
@@ -567,9 +567,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 18,
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 16,
+    ...shadows.card,
   },
   sectionHeaderTitle: { fontSize: 16, fontFamily: fonts.manropeBold, color: colors.ink, marginBottom: 14 },
   howStepRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
@@ -593,9 +592,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 16,
+    ...shadows.card,
   },
   demandIconBox: {
     width: 40,
@@ -641,9 +639,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     padding: 14,
     borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 8,
+    ...shadows.card,
   },
   activityIconCircleGreen: {
     width: 36,
@@ -671,21 +668,22 @@ const styles = StyleSheet.create({
 
   floatingMinaBtn: {
     position: 'absolute',
-    bottom: 80,
-    right: 20,
-    width: 58,
-    height: 58,
-    borderRadius: 29,
+    right: 16,
+    bottom: 88,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     backgroundColor: colors.surface,
+    borderWidth: 2,
+    borderColor: colors.action,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.18,
-    shadowRadius: 10,
+    shadowColor: '#0F1729',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.22,
+    shadowRadius: 8,
     elevation: 6,
-    borderWidth: 2,
-    borderColor: colors.brandTint,
+    zIndex: 60,
   },
   minaOnlineDot: {
     position: 'absolute',

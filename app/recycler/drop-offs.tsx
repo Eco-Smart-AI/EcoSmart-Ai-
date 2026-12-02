@@ -15,7 +15,7 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, shadows } from '@/theme';
 
 export default function RecyclerDropOffsScreen() {
   const router = useRouter();
@@ -111,7 +111,7 @@ export default function RecyclerDropOffsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.surfaceSunken,
+    backgroundColor: colors.canvas,
   },
   header: {
     flexDirection: 'row',
@@ -150,10 +150,9 @@ const styles = StyleSheet.create({
   dropOffCard: {
     backgroundColor: colors.surface,
     borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: 16,
     marginBottom: 14,
+    ...shadows.card,
   },
   personHeaderRow: {
     flexDirection: 'row',

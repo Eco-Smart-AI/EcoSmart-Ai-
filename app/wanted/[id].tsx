@@ -27,7 +27,7 @@ import {
 import { AppHeader } from '../../components/common/AppHeader';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
 import { WANTED_OFFERS } from './index';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, shadows } from '@/theme';
 
 type DetailDemoState =
   | '5.02_detail'
@@ -741,7 +741,7 @@ export default function WantedDetailScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.surfaceSunken,
+    backgroundColor: colors.canvas,
   },
   demoBar: {
     backgroundColor: colors.brandTint,
@@ -809,9 +809,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 14,
+    ...shadows.card,
   },
   yardHeroImage: {
     width: '100%',
@@ -864,9 +863,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 14,
+    ...shadows.card,
   },
   microTag: {
     fontSize: 11,
@@ -1240,9 +1238,8 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     paddingHorizontal: 16,
     paddingVertical: 6,
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 12,
+    ...shadows.card,
   },
   comparisonRow: {
     flexDirection: 'row',
@@ -1282,9 +1279,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 12,
+    ...shadows.card,
   },
   otherBuyersIcon: {
     width: 40,

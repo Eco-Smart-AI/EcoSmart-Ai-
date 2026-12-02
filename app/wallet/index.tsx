@@ -24,7 +24,8 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, shadows } from '@/theme';
+import { MinaFab } from '@/components/common/MinaFab';
 import { WalletCard } from '@/components/common/WalletCard';
 
 type WalletDemoMode =
@@ -567,6 +568,7 @@ export default function WalletScreen() {
         )}
       </ScrollView>
 
+      <MinaFab />
       <BottomNavBar activeTab="home" />
     </SafeAreaView>
   );
@@ -575,7 +577,7 @@ export default function WalletScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.surfaceSunken,
+    backgroundColor: colors.canvas,
   },
   demoBar: {
     backgroundColor: colors.brandTint,
@@ -761,8 +763,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     paddingHorizontal: 16,
     paddingVertical: 6,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadows.card,
   },
   txRow: {
     flexDirection: 'row',
@@ -818,9 +819,8 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 18,
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 16,
+    ...shadows.card,
   },
   canCashOutLabel: {
     fontSize: 13,
@@ -845,7 +845,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderWidth: 2,
     borderColor: colors.action,
-    borderRadius: 16,
+    borderRadius: 12,
     paddingHorizontal: 14,
     height: 52,
   },
@@ -882,9 +882,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 12,
+    ...shadows.card,
   },
   bankIconCircle: {
     width: 40,
@@ -917,9 +916,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 12,
     padding: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 10,
+    ...shadows.card,
   },
   pilotInfoText: {
     fontSize: 13,
@@ -953,9 +951,8 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 22,
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
     marginTop: 10,
+    ...shadows.card,
   },
   pendingCheckCircle: {
     width: 50,
@@ -1045,10 +1042,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 16,
+    borderRadius: 12,
     paddingHorizontal: 14,
-    height: 48,
-    fontSize: 15,
+    height: 52,
+    fontSize: 16,
     fontFamily: fonts.interSemiBold,
     color: colors.ink,
   },
@@ -1094,9 +1091,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 12,
+    ...shadows.card,
   },
   ninFoundBox: {
     backgroundColor: colors.brandTint,
@@ -1160,8 +1156,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 18,
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadows.card,
   },
   failedIconCircle: {
     width: 44,
@@ -1233,8 +1228,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadows.card,
   },
   linkedBankMiniTitle: {
     fontSize: 13.5,
@@ -1252,8 +1246,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 20,
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadows.card,
   },
   noTxTitle: {
     fontSize: 16,

@@ -25,7 +25,7 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import { RecyclerBottomNavBar } from '../../components/common/RecyclerBottomNavBar';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, shadows } from '@/theme';
 
 type VerificationFrame =
   | 'home_checklist'
@@ -1055,7 +1055,7 @@ export default function RecyclerVerificationScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.surfaceSunken,
+    backgroundColor: colors.canvas,
   },
   demoBar: {
     backgroundColor: colors.border,
@@ -1142,9 +1142,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 18,
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 16,
+    ...shadows.card,
   },
   cardMainTitle: {
     fontSize: 18,
@@ -1288,7 +1287,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 11,
-    fontSize: 15,
+    fontSize: 16,
     fontFamily: fonts.interSemiBold,
     color: colors.ink,
   },

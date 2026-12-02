@@ -23,7 +23,7 @@ import {
   Sparkles,
 } from 'lucide-react-native';
 import { RecyclerBottomNavBar } from '../../components/common/RecyclerBottomNavBar';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, shadows } from '@/theme';
 import { WalletCard } from '@/components/common/WalletCard';
 import { TopGreenWave } from '@/components/common/TopGreenWave';
 
@@ -393,7 +393,7 @@ export default function RecyclerHomeScreen() {
         <View style={styles.minaAvatarCircle}>
           <Image
             source={require('../../assets/images/mina-avatar.png')}
-            style={{ width: 32, height: 32, borderRadius: 16 }}
+            style={{ width: 44, height: 44, borderRadius: 22 }}
             resizeMode="cover"
           />
         </View>
@@ -457,7 +457,7 @@ export default function RecyclerHomeScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.surfaceSunken,
+    backgroundColor: colors.canvas,
     position: 'relative',
   },
   topHeader: {
@@ -796,9 +796,8 @@ const styles = StyleSheet.create({
   requestsCardList: {
     backgroundColor: colors.surface,
     borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     overflow: 'hidden',
+    ...shadows.card,
   },
   requestRow: {
     flexDirection: 'row',
@@ -867,9 +866,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 18,
+    ...shadows.card,
   },
   topUpTopRow: {
     flexDirection: 'row',
@@ -901,9 +899,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 24,
-    borderWidth: 1,
-    borderColor: colors.border,
     alignItems: 'center',
+    ...shadows.card,
   },
   emptyRequestsTitle: {
     fontSize: 15,
@@ -922,22 +919,22 @@ const styles = StyleSheet.create({
   },
   minaFab: {
     position: 'absolute',
-    right: 18,
-    bottom: 84,
-    width: 50,
-    height: 50,
-    borderRadius: 25,
+    right: 16,
+    bottom: 88,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     backgroundColor: colors.surface,
     borderWidth: 2,
     borderColor: colors.action,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.14,
+    shadowColor: '#0F1729',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.22,
     shadowRadius: 8,
-    elevation: 5,
-    zIndex: 40,
+    elevation: 6,
+    zIndex: 60,
   },
   minaAvatarCircle: {
     width: 38,

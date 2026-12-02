@@ -20,7 +20,7 @@ import {
 import { AppHeader } from '../../components/common/AppHeader';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
 import { PickupStepper } from '../../components/pickup/PickupStepper';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, shadows } from '@/theme';
 
 type ReceiptDemoMode =
   | '10.1_paid'
@@ -532,7 +532,7 @@ export default function PaidReceiptReviewScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.surfaceSunken,
+    backgroundColor: colors.canvas,
   },
   demoBar: {
     backgroundColor: colors.brandTint,
@@ -597,9 +597,8 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 18,
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 14,
+    ...shadows.card,
   },
   greenCheckCircle: {
     width: 48,
@@ -648,8 +647,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadows.card,
   },
   quickRateTitle: {
     fontSize: 15,
@@ -746,9 +744,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 14,
+    ...shadows.card,
   },
   recyclerThumb: {
     width: 44,
@@ -777,9 +774,8 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 16,
+    ...shadows.card,
   },
   yourRatingLabel: {
     fontSize: 12.5,
@@ -920,9 +916,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 12,
+    ...shadows.card,
   },
   homePreviewHeader: {
     flexDirection: 'row',
@@ -981,9 +976,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 12,
+    ...shadows.card,
   },
   homeQuickRowTitle: {
     fontSize: 15,
@@ -1020,8 +1014,7 @@ const styles = StyleSheet.create({
     padding: 20,
     minHeight: 420,
     justifyContent: 'space-between',
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadows.card,
   },
   smsHeader: {
     alignItems: 'center',

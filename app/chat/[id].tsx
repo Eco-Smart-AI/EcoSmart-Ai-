@@ -26,7 +26,7 @@ import {
   ExternalLink,
 } from 'lucide-react-native';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, shadows } from '@/theme';
 import { TopGreenWave } from '@/components/common/TopGreenWave';
 
 type ChatMode = 'G-C01' | 'G-C02' | '2.01' | '2.05' | '2.04' | '2.06' | '2.07' | '2.14';
@@ -637,7 +637,7 @@ export default function ChatScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.surfaceSunken,
+    backgroundColor: colors.canvas,
   },
   header: {
     flexDirection: 'row',
@@ -851,8 +851,7 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 4,
     padding: 12,
     maxWidth: '80%',
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadows.card,
   },
   bubblePartnerText: {
     fontSize: 15,
@@ -994,8 +993,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 12,
     width: 220,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadows.card,
   },
   uploadingHeader: {
     flexDirection: 'row',
@@ -1127,7 +1125,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     paddingHorizontal: 16,
     paddingVertical: 10,
-    fontSize: 15,
+    fontSize: 16,
     fontFamily: fonts.interRegular,
     color: colors.ink,
   },

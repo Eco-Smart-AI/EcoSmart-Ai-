@@ -20,7 +20,8 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, shadows } from '@/theme';
+import { MinaFab } from '@/components/common/MinaFab';
 
 type RequestsDemoMode =
   | '12.1_active'
@@ -514,6 +515,7 @@ export default function RequestsScreen() {
         )}
       </ScrollView>
 
+      <MinaFab />
       <BottomNavBar activeTab="requests" />
     </SafeAreaView>
   );
@@ -522,7 +524,7 @@ export default function RequestsScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.surfaceSunken,
+    backgroundColor: colors.canvas,
   },
   demoBar: {
     backgroundColor: colors.brandTint,
@@ -585,10 +587,12 @@ const styles = StyleSheet.create({
     color: colors.inkMuted,
     marginBottom: 14,
   },
+  // Figma G-R01: sunken pill track, white active segment with card shadow.
   segmentedBar: {
     flexDirection: 'row',
-    backgroundColor: colors.surface,
-    borderRadius: 16,
+    gap: 4,
+    backgroundColor: colors.surfaceSunken,
+    borderRadius: 999,
     padding: 4,
     borderWidth: 1,
     borderColor: colors.border,
@@ -596,28 +600,30 @@ const styles = StyleSheet.create({
   },
   segmentTab: {
     flex: 1,
-    paddingVertical: 8,
-    borderRadius: 16,
+    height: 40,
+    borderRadius: 999,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   segmentTabActive: {
-    backgroundColor: colors.brandTint,
+    backgroundColor: colors.surface,
+    ...shadows.card,
   },
   segmentTabText: {
-    fontSize: 13,
-    fontFamily: fonts.interSemiBold,
+    fontSize: 15,
+    lineHeight: 22,
+    fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
   segmentTabTextActive: {
-    color: colors.action,
+    color: colors.ink,
     fontFamily: fonts.interSemiBold,
   },
   requestCard: {
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadows.card,
   },
   requestCardRow: {
     flexDirection: 'row',
@@ -674,8 +680,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadows.card,
   },
   completedPill: {
     alignSelf: 'flex-start',
@@ -796,8 +801,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 24,
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadows.card,
   },
   emptyIconCircle: {
     width: 56,
@@ -871,8 +875,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 20,
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadows.card,
   },
   cancelledXCircle: {
     width: 48,
@@ -913,9 +916,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 12,
+    ...shadows.card,
   },
   timePassedHeader: {
     flexDirection: 'row',

@@ -28,7 +28,7 @@ import { AppHeader } from '../../components/common/AppHeader';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
 import { CorrectionSheet, WasteCategory } from '../../components/scan/CorrectionSheet';
 import { calculateBottleToKgStats } from '../../services/wasteAiService';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, shadows } from '@/theme';
 
 type ScanResultMode = 'recyclable' | 'not_sure' | 'not_recyclable' | 'not_collected_yet';
 
@@ -547,7 +547,7 @@ export default function ScanResultScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.surfaceSunken,
+    backgroundColor: colors.canvas,
   },
   demoBar: {
     backgroundColor: '#EFF6FF',
@@ -588,7 +588,7 @@ const styles = StyleSheet.create({
     color: colors.onAction,
   },
   scrollContent: {
-    padding: 18,
+    padding: 16,
     paddingBottom: 32,
   },
   headerRow: {
@@ -630,9 +630,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 14,
+    ...shadows.card,
   },
   materialIconCircle: {
     width: 50,
@@ -706,9 +705,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 14,
+    ...shadows.card,
   },
   checklistTitle: {
     fontSize: 15,
@@ -884,8 +882,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadows.card,
   },
   quickPickTitle: {
     fontSize: 15,
@@ -920,9 +917,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 14,
+    ...shadows.card,
   },
   rejectSectionTitle: {
     fontSize: 15,

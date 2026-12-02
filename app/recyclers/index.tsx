@@ -35,7 +35,7 @@ import { AutoMatchBottomSheet } from '../../components/sheets/AutoMatchBottomShe
 import { LanguageBottomSheet } from '../../components/sheets/LanguageBottomSheet';
 import { MOCK_RECYCLERS } from '../../data/mockRecyclers';
 import { Recycler, RecyclerFilter, RecyclerSort } from '../../types/recycler';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, shadows } from '@/theme';
 
 type RecyclersDemoState =
   | 'matches'
@@ -693,7 +693,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     width: '100%',
-    backgroundColor: colors.surface,
+    backgroundColor: colors.canvas,
   },
   stateScroll: {
     padding: 18,
@@ -703,10 +703,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 22,
-    borderWidth: 1,
-    borderColor: colors.border,
     alignItems: 'center',
     marginTop: 12,
+    ...shadows.card,
   },
   locationIconCircle: {
     width: 68,
@@ -805,7 +804,7 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    fontSize: 15,
+    fontSize: 16,
     fontFamily: fonts.interRegular,
     color: colors.ink,
   },
@@ -856,8 +855,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadows.card,
   },
   areaCardSelected: {
     borderColor: colors.action,

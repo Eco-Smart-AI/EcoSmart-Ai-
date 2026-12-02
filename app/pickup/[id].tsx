@@ -37,7 +37,7 @@ import { BottomNavBar } from '../../components/common/BottomNavBar';
 import { LiveDriverMap } from '../../components/pickup/LiveDriverMap';
 import { AcceptAmountModal } from '../../components/pickup/AcceptAmountModal';
 import { DisputeSheet } from '../../components/pickup/DisputeSheet';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, shadows } from '@/theme';
 import { TopGreenWave } from '@/components/common/TopGreenWave';
 
 type PickupDemoStep =
@@ -930,7 +930,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     width: '100%',
-    backgroundColor: colors.surfaceSunken,
+    backgroundColor: colors.canvas,
   },
   topWhiteNav: {
     flexDirection: 'row',
@@ -1047,9 +1047,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 14,
+    ...shadows.card,
   },
   recyclerInfoRow: {
     flexDirection: 'row',
@@ -1125,9 +1124,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 14,
+    ...shadows.card,
   },
   protocolStepRow: {
     flexDirection: 'row',
@@ -1398,9 +1396,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 14,
+    ...shadows.card,
   },
   scaleEnlargedPhoto: {
     width: '100%',
@@ -1474,10 +1471,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 14,
     gap: 8,
+    ...shadows.card,
   },
   sentDetailsTitle: {
     fontSize: 15,

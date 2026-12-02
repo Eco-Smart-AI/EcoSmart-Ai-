@@ -25,7 +25,7 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, shadows } from '@/theme';
 
 type MinaFrame =
   | 'start'
@@ -514,7 +514,7 @@ export default function RecyclerMinaScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.surfaceSunken,
+    backgroundColor: colors.canvas,
   },
   header: {
     flexDirection: 'row',
@@ -628,10 +628,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     backgroundColor: colors.surface,
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
     paddingHorizontal: 14,
     paddingVertical: 14,
+    ...shadows.card,
   },
   suggestionText: {
     fontSize: 15,
@@ -668,9 +667,8 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.surface,
     borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: 12,
+    ...shadows.card,
   },
   minaBubbleText: {
     fontSize: 15,
@@ -701,9 +699,8 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.surface,
     borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: 14,
+    ...shadows.card,
   },
   minaAnswerPara: {
     fontSize: 15,
@@ -763,9 +760,8 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: colors.surface,
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: 12,
+    ...shadows.card,
   },
   handoffNoteText: {
     fontSize: 13,
@@ -821,7 +817,7 @@ const styles = StyleSheet.create({
   },
   textInput: {
     flex: 1,
-    fontSize: 15,
+    fontSize: 16,
     fontFamily: fonts.interRegular,
     color: colors.ink,
     paddingVertical: 6,

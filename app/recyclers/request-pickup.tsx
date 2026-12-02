@@ -25,7 +25,7 @@ import {
 import { AppHeader } from '../../components/common/AppHeader';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
 import { LanguageBottomSheet } from '../../components/sheets/LanguageBottomSheet';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, shadows } from '@/theme';
 
 type RequestStep = 'form' | 'send_failed' | 'waiting' | 'match_sent' | 'no_response' | 'accepted';
 
@@ -687,10 +687,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     width: '100%',
-    backgroundColor: colors.surfaceSunken,
+    backgroundColor: colors.canvas,
   },
   scrollContent: {
-    padding: 18,
+    padding: 16,
     paddingBottom: 40,
   },
   sendFailedBanner: {
@@ -758,9 +758,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     padding: 14,
     borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 14,
+    ...shadows.card,
   },
   materialText: {
     fontSize: 15,
@@ -991,9 +990,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 16,
+    ...shadows.card,
   },
   stepsCardTitle: {
     fontSize: 15,

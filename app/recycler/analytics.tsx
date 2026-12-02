@@ -17,7 +17,7 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, shadows } from '@/theme';
 
 type AnalyticsFilter = 'week' | 'month' | '3months';
 
@@ -169,7 +169,7 @@ export default function RecyclerAnalyticsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.surfaceSunken,
+    backgroundColor: colors.canvas,
   },
   header: {
     flexDirection: 'row',
@@ -234,9 +234,8 @@ const styles = StyleSheet.create({
   earningsCard: {
     backgroundColor: colors.surface,
     borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: 18,
+    ...shadows.card,
   },
   earningsSub: {
     fontSize: 13,
@@ -263,11 +262,10 @@ const styles = StyleSheet.create({
   chartCard: {
     backgroundColor: colors.surface,
     borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: 16,
     height: 160,
     justifyContent: 'flex-end',
+    ...shadows.card,
   },
   barsContainer: {
     flexDirection: 'row',
@@ -300,11 +298,10 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.surface,
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: 14,
     alignItems: 'center',
     justifyContent: 'center',
+    ...shadows.card,
   },
   statNumber: {
     fontSize: 18,
@@ -321,9 +318,8 @@ const styles = StyleSheet.create({
   materialsCard: {
     backgroundColor: colors.surface,
     borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: 18,
+    ...shadows.card,
   },
   materialsHeader: {
     fontSize: 15,

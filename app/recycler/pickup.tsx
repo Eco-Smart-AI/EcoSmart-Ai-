@@ -32,7 +32,7 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, shadows } from '@/theme';
 
 type PickupStage =
   | 'new_request'
@@ -860,7 +860,7 @@ export default function RecyclerPickupScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.surfaceSunken,
+    backgroundColor: colors.canvas,
   },
   header: {
     flexDirection: 'row',
@@ -983,8 +983,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     padding: 14,
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadows.card,
   },
   userAvatar: {
     width: 44,
@@ -1020,8 +1019,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     padding: 14,
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadows.card,
   },
   matIconWrap: {
     width: 42,
@@ -1056,8 +1054,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     padding: 16,
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadows.card,
   },
   priceSubLabel: {
     fontSize: 13,
@@ -1106,8 +1103,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     padding: 14,
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadows.card,
   },
   metaRow: {
     flexDirection: 'row',
@@ -1334,8 +1330,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     padding: 12,
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadows.card,
   },
   actionIconBtn: {
     width: 40,
@@ -1349,8 +1344,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     padding: 14,
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadows.card,
   },
   addressTitle: {
     fontSize: 15,
@@ -1471,9 +1465,8 @@ const styles = StyleSheet.create({
   guideCard: {
     backgroundColor: colors.surface,
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: 14,
+    ...shadows.card,
   },
   guideItem: {
     flexDirection: 'row',
@@ -1671,10 +1664,9 @@ const styles = StyleSheet.create({
   summaryCard: {
     backgroundColor: colors.surface,
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: 16,
     marginTop: 10,
+    ...shadows.card,
   },
   summarySmallLabel: {
     fontSize: 13,

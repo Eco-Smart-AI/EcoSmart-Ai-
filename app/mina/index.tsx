@@ -22,7 +22,7 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, shadows } from '@/theme';
 
 type MinaDemoMode =
   | '14.1_welcome'
@@ -569,7 +569,7 @@ export default function AskMinaScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.surfaceSunken,
+    backgroundColor: colors.canvas,
   },
   demoBar: {
     backgroundColor: colors.brandTint,
@@ -683,8 +683,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     paddingHorizontal: 16,
     paddingVertical: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadows.card,
   },
   promptCardText: {
     fontSize: 13.5,
@@ -726,16 +725,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadows.card,
   },
   minaWhiteCardBubble: {
     flex: 1,
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadows.card,
   },
   minaBubbleText: {
     fontSize: 13.5,
@@ -860,9 +857,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 12,
     padding: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 14,
+    ...shadows.card,
   },
   offlineBannerText: {
     fontSize: 13,
@@ -903,9 +899,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.surface,
-    borderRadius: 24,
+    borderRadius: 12,
     paddingHorizontal: 14,
-    height: 44,
+    height: 52,
     borderWidth: 1,
     borderColor: colors.border,
   },

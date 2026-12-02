@@ -28,7 +28,7 @@ import { DropOffBottomSheet } from '../../components/sheets/DropOffBottomSheet';
 import { LanguageBottomSheet } from '../../components/sheets/LanguageBottomSheet';
 import { MOCK_RECYCLERS } from '../../data/mockRecyclers';
 import { Recycler } from '../../types/recycler';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, shadows } from '@/theme';
 import { TopGreenWave } from '@/components/common/TopGreenWave';
 
 export default function RecyclerDetailsScreen() {
@@ -406,7 +406,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     width: '100%',
-    backgroundColor: colors.surfaceSunken,
+    backgroundColor: colors.canvas,
   },
   topWhiteNav: {
     flexDirection: 'row',
@@ -582,9 +582,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 14,
+    ...shadows.card,
   },
   sectionTitle: {
     fontSize: 16,

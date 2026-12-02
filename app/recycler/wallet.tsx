@@ -28,7 +28,7 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, shadows } from '@/theme';
 import { WalletCard } from '@/components/common/WalletCard';
 
 type WalletViewState = 'overview' | 'top_up' | 'cash_out' | 'cash_out_done';
@@ -380,7 +380,7 @@ export default function RecyclerWalletScreen() {
         >
           <Image
             source={require('../../assets/images/mina-avatar.png')}
-            style={{ width: 34, height: 34, borderRadius: 17 }}
+            style={{ width: 44, height: 44, borderRadius: 22 }}
             resizeMode="cover"
           />
         </TouchableOpacity>
@@ -395,7 +395,7 @@ export default function RecyclerWalletScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.surfaceSunken,
+    backgroundColor: colors.canvas,
   },
   header: {
     flexDirection: 'row',
@@ -560,9 +560,8 @@ const styles = StyleSheet.create({
   activityCard: {
     backgroundColor: colors.surface,
     borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: 16,
+    ...shadows.card,
   },
   activityHeader: {
     fontSize: 15,
@@ -619,9 +618,8 @@ const styles = StyleSheet.create({
   bankAccountCard: {
     backgroundColor: colors.surface,
     borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: 18,
+    ...shadows.card,
   },
   accFieldLabel: {
     fontSize: 13,
@@ -685,9 +683,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.surface,
     borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: 14,
+    ...shadows.card,
   },
   methodIconCircle: {
     width: 38,
@@ -765,10 +762,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.surface,
     borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: 14,
     marginTop: 4,
+    ...shadows.card,
   },
   payoutIconCircle: {
     width: 40,
@@ -800,9 +796,8 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: colors.surface,
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: 12,
+    ...shadows.card,
   },
   pilotFreeText: {
     fontSize: 13,
@@ -867,10 +862,9 @@ const styles = StyleSheet.create({
   doneSummaryCard: {
     backgroundColor: colors.surface,
     borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: 16,
     marginTop: 8,
+    ...shadows.card,
   },
   doneMetricsRow: {
     flexDirection: 'row',
@@ -917,19 +911,21 @@ const styles = StyleSheet.create({
   },
   floatingMinaBtn: {
     position: 'absolute',
-    bottom: 82,
     right: 16,
-    width: 46,
-    height: 46,
-    borderRadius: 23,
+    bottom: 88,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     backgroundColor: colors.surface,
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: colors.action,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOpacity: 0.12,
-    shadowRadius: 6,
-    elevation: 4,
+    shadowColor: '#0F1729',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.22,
+    shadowRadius: 8,
+    elevation: 6,
+    zIndex: 60,
   },
 });

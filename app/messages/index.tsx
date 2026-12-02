@@ -11,7 +11,7 @@ import { useRouter } from 'expo-router';
 import { ShieldCheck, ChevronRight, MessageSquare } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, shadows } from '@/theme';
 
 interface MessageThread {
   id: string;
@@ -193,7 +193,7 @@ export default function MessagesScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.surfaceSunken,
+    backgroundColor: colors.canvas,
   },
   demoBar: {
     flexDirection: 'row',
@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
     color: colors.onAction,
   },
   scrollContent: {
-    padding: 18,
+    padding: 16,
     paddingBottom: 32,
   },
   titleSection: {
@@ -278,8 +278,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadows.card,
   },
   threadCardUnread: {
     borderColor: '#C7E4B2',
@@ -374,10 +373,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 24,
-    borderWidth: 1,
-    borderColor: colors.border,
     alignItems: 'center',
     marginTop: 8,
+    ...shadows.card,
   },
   emptyIconCircle: {
     width: 64,

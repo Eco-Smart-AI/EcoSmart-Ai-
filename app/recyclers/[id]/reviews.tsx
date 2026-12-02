@@ -15,7 +15,7 @@ import { BottomNavBar } from '../../../components/common/BottomNavBar';
 import { LanguageBottomSheet } from '../../../components/sheets/LanguageBottomSheet';
 import { MOCK_RECYCLERS } from '../../../data/mockRecyclers';
 import { Recycler } from '../../../types/recycler';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, shadows } from '@/theme';
 
 export default function RecyclerReviewsScreen() {
   const router = useRouter();
@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     width: '100%',
-    backgroundColor: colors.surfaceSunken,
+    backgroundColor: colors.canvas,
   },
   scrollContent: {
     padding: 16,
@@ -371,8 +371,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadows.card,
   },
   reviewHeadRow: {
     flexDirection: 'row',
@@ -414,10 +413,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 22,
-    borderWidth: 1,
-    borderColor: colors.border,
     alignItems: 'center',
     marginBottom: 16,
+    ...shadows.card,
   },
   emptyIconCircle: {
     width: 60,

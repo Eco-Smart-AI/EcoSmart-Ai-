@@ -24,7 +24,8 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, shadows } from '@/theme';
+import { MinaFab } from '@/components/common/MinaFab';
 
 type ProfileDemoMode =
   | '12.2_profile'
@@ -454,6 +455,7 @@ export default function ProfileScreen() {
         )}
       </ScrollView>
 
+      <MinaFab />
       <BottomNavBar activeTab="profile" />
     </SafeAreaView>
   );
@@ -462,7 +464,7 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.surfaceSunken,
+    backgroundColor: colors.canvas,
   },
   demoBar: {
     backgroundColor: colors.brandTint,
@@ -522,10 +524,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     marginTop: 8,
     marginBottom: 16,
+    ...shadows.card,
   },
   userAvatar: {
     width: 48,
@@ -563,9 +564,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     paddingHorizontal: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 16,
+    ...shadows.card,
   },
   menuRow: {
     flexDirection: 'row',
@@ -601,8 +601,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     paddingHorizontal: 16,
     paddingVertical: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadows.card,
   },
   logoutText: {
     fontSize: 15,
@@ -636,9 +635,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     paddingHorizontal: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 16,
+    ...shadows.card,
   },
   notifRow: {
     flexDirection: 'row',
@@ -684,8 +682,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 24,
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadows.card,
   },
   emptyIconCircle: {
     width: 52,
@@ -728,10 +725,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
     gap: 8,
     marginBottom: 14,
+    ...shadows.card,
   },
   langOptionRow: {
     flexDirection: 'row',
@@ -796,8 +792,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 20,
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadows.card,
   },
   handoverSafeBanner: {
     backgroundColor: colors.brandTint,

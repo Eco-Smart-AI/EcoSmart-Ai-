@@ -25,7 +25,7 @@ import {
 import { AppHeader } from '../../components/common/AppHeader';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
 import { DropOffStepper, DropOffStage } from '../../components/dropoff/DropOffStepper';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, shadows } from '@/theme';
 
 export default function DropOffScreen() {
   const router = useRouter();
@@ -291,7 +291,7 @@ export default function DropOffScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.surfaceSunken,
+    backgroundColor: colors.canvas,
   },
   demoBar: {
     flexDirection: 'row',
@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
     color: colors.onAction,
   },
   scrollContent: {
-    padding: 18,
+    padding: 16,
     paddingBottom: 32,
   },
   screenHeader: {
@@ -373,8 +373,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     marginBottom: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadows.card,
   },
   escrowRow: {
     flexDirection: 'row',
@@ -455,8 +454,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     marginBottom: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadows.card,
   },
   yardTopRow: {
     flexDirection: 'row',
@@ -498,8 +496,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     marginBottom: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadows.card,
   },
   checklistSectionTitle: {
     fontSize: 15,
@@ -523,8 +520,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     marginBottom: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadows.card,
   },
   yardStepRow: {
     flexDirection: 'row',

@@ -211,7 +211,7 @@ export default function RecyclerChatScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.surfaceSunken,
+    backgroundColor: colors.canvas,
   },
   header: {
     flexDirection: 'row',
@@ -355,7 +355,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     paddingHorizontal: 16,
     paddingVertical: 8,
-    fontSize: 15,
+    fontSize: 16,
     fontFamily: fonts.interRegular,
     color: colors.ink,
   },

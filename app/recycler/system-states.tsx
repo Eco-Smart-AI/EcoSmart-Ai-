@@ -17,7 +17,7 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, shadows } from '@/theme';
 
 type SystemStateMode = 'empty' | 'loading' | 'offline' | 'error';
 
@@ -159,7 +159,7 @@ export default function RecyclerSystemStatesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.surfaceSunken,
+    backgroundColor: colors.canvas,
   },
   header: {
     flexDirection: 'row',
@@ -344,9 +344,8 @@ const styles = StyleSheet.create({
   savedRequestCard: {
     backgroundColor: colors.surface,
     borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: 16,
+    ...shadows.card,
   },
   savedTitle: {
     fontSize: 15,

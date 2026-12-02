@@ -38,7 +38,7 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, shadows } from '@/theme';
 
 type ProfileView =
   | 'overview'
@@ -671,7 +671,7 @@ export default function RecyclerProfileScreen() {
         >
           <Image
             source={require('../../assets/images/mina-avatar.png')}
-            style={{ width: 34, height: 34, borderRadius: 17 }}
+            style={{ width: 44, height: 44, borderRadius: 22 }}
             resizeMode="cover"
           />
         </TouchableOpacity>
@@ -737,7 +737,7 @@ export default function RecyclerProfileScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.surfaceSunken,
+    backgroundColor: colors.canvas,
   },
   header: {
     flexDirection: 'row',
@@ -803,9 +803,8 @@ const styles = StyleSheet.create({
   businessCard: {
     backgroundColor: colors.surface,
     borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: 16,
+    ...shadows.card,
   },
   bizHeaderRow: {
     flexDirection: 'row',
@@ -894,9 +893,8 @@ const styles = StyleSheet.create({
   menuCard: {
     backgroundColor: colors.surface,
     borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     overflow: 'hidden',
+    ...shadows.card,
   },
   menuRow: {
     flexDirection: 'row',
@@ -923,10 +921,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: colors.surface,
     borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: 16,
     alignItems: 'center',
+    ...shadows.card,
   },
   ratingLeftCol: {
     width: 90,
@@ -980,9 +977,8 @@ const styles = StyleSheet.create({
   reviewsListCard: {
     backgroundColor: colors.surface,
     borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     paddingHorizontal: 16,
+    ...shadows.card,
   },
   reviewItem: {
     paddingVertical: 14,
@@ -1030,10 +1026,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.surface,
     borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: 14,
     gap: 10,
+    ...shadows.card,
   },
   deleteAccountRowText: {
     flex: 1,
@@ -1082,7 +1077,7 @@ const styles = StyleSheet.create({
   },
   searchTextInput: {
     flex: 1,
-    fontSize: 15,
+    fontSize: 16,
     fontFamily: fonts.interRegular,
     color: colors.ink,
   },
@@ -1161,9 +1156,8 @@ const styles = StyleSheet.create({
   faqBodyCard: {
     backgroundColor: colors.surface,
     borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: 16,
+    ...shadows.card,
   },
   faqParagraph: {
     fontSize: 15,
@@ -1196,20 +1190,22 @@ const styles = StyleSheet.create({
   },
   floatingMinaBtn: {
     position: 'absolute',
-    bottom: 82,
     right: 16,
-    width: 46,
-    height: 46,
-    borderRadius: 23,
+    bottom: 88,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     backgroundColor: colors.surface,
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: colors.action,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOpacity: 0.12,
-    shadowRadius: 6,
-    elevation: 4,
+    shadowColor: '#0F1729',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.22,
+    shadowRadius: 8,
+    elevation: 6,
+    zIndex: 60,
   },
   modalBackdrop: {
     flex: 1,

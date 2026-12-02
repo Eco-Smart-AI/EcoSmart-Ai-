@@ -23,7 +23,7 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, shadows } from '@/theme';
 
 type RequestTab = 'new' | 'active' | 'done';
 
@@ -338,7 +338,7 @@ export default function RecyclerRequestsScreen() {
       >
         <Image
           source={require('../../assets/images/mina-avatar.png')}
-          style={{ width: 32, height: 32, borderRadius: 16 }}
+          style={{ width: 44, height: 44, borderRadius: 22 }}
           resizeMode="cover"
         />
       </TouchableOpacity>
@@ -383,7 +383,7 @@ export default function RecyclerRequestsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.surfaceSunken,
+    backgroundColor: colors.canvas,
   },
   header: {
     flexDirection: 'row',
@@ -471,9 +471,8 @@ const styles = StyleSheet.create({
   requestCard: {
     backgroundColor: colors.surface,
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: 16,
+    ...shadows.card,
   },
   cardTopRow: {
     flexDirection: 'row',
@@ -603,20 +602,22 @@ const styles = StyleSheet.create({
   },
   floatingMinaBtn: {
     position: 'absolute',
-    bottom: 82,
     right: 16,
-    width: 46,
-    height: 46,
-    borderRadius: 23,
+    bottom: 88,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     backgroundColor: colors.surface,
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: colors.action,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOpacity: 0.12,
-    shadowRadius: 6,
-    elevation: 4,
+    shadowColor: '#0F1729',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.22,
+    shadowRadius: 8,
+    elevation: 6,
+    zIndex: 60,
   },
   modalBackdrop: {
     flex: 1,

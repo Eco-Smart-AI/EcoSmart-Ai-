@@ -24,7 +24,7 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import { RecyclerBottomNavBar } from '../../components/common/RecyclerBottomNavBar';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, shadows } from '@/theme';
 
 type SetupStep = 'step1' | 'step2' | 'step3' | 'step4' | 'live';
 type OperationSize = 'just_me' | 'small_team' | 'facility';
@@ -794,7 +794,7 @@ export default function RecyclerSetupScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.surfaceSunken,
+    backgroundColor: colors.canvas,
   },
   demoBar: {
     backgroundColor: colors.border,
@@ -1154,10 +1154,9 @@ const styles = StyleSheet.create({
   collectionMethodsCard: {
     backgroundColor: colors.surface,
     borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 16,
     overflow: 'hidden',
+    ...shadows.card,
   },
   methodRow: {
     flexDirection: 'row',
@@ -1217,9 +1216,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 12,
+    ...shadows.card,
   },
   priceItemTitle: {
     fontSize: 13.5,
