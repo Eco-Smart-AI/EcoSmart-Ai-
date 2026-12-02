@@ -30,11 +30,13 @@ import {
   Lock,
   WifiOff,
   X,
+  Truck,
+  MapPin,
+  Info,
 } from 'lucide-react-native';
 
 import { PickupStepper, PickupStage } from '../../components/pickup/PickupStepper';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
-import { LiveDriverMap } from '../../components/pickup/LiveDriverMap';
 import { AcceptAmountModal } from '../../components/pickup/AcceptAmountModal';
 import { DisputeSheet } from '../../components/pickup/DisputeSheet';
 import { colors, fonts, shadows } from '@/theme';
@@ -57,7 +59,10 @@ export default function PickupDetailScreen() {
   const params = useLocalSearchParams();
   const requestId = (params.id as string) || 'REQ-001';
 
-  const [currentStep, setCurrentStep] = useState<PickupDemoStep>('g_p01');
+  // ?step=g_p03 etc. opens a step directly (handy for review and links).
+  const [currentStep, setCurrentStep] = useState<PickupDemoStep>(
+    typeof params.step === 'string' && params.step.length > 0 ? (params.step as PickupDemoStep) : 'g_p01'
+  );
 
   // Modals
   const [acceptModalVisible, setAcceptModalVisible] = useState(false);
@@ -263,51 +268,31 @@ export default function PickupDetailScreen() {
               {/* ============================================================== */}
               {currentStep === 'g_p01' && (
                 <View>
-                  <View style={styles.headlineBox}>
-                    <Text style={styles.mainHeadline}>{recyclerName} is on the way</Text>
-                    <Text style={styles.subHeadline}>
+                  <View style={styles.p01Hero}>
+                    <View style={styles.p01HeroIcon}>
+                      <Truck size={30} color={colors.action} />
+                    </View>
+                    <Text style={[styles.mainHeadline, { textAlign: 'center' }]}>
+                      {recyclerName} is on the way
+                    </Text>
+                    <Text style={[styles.subHeadline, { textAlign: 'center' }]}>
                       About 8 minutes. Get your bottles ready by the gate.
                     </Text>
                   </View>
 
-                  <LiveDriverMap distanceKm={0.6} etaMinutes={8} />
-
-                  <View style={styles.recyclerInfoCard}>
-                    <View style={styles.recyclerInfoRow}>
-                      <View style={{ flex: 1 }}>
-                        <Text style={styles.cardRecyclerName}>{recyclerName}</Text>
-                        <View style={styles.cardMetaRow}>
-                          <View style={styles.verifiedBadge}>
-                            <Check size={11} color={colors.action} strokeWidth={3} />
-                            <Text style={styles.verifiedBadgeText}>Verified</Text>
-                          </View>
-                          <Text style={styles.dot}>•</Text>
-                          <View style={styles.ratingRow}>
-                            <Star size={12} color={colors.rating} fill={colors.rating} />
-                            <Text style={styles.ratingText}>{recyclerRating}</Text>
-                          </View>
-                        </View>
-                      </View>
-
-                      <View style={styles.quickContactRow}>
-                        <TouchableOpacity
-                          style={styles.quickBtn}
-                          activeOpacity={0.7}
-                          onPress={() => router.push('/chat/kubwa-green-hub')}
-                        >
-                          <MessageSquare size={16} color={colors.ink} />
-                        </TouchableOpacity>
-
-                        <TouchableOpacity
-                          style={styles.quickBtn}
-                          activeOpacity={0.7}
-                          onPress={() => router.push('/call/kubwa-green-hub')}
-                        >
-                          <Phone size={16} color={colors.ink} />
-                        </TouchableOpacity>
-                      </View>
+                  <View style={styles.p01Map}>
+                    <View style={styles.p01MapPin}>
+                      <MapPin size={20} color={colors.onAction} />
                     </View>
+                    <Text style={styles.p01MapText}>0.6 km away</Text>
                   </View>
+
+                  <RecyclerContactCard
+                    name={recyclerName}
+                    rating={recyclerRating}
+                    onMessage={() => router.push('/chat/kubwa-green-hub')}
+                    onCall={() => router.push('/call/kubwa-green-hub')}
+                  />
 
                   <TouchableOpacity
                     style={styles.nextStageBtn}
@@ -333,10 +318,13 @@ export default function PickupDetailScreen() {
 
                   <View style={styles.protocolCard}>
                     <View style={styles.protocolStepRow}>
-                      <View style={styles.stepBadge}>
-                        <Text style={styles.stepBadgeNum}>1</Text>
+                      <View style={styles.stepRail}>
+                        <View style={[styles.stepBadge, styles.stepBadgeActive]}>
+                          <Text style={[styles.stepBadgeNum, styles.stepBadgeNumActive]}>1</Text>
+                        </View>
+                        <View style={styles.stepLine} />
                       </View>
-                      <View style={{ flex: 1 }}>
+                      <View style={styles.p02Text}>
                         <View style={styles.actorRow}>
                           <Text style={styles.protocolStepTitle}>They weigh your bottles</Text>
                           <View style={styles.themTag}>
@@ -347,13 +335,14 @@ export default function PickupDetailScreen() {
                       </View>
                     </View>
 
-                    <View style={styles.protocolDivider} />
-
                     <View style={styles.protocolStepRow}>
-                      <View style={styles.stepBadge}>
-                        <Text style={styles.stepBadgeNum}>2</Text>
+                      <View style={styles.stepRail}>
+                        <View style={styles.stepBadge}>
+                          <Text style={styles.stepBadgeNum}>2</Text>
+                        </View>
+                        <View style={styles.stepLine} />
                       </View>
-                      <View style={{ flex: 1 }}>
+                      <View style={styles.p02Text}>
                         <View style={styles.actorRow}>
                           <Text style={styles.protocolStepTitle}>
                             Check the amount on your phone
@@ -366,13 +355,13 @@ export default function PickupDetailScreen() {
                       </View>
                     </View>
 
-                    <View style={styles.protocolDivider} />
-
                     <View style={styles.protocolStepRow}>
-                      <View style={styles.stepBadge}>
-                        <Text style={styles.stepBadgeNum}>3</Text>
+                      <View style={styles.stepRail}>
+                        <View style={styles.stepBadge}>
+                          <Text style={styles.stepBadgeNum}>3</Text>
+                        </View>
                       </View>
-                      <View style={{ flex: 1 }}>
+                      <View style={styles.p02Text}>
                         <View style={styles.actorRow}>
                           <Text style={styles.protocolStepTitle}>
                             Accept, then give your code
@@ -386,42 +375,12 @@ export default function PickupDetailScreen() {
                     </View>
                   </View>
 
-                  <View style={styles.recyclerInfoCard}>
-                    <View style={styles.recyclerInfoRow}>
-                      <View style={{ flex: 1 }}>
-                        <Text style={styles.cardRecyclerName}>{recyclerName}</Text>
-                        <View style={styles.cardMetaRow}>
-                          <View style={styles.verifiedBadge}>
-                            <Check size={11} color={colors.action} strokeWidth={3} />
-                            <Text style={styles.verifiedBadgeText}>Verified</Text>
-                          </View>
-                          <Text style={styles.dot}>•</Text>
-                          <View style={styles.ratingRow}>
-                            <Star size={12} color={colors.rating} fill={colors.rating} />
-                            <Text style={styles.ratingText}>{recyclerRating}</Text>
-                          </View>
-                        </View>
-                      </View>
-
-                      <View style={styles.quickContactRow}>
-                        <TouchableOpacity
-                          style={styles.quickBtn}
-                          activeOpacity={0.7}
-                          onPress={() => router.push('/chat/kubwa-green-hub')}
-                        >
-                          <MessageSquare size={16} color={colors.ink} />
-                        </TouchableOpacity>
-
-                        <TouchableOpacity
-                          style={styles.quickBtn}
-                          activeOpacity={0.7}
-                          onPress={() => router.push('/call/kubwa-green-hub')}
-                        >
-                          <Phone size={16} color={colors.ink} />
-                        </TouchableOpacity>
-                      </View>
-                    </View>
-                  </View>
+                  <RecyclerContactCard
+                    name={recyclerName}
+                    rating={recyclerRating}
+                    onMessage={() => router.push('/chat/kubwa-green-hub')}
+                    onCall={() => router.push('/call/kubwa-green-hub')}
+                  />
 
                   <TouchableOpacity
                     style={styles.nextStageBtn}
@@ -516,8 +475,12 @@ export default function PickupDetailScreen() {
                   <View style={styles.codeCard}>
                     <Text style={styles.codePromptText}>Tell {recyclerName} this code</Text>
 
-                    <View style={styles.codeDigitBox}>
-                      <Text style={styles.codeDigits}>{verificationCode}</Text>
+                    <View style={styles.codeBoxes}>
+                      {verificationCode.split(' ').map((d, i) => (
+                        <View key={i} style={styles.codeDigitBox}>
+                          <Text style={styles.codeDigits}>{d}</Text>
+                        </View>
+                      ))}
                     </View>
 
                     <View style={styles.offlineRow}>
@@ -529,13 +492,17 @@ export default function PickupDetailScreen() {
                   </View>
 
                   <View style={styles.releaseCard}>
-                    <Text style={styles.releaseLabel}>
-                      Paid to you when they enter the code
-                    </Text>
+                    <View style={styles.releaseLabelRow}>
+                      <Lock size={16} color={colors.inkMuted} />
+                      <Text style={styles.releaseLabel}>Paid to you when they enter the code</Text>
+                    </View>
                     <Text style={styles.releaseAmount}>₦{finalPayout}</Text>
-                    <Text style={styles.releaseRule}>
-                      Give the code yourself. EcoSmart never shares it.
-                    </Text>
+                    <View style={styles.releaseLabelRow}>
+                      <Info size={16} color={colors.inkMuted} />
+                      <Text style={[styles.releaseLabel, { flex: 1 }]}>
+                        Give the code yourself. EcoSmart never shares it.
+                      </Text>
+                    </View>
                   </View>
 
                   <View style={styles.actionsContainer}>
@@ -922,7 +889,91 @@ export default function PickupDetailScreen() {
   );
 }
 
+
+/** Figma G-P01 / G-P02 "Card": recycler avatar, name, Verified · rating, message + call. */
+const RecyclerContactCard: React.FC<{
+  name: string;
+  rating: number | string;
+  onMessage: () => void;
+  onCall: () => void;
+}> = ({ name, rating, onMessage, onCall }) => (
+  <View style={styles.contactCard}>
+    <Image source={require('../../assets/images/kubwa-yard.jpg')} style={styles.contactAvatar} />
+    <View style={{ flex: 1, gap: 2 }}>
+      <Text style={styles.contactName}>{name}</Text>
+      <Text style={styles.contactMeta}>Verified · {rating}</Text>
+    </View>
+    <TouchableOpacity style={styles.contactBtn} onPress={onMessage} accessibilityLabel={`Message ${name}`}>
+      <MessageSquare size={20} color={colors.action} />
+    </TouchableOpacity>
+    <TouchableOpacity style={styles.contactBtn} onPress={onCall} accessibilityLabel={`Call ${name}`}>
+      <Phone size={20} color={colors.action} />
+    </TouchableOpacity>
+  </View>
+);
+
 const styles = StyleSheet.create({
+  releaseLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  /* Figma G-P01 – G-P05 additions */
+  p01Hero: { alignItems: 'center', gap: 8, paddingTop: 8, marginBottom: 16 },
+  p01HeroIcon: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: colors.brandTint,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  p01Map: {
+    height: 150,
+    gap: 6,
+    borderRadius: 12,
+    backgroundColor: colors.brandWash,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 16,
+  },
+  p01MapPin: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.action,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  p01MapText: { fontFamily: fonts.interSemiBold, fontSize: 13, lineHeight: 16, color: colors.action },
+  contactCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 16,
+    borderRadius: 16,
+    backgroundColor: colors.surface,
+    marginBottom: 16,
+    ...shadows.card,
+  },
+  contactAvatar: { width: 44, height: 44, borderRadius: 22 },
+  contactName: { fontFamily: fonts.interSemiBold, fontSize: 15, lineHeight: 22, color: colors.ink },
+  contactMeta: { fontFamily: fonts.interRegular, fontSize: 13, lineHeight: 18, color: colors.inkMuted },
+  contactBtn: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: colors.brandWash,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  p02Text: { flex: 1, gap: 2, paddingTop: 3, paddingBottom: 18 },
+  stepRail: { width: 28, alignItems: 'center', alignSelf: 'stretch' },
+  stepLine: { flex: 1, width: 2, backgroundColor: colors.border, marginTop: 2 },
+  stepBadgeActive: { backgroundColor: colors.action, borderColor: colors.action },
+  stepBadgeNumActive: { color: colors.onAction },
+  codeBoxes: { flexDirection: 'row', gap: 12, justifyContent: 'center' },
+
   safeArea: {
     flex: 1,
     backgroundColor: colors.surface,
@@ -1032,17 +1083,16 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   mainHeadline: {
-    fontSize: 22,
     fontFamily: fonts.manropeBold,
-    color: colors.ink,
+    fontSize: 22,
     lineHeight: 28,
+    color: colors.ink,
   },
   subHeadline: {
-    fontSize: 13,
     fontFamily: fonts.interRegular,
+    fontSize: 15,
+    lineHeight: 22,
     color: colors.inkMuted,
-    marginTop: 3,
-    lineHeight: 18,
   },
   recyclerInfoCard: {
     backgroundColor: colors.surface,
@@ -1122,31 +1172,32 @@ const styles = StyleSheet.create({
     color: colors.onAction,
   },
   protocolCard: {
-    backgroundColor: colors.surface,
-    borderRadius: 16,
     padding: 16,
-    marginBottom: 14,
+    borderRadius: 16,
+    backgroundColor: colors.surface,
+    marginBottom: 16,
     ...shadows.card,
   },
   protocolStepRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 12,
+    gap: 14,
   },
   stepBadge: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: colors.brandTint,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     borderWidth: 1.5,
-    borderColor: colors.brandTint,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   stepBadgeNum: {
-    fontSize: 12,
     fontFamily: fonts.interSemiBold,
-    color: colors.action,
+    fontSize: 12,
+    lineHeight: 16,
+    color: colors.inkMuted,
   },
   actorRow: {
     flexDirection: 'row',
@@ -1160,25 +1211,27 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   themTag: {
-    backgroundColor: '#EFF6FF',
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 8,
+    borderRadius: 999,
+    backgroundColor: colors.neutralBg,
   },
   themTagText: {
-    fontSize: 11,
     fontFamily: fonts.interSemiBold,
-    color: colors.focus,
+    fontSize: 12,
+    lineHeight: 16,
+    color: colors.neutralText,
   },
   youTag: {
-    backgroundColor: colors.brandTint,
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 8,
+    borderRadius: 999,
+    backgroundColor: colors.brandTint,
   },
   youTagText: {
-    fontSize: 11,
     fontFamily: fonts.interSemiBold,
+    fontSize: 12,
+    lineHeight: 16,
     color: colors.action,
   },
   protocolStepDesc: {
@@ -1327,19 +1380,20 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   codeDigitBox: {
-    backgroundColor: colors.surfaceSunken,
-    borderRadius: 16,
-    paddingVertical: 16,
-    paddingHorizontal: 28,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    marginBottom: 12,
+    width: 64,
+    height: 76,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: colors.action,
+    backgroundColor: colors.brandWash,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   codeDigits: {
-    fontSize: 38,
     fontFamily: fonts.manropeExtraBold,
+    fontSize: 40,
+    lineHeight: 44,
     color: colors.ink,
-    letterSpacing: 10,
   },
   offlineRow: {
     flexDirection: 'row',
@@ -1352,24 +1406,25 @@ const styles = StyleSheet.create({
     color: colors.inkMuted,
   },
   releaseCard: {
-    backgroundColor: colors.brandWash,
-    borderRadius: 16,
+    gap: 4,
     padding: 16,
-    borderWidth: 1,
-    borderColor: '#D5E8C8',
-    alignItems: 'center',
+    borderRadius: 16,
+    backgroundColor: colors.surface,
     marginBottom: 16,
+    ...shadows.card,
   },
   releaseLabel: {
-    fontSize: 12,
-    color: colors.action,
-    fontFamily: fonts.interSemiBold,
+    fontFamily: fonts.interRegular,
+    fontSize: 13,
+    lineHeight: 18,
+    color: colors.inkMuted,
   },
   releaseAmount: {
-    fontSize: 32,
-    fontFamily: fonts.manropeExtraBold,
-    color: colors.action,
-    marginVertical: 4,
+    fontFamily: fonts.manropeBold,
+    fontSize: 28,
+    lineHeight: 34,
+    letterSpacing: -0.5,
+    color: colors.ink,
   },
   releaseRule: {
     fontSize: 13,
