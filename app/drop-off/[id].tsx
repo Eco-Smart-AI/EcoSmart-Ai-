@@ -83,17 +83,6 @@ export default function DropOffScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Header Bar */}
-        <View style={styles.screenHeader}>
-          <Text style={styles.badgeText}>
-            Drop-off · {demoState === 'G-T01' ? 'Accepted' : demoState === 'G-T02' ? 'On my way' : 'At the yard'}
-          </Text>
-          <Text style={styles.reqCode}>{requestId}</Text>
-        </View>
-
-        {/* Stepper */}
-        <DropOffStepper currentStage={currentStage} />
-
         {/* Hero Title & Subtitle */}
         {demoState === 'G-T01' && (
           <View style={styles.titleSection}>
@@ -122,18 +111,21 @@ export default function DropOffScreen() {
           </View>
         )}
 
-        {/* Escrow Card: Set aside for you */}
+        {/* Figma G-T01–G-T03: heading, then the step bars */}
+        <View style={{ marginBottom: 12 }}>
+          <DropOffStepper currentStage={currentStage} />
+        </View>
+
+        {/* Escrow Card: Set aside for you (brand-deep, marigold amount) */}
         <View style={styles.escrowCard}>
-          <View style={styles.escrowRow}>
-            <View>
-              <Text style={styles.escrowLabel}>Set aside for you</Text>
-              <Text style={styles.escrowAmount}>₦450</Text>
-            </View>
-            <View style={styles.escrowShield}>
-              <ShieldCheck size={26} color={colors.action} />
-            </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={styles.escrowLabel}>Set aside for you</Text>
+            <Text style={styles.escrowAmount}>₦450</Text>
+            <Text style={styles.escrowSubtext}>Paid after weighing and your code</Text>
           </View>
-          <Text style={styles.escrowSubtext}>Paid after weighing and your code</Text>
+          <View style={styles.escrowShield}>
+            <ShieldCheck size={22} color={colors.onDeep} />
+          </View>
         </View>
 
         {/* G-T02: Mini Route Tracker Map visual */}
@@ -156,19 +148,18 @@ export default function DropOffScreen() {
         {/* Yard Location & Details Card */}
         <View style={styles.yardCard}>
           <View style={styles.yardTopRow}>
+            <View style={styles.yardPin}>
+              <MapPin size={20} color={colors.action} />
+            </View>
             <View style={styles.yardInfo}>
               <Text style={styles.yardName}>Kubwa Green Hub</Text>
               <Text style={styles.yardAddress}>18 Gado Nasko Road, Kubwa · open until 6pm</Text>
             </View>
-            <TouchableOpacity
-              style={styles.openMapBtn}
-              onPress={handleOpenMaps}
-              activeOpacity={0.7}
-            >
-              <MapPin size={16} color={colors.action} />
-              <Text style={styles.openMapText}>Open in Maps</Text>
-            </TouchableOpacity>
           </View>
+          <TouchableOpacity style={styles.openMapBtn} onPress={handleOpenMaps} activeOpacity={0.7}>
+            <ExternalLink size={18} color={colors.action} />
+            <Text style={styles.openMapText}>Open in Maps</Text>
+          </TouchableOpacity>
         </View>
 
         {/* G-T01: "Before you go" Checklist */}
@@ -289,6 +280,14 @@ export default function DropOffScreen() {
 }
 
 const styles = StyleSheet.create({
+  yardPin: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.brandTint,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   safeArea: {
     flex: 1,
     backgroundColor: colors.canvas,
@@ -369,11 +368,13 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   escrowCard: {
-    backgroundColor: colors.surface,
-    borderRadius: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
     padding: 16,
-    marginBottom: 16,
-    ...shadows.card,
+    borderRadius: 16,
+    backgroundColor: colors.brandDeep,
+    marginBottom: 12,
   },
   escrowRow: {
     flexDirection: 'row',
@@ -382,28 +383,30 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   escrowLabel: {
-    fontSize: 12,
-    fontFamily: fonts.interSemiBold,
-    color: colors.inkMuted,
-    marginBottom: 2,
+    fontFamily: fonts.interRegular,
+    fontSize: 13,
+    lineHeight: 18,
+    color: colors.onDeep,
   },
   escrowAmount: {
-    fontSize: 26,
-    fontFamily: fonts.manropeBold,
-    color: colors.ink,
+    fontFamily: fonts.manropeExtraBold,
+    fontSize: 40,
+    lineHeight: 44,
+    color: colors.accent,
   },
   escrowShield: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: colors.brandTint,
+    backgroundColor: colors.brand,
     alignItems: 'center',
     justifyContent: 'center',
   },
   escrowSubtext: {
-    fontSize: 13,
     fontFamily: fonts.interRegular,
-    color: colors.inkMuted,
+    fontSize: 13,
+    lineHeight: 18,
+    color: colors.onDeep,
   },
   liveNavCard: {
     backgroundColor: '#F0F9FF',
@@ -450,20 +453,22 @@ const styles = StyleSheet.create({
     marginLeft: 26,
   },
   yardCard: {
-    backgroundColor: colors.surface,
-    borderRadius: 16,
+    gap: 10,
     padding: 16,
-    marginBottom: 16,
-    ...shadows.card,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    marginBottom: 12,
   },
   yardTopRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    alignItems: 'center',
+    gap: 12,
   },
   yardInfo: {
     flex: 1,
-    marginRight: 10,
+    gap: 2,
   },
   yardName: {
     fontSize: 16,
@@ -480,15 +485,12 @@ const styles = StyleSheet.create({
   openMapBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-    backgroundColor: colors.brandTint,
-    borderRadius: 12,
+    gap: 6,
   },
   openMapText: {
-    fontSize: 11,
     fontFamily: fonts.interSemiBold,
+    fontSize: 15,
+    lineHeight: 22,
     color: colors.action,
   },
   checklistCard: {
