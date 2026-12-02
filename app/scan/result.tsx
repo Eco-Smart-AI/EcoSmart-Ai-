@@ -6,6 +6,8 @@ import {
   TouchableOpacity,
   StyleSheet,
   SafeAreaView,
+  Image,
+  TextInput,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
@@ -23,14 +25,37 @@ import {
   Check,
   Clock,
   Sun,
+  Users,
+  ChevronRight,
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
 import { CorrectionSheet, WasteCategory } from '../../components/scan/CorrectionSheet';
-import { calculateBottleToKgStats } from '../../services/wasteAiService';
-import { colors, fonts, shadows } from '@/theme';
+import { colors, fonts, shadows, type, radius } from '@/theme';
 
 type ScanResultMode = 'recyclable' | 'not_sure' | 'not_recyclable' | 'not_collected_yet';
+
+type AmountId = 'few' | 'bag' | 'several';
+const AMOUNT_OPTIONS: { id: AmountId; label: string; short: string; kg: number }[] = [
+  { id: 'few', label: 'A few items', short: 'a few items', kg: 1 },
+  { id: 'bag', label: '1 bag', short: '1 bag', kg: 3 },
+  { id: 'several', label: 'Several bags', short: 'several bags', kg: 9 },
+];
+
+/** ₦ per kg that Kubwa recyclers pay. PET matches the Figma (₦150–₦450 for ~3 kg). */
+const PRICE_BANDS: Record<string, { min: number; max: number }> = {
+  pet: { min: 50, max: 150 },
+};
+
+const READY_TIPS = [
+  { title: 'Empty, rinse and dry', sub: 'Pour out liquid and give it a quick rinse.' },
+  { title: 'Flatten to save space', sub: "Gently squash the bottle when it's dry." },
+  { title: 'Keep caps separate', sub: 'Ask your recycler if they take caps.' },
+];
+
+const ITEM_TYPE_LABEL: Record<string, string> = { pet: 'PET · type 1' };
+
+const formatKg = (kg: number) => (Number.isInteger(kg) ? String(kg) : kg.toFixed(1));
 
 export default function ScanResultScreen() {
   const router = useRouter();
@@ -51,16 +76,24 @@ export default function ScanResultScreen() {
     customNigerianName?: string;
   }>({
     id: 'pet',
-    name: 'Clear PET Plastic',
-    title: 'Clear PET Plastic Bottles',
+    name: 'PET bottles',
+    title: 'Plastic bottle',
     weight: 3.2,
     rate: 120,
     itemCount: 160,
     customNigerianName: undefined,
   });
 
-  const yoloStats = calculateBottleToKgStats(material.id, material.itemCount, material.rate);
-  const estimatedTotal = Math.max(1, Math.round(material.weight * material.rate));
+  // G-S03 "How much do you have?" — chips or a typed weight drive the estimate range.
+  const [amountChoice, setAmountChoice] = useState<AmountId>('bag');
+  const [typedKg, setTypedKg] = useState('');
+  const typed = parseFloat(typedKg);
+  const chosen = AMOUNT_OPTIONS.find((o) => o.id === amountChoice)!;
+  const estimateKg = typedKg && !isNaN(typed) && typed > 0 ? typed : chosen.kg;
+  const amountLabel = typedKg ? '' : chosen.short;
+  const priceBand = PRICE_BANDS[material.id] ?? { min: Math.round(material.rate * 0.4), max: material.rate };
+  const estimateLow = Math.round(estimateKg * priceBand.min);
+  const estimateHigh = Math.round(estimateKg * priceBand.max);
 
   const handleApplyCorrection = (
     cat: WasteCategory,
@@ -155,157 +188,143 @@ export default function ScanResultScreen() {
         {/* 1. Scan result · Recyclable                             */}
         {/* ======================================================= */}
         {resultMode === 'recyclable' && (
-          <View>
-            <View style={styles.headerRow}>
-              <View style={styles.verifiedBadge}>
-                <Sparkles size={14} color={colors.action} />
-                <Text style={styles.verifiedBadgeText}>AI Identified · 98% match</Text>
+          <View style={styles.g03Content}>
+            {/* Result card — photo with verdict badge, item name, change link */}
+            <View style={styles.g03ResultCard}>
+              <View style={styles.g03Photo}>
+                <Image
+                  source={require('../../assets/images/scan-result-bottle.jpg')}
+                  style={styles.g03PhotoImage}
+                  resizeMode="cover"
+                />
+                <View style={styles.g03VerdictBadge}>
+                  <CheckCircle2 size={16} color={colors.brandDeep} />
+                  <Text style={styles.g03VerdictBadgeText}>Recyclable</Text>
+                </View>
               </View>
-              <TouchableOpacity
-                style={styles.retakeSmallBtn}
-                onPress={() => router.push('/scan')}
-                activeOpacity={0.7}
-              >
-                <RotateCcw size={14} color={colors.inkMuted} />
-                <Text style={styles.retakeSmallText}>Retake</Text>
-              </TouchableOpacity>
+              <View style={styles.g03ItemRow}>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={styles.g03ItemName}>{material.title}</Text>
+                  <Text style={styles.g03ItemSub}>
+                    {material.customNigerianName
+                      ? `Local name · ${material.name}`
+                      : ITEM_TYPE_LABEL[material.id] ?? material.name}
+                  </Text>
+                </View>
+                <TouchableOpacity onPress={() => setSheetVisible(true)} activeOpacity={0.7}>
+                  <Text style={styles.g03ChangeLink}>Not right? Change it</Text>
+                </TouchableOpacity>
+              </View>
             </View>
 
-            <View style={styles.materialCard}>
-              <View style={styles.materialIconCircle}>
-                <Scale size={28} color={colors.action} />
+            {/* Verdict banner */}
+            <View style={styles.g03Banner}>
+              <View style={styles.g03BannerIcon}>
+                <Check size={20} color={colors.brandDeep} strokeWidth={2.5} />
               </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.materialHeadline}>{material.title}</Text>
-                <Text style={styles.materialSubtype}>
-                  {material.customNigerianName
-                    ? `Local name learned · Base: ${material.name}`
-                    : material.name}
-                </Text>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={styles.g03BannerTitle}>Good news — you can sell this</Text>
+                <Text style={styles.g03BannerSub}>Recyclers in Kubwa buy {material.name}.</Text>
               </View>
             </View>
 
-            {/* YOLOv8 Nano Trash Detection: Bottle Counter & How Many Make 1 kg */}
-            <View
-              style={{
-                backgroundColor: colors.brandWash,
-                borderRadius: 16,
-                borderWidth: 1,
-                borderColor: colors.brandTint,
-                padding: 14,
-                marginBottom: 14,
-              }}
-            >
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text style={{ fontSize: 12, fontFamily: fonts.interSemiBold, color: colors.action }}>
-                  YOLOv8 Nano Unit Counter → 1 kg Calculator
-                </Text>
-                <Text style={{ fontSize: 11, fontFamily: fonts.interSemiBold, color: colors.action }}>
-                  {yoloStats.unitsPer1Kg} {yoloStats.unitPlural} = 1 kg (₦{material.rate})
-                </Text>
-              </View>
-
-              <Text style={{ fontSize: 13, fontFamily: fonts.interRegular, color: colors.ink, marginTop: 6, lineHeight: 19 }}>
-                Detected <Text style={{ fontFamily: fonts.interSemiBold }}>{yoloStats.count} {yoloStats.unitLabel}</Text>{' '}
-                (~{yoloStats.unitWeightGrams}g each = <Text style={{ fontFamily: fonts.interSemiBold }}>{material.weight} kg</Text>).{' '}
-                {yoloStats.neededFor1Kg > 0
-                  ? `You need ${yoloStats.neededFor1Kg} more ${yoloStats.unitPlural} to make 1 kg (₦${material.rate}), or ${yoloStats.neededFor3KgPickup} more for a 3 kg home pickup.`
-                  : `That equals ${(material.weight).toFixed(1)} kg at ₦${material.rate}/kg!`}
-              </Text>
-
-              {/* Quick Demo Switcher: 2 bottles vs 1 kg (50 bottles) vs 3.2 kg (160 bottles) */}
-              <View style={{ flexDirection: 'row', gap: 6, marginTop: 10 }}>
-                {[
-                  { label: `2 ${yoloStats.unitPlural} (0.04 kg)`, count: 2, kg: 0.04 },
-                  { label: `1 kg (${yoloStats.unitsPer1Kg} ${yoloStats.unitPlural})`, count: yoloStats.unitsPer1Kg, kg: 1.0 },
-                  { label: `3.2 kg (${Math.round(yoloStats.unitsPer1Kg * 3.2)} ${yoloStats.unitPlural})`, count: Math.round(yoloStats.unitsPer1Kg * 3.2), kg: 3.2 },
-                ].map((preset) => {
-                  const active = material.itemCount === preset.count;
+            {/* How much do you have? */}
+            <View style={styles.g03Card}>
+              <Text style={styles.g03CardTitle}>How much do you have?</Text>
+              <View style={styles.g03Chips}>
+                {AMOUNT_OPTIONS.map((opt) => {
+                  const active = amountChoice === opt.id && !typedKg;
                   return (
                     <TouchableOpacity
-                      key={preset.label}
-                      onPress={() =>
-                        setMaterial((prev) => ({
-                          ...prev,
-                          itemCount: preset.count,
-                          weight: preset.kg,
-                        }))
-                      }
-                      style={{
-                        flex: 1,
-                        paddingVertical: 6,
-                        paddingHorizontal: 6,
-                        borderRadius: 8,
-                        backgroundColor: active ? colors.action : colors.surface,
-                        borderWidth: 1,
-                        borderColor: colors.action,
-                        alignItems: 'center',
+                      key={opt.id}
+                      style={[styles.g03Chip, active && styles.g03ChipActive]}
+                      onPress={() => {
+                        setAmountChoice(opt.id);
+                        setTypedKg('');
                       }}
+                      activeOpacity={0.8}
                     >
-                      <Text
-                        style={{
-                          fontSize: 11,
-                          fontFamily: fonts.interSemiBold,
-                          color: active ? colors.surface : colors.action,
-                        }}
-                      >
-                        {preset.label}
-                      </Text>
+                      {active && <Check size={14} color={colors.onDeep} strokeWidth={3} />}
+                      <Text style={[styles.g03ChipText, active && styles.g03ChipTextActive]}>{opt.label}</Text>
                     </TouchableOpacity>
                   );
                 })}
               </View>
-            </View>
-
-            <View style={styles.valuationCard}>
-              <Text style={styles.valuationLabel}>You could get</Text>
-              <View style={styles.valuationRow}>
-                <Text style={styles.valuationAmount}>₦{estimatedTotal}</Text>
-                <View style={styles.weightBadge}>
-                  <Text style={styles.weightBadgeText}>{material.weight} kg</Text>
-                </View>
+              <View style={{ gap: 8 }}>
+                <Text style={styles.g03FieldLabel}>Or type the weight (kg)</Text>
+                <TextInput
+                  style={styles.g03Field}
+                  value={typedKg}
+                  onChangeText={(v) => setTypedKg(v.replace(/[^0-9.]/g, ''))}
+                  placeholder="e.g. 3"
+                  placeholderTextColor={colors.inkMuted}
+                  keyboardType="decimal-pad"
+                />
+                <Text style={styles.g03FieldHelper}>1 bag is about 3 kg. Your recycler checks the weight.</Text>
               </View>
-              <Text style={styles.valuationFormula}>
-                {material.weight} kg × ₦{material.rate}/kg (Kubwa current average)
-              </Text>
-            </View>
-
-            <View style={styles.checklistCard}>
-              <Text style={styles.checklistTitle}>Quick checklist for top price</Text>
-              <View style={styles.checkItem}>
-                <CheckCircle2 size={16} color={colors.action} />
-                <Text style={styles.checkItemText}>Empty and rinse bottles</Text>
-              </View>
-              <View style={styles.checkItem}>
-                <CheckCircle2 size={16} color={colors.action} />
-                <Text style={styles.checkItemText}>Keep caps in a separate bag</Text>
+              <View style={styles.g03Estimate}>
+                <Text style={styles.g03EstimateLabel}>You could get</Text>
+                <Text style={styles.g03EstimateValue}>
+                  ₦{estimateLow.toLocaleString()} – ₦{estimateHigh.toLocaleString()}
+                </Text>
+                <Text style={styles.g03EstimateLabel}>
+                  For about {formatKg(estimateKg)} kg{amountLabel ? ` (${amountLabel})` : ''}. The final price is agreed when the recycler weighs it with you.
+                </Text>
               </View>
             </View>
 
+            {/* Buyers want this near you */}
             <TouchableOpacity
-              style={styles.changeLink}
-              onPress={() => setSheetVisible(true)}
-              activeOpacity={0.7}
-            >
-              <Edit3 size={15} color={colors.action} />
-              <Text style={styles.changeLinkText}>Not right? Change it</Text>
-            </TouchableOpacity>
-
-            <View style={styles.escrowBanner}>
-              <ShieldCheck size={16} color={colors.action} />
-              <Text style={styles.escrowBannerText}>
-                EcoSmart holds your payment safe in escrow until bottles are weighed.
-              </Text>
-            </View>
-
-            <TouchableOpacity
-              style={styles.primaryCtaBtn}
-              onPress={() => router.push('/recyclers')}
+              style={styles.g03BuyersRow}
+              onPress={() => router.push('/wanted' as any)}
               activeOpacity={0.8}
             >
-              <Text style={styles.primaryCtaBtnText}>Find recyclers for this</Text>
-              <ArrowRight size={18} color={colors.onAction} />
+              <View style={styles.g03BuyersIcon}>
+                <Users size={20} color={colors.action} />
+              </View>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={styles.g03CardTitle}>3 buyers want {material.id.toUpperCase()} near you</Text>
+                <Text style={styles.g03ItemSub}>Money already set aside · up to ₦{priceBand.max}/kg</Text>
+              </View>
+              <ChevronRight size={20} color={colors.inkMuted} />
             </TouchableOpacity>
+
+            {/* Get it ready before pickup */}
+            <View style={[styles.g03Card, { gap: 14 }]}>
+              <View style={{ gap: 2 }}>
+                <Text style={styles.g03CardTitle}>Get it ready before pickup</Text>
+                <Text style={styles.g03ItemSub}>Clean items sell faster and for a better price.</Text>
+              </View>
+              {READY_TIPS.map((tip, i) => (
+                <View key={tip.title} style={styles.g03Tip}>
+                  <View style={styles.g03TipNumber}>
+                    <Text style={styles.g03TipNumberText}>{i + 1}</Text>
+                  </View>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <Text style={styles.g03CardTitle}>{tip.title}</Text>
+                    <Text style={styles.g03ItemSub}>{tip.sub}</Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+
+            {/* Actions */}
+            <View style={{ gap: 8 }}>
+              <TouchableOpacity
+                style={styles.g03PrimaryBtn}
+                onPress={() => router.push('/recyclers')}
+                activeOpacity={0.85}
+              >
+                <Text style={styles.g03PrimaryBtnText}>Find recyclers near me</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.g03TertiaryBtn}
+                onPress={() => router.push('/scan')}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.g03TertiaryBtnText}>Scan another item</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         )}
 
@@ -545,6 +564,144 @@ export default function ScanResultScreen() {
 }
 
 const styles = StyleSheet.create({
+  /* ── G-S03 · Result · Recyclable (Figma) ── */
+  g03Content: { gap: 14, paddingBottom: 8 },
+  g03ResultCard: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 20,
+    overflow: 'hidden',
+  },
+  g03Photo: { height: 200, backgroundColor: colors.canvas, overflow: 'hidden' },
+  g03PhotoImage: { width: '100%', height: '100%' },
+  g03VerdictBadge: {
+    position: 'absolute',
+    left: 12,
+    top: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: radius.full,
+    backgroundColor: colors.surface,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.12,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  g03VerdictBadgeText: { ...type.bodyStrong, color: colors.brandDeep },
+  g03ItemRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14 },
+  g03ItemName: { ...type.title2, color: colors.ink },
+  g03ItemSub: { ...type.small, color: colors.inkMuted },
+  g03ChangeLink: { ...type.bodyStrong, color: colors.action },
+  g03Banner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderRadius: radius.card,
+    backgroundColor: colors.brandTint,
+  },
+  g03BannerIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  g03BannerTitle: { ...type.bodyStrong, color: colors.brandDeep },
+  g03BannerSub: { ...type.small, color: colors.ink },
+  g03Card: {
+    gap: 12,
+    padding: 16,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  g03CardTitle: { ...type.bodyStrong, color: colors.ink },
+  g03Chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  g03Chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  g03ChipActive: { backgroundColor: colors.brandDeep, borderColor: colors.brandDeep },
+  g03ChipText: { ...type.bodyStrong, color: colors.ink },
+  g03ChipTextActive: { color: colors.onDeep },
+  g03FieldLabel: { ...type.bodyStrong, color: colors.ink },
+  g03Field: {
+    height: 52,
+    paddingHorizontal: 16,
+    borderRadius: radius.input,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceSunken,
+    ...type.bodyLg,
+    color: colors.ink,
+  },
+  g03FieldHelper: { ...type.small, color: colors.inkMuted },
+  g03Estimate: {
+    gap: 4,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderRadius: 14,
+    backgroundColor: colors.brandWash,
+  },
+  g03EstimateLabel: { ...type.small, color: colors.inkMuted },
+  g03EstimateValue: { ...type.title1, color: colors.brandDeep },
+  g03BuyersRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  g03BuyersIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.input,
+    backgroundColor: colors.brandWash,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  g03Tip: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  g03TipNumber: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: colors.brandTint,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  g03TipNumberText: { ...type.bodyStrong, color: colors.brandDeep },
+  g03PrimaryBtn: {
+    height: 52,
+    paddingHorizontal: 24,
+    borderRadius: radius.full,
+    backgroundColor: colors.action,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  g03PrimaryBtnText: { ...type.button, color: colors.onAction },
+  g03TertiaryBtn: { height: 52, alignItems: 'center', justifyContent: 'center' },
+  g03TertiaryBtnText: { ...type.button, color: colors.action },
+
   safeArea: {
     flex: 1,
     backgroundColor: colors.canvas,
