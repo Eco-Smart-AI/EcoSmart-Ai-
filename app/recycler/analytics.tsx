@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
   },
   barFill: {
     width: 20,
-    backgroundColor: '#86EFAC',
+    backgroundColor: colors.brand,
     borderRadius: 4,
     marginBottom: 8,
   },
