@@ -225,7 +225,7 @@ export default function ProfileScreen() {
                 style={styles.backBtnRow}
                 onPress={() => setMode('12.2_profile')}
               >
-                <ArrowLeft size={20} color={colors.ink} strokeWidth={2.3} />
+                <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
                 <Text style={styles.backTitle}>Notifications</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={() => setMode('6.10_notif_empty')}>
@@ -312,7 +312,7 @@ export default function ProfileScreen() {
               style={[styles.backBtnRow, { marginBottom: 14 }]}
               onPress={() => setMode('12.2_profile')}
             >
-              <ArrowLeft size={20} color={colors.ink} strokeWidth={2.3} />
+              <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
               <Text style={styles.backTitle}>Notifications</Text>
             </TouchableOpacity>
 
@@ -348,7 +348,7 @@ export default function ProfileScreen() {
               style={[styles.backBtnRow, { marginBottom: 14 }]}
               onPress={() => setMode('12.2_profile')}
             >
-              <ArrowLeft size={20} color={colors.ink} strokeWidth={2.3} />
+              <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
               <Text style={styles.backTitle}>Language</Text>
             </TouchableOpacity>
 
@@ -417,7 +417,7 @@ export default function ProfileScreen() {
               style={[styles.backBtnRow, { marginBottom: 18 }]}
               onPress={() => setMode('12.2_profile')}
             >
-              <ArrowLeft size={20} color={colors.ink} strokeWidth={2.3} />
+              <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
               <Text style={styles.backTitle}>Account</Text>
             </TouchableOpacity>
 
@@ -622,8 +622,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   backTitle: {
-    fontSize: 15,
     fontFamily: fonts.interSemiBold,
+    fontSize: 15,
+    lineHeight: 22,
     color: colors.ink,
   },
   markReadGreen: {

@@ -8,7 +8,10 @@ import { TopGreenWave } from './TopGreenWave';
 
 interface Props {
   onOpenLanguage?: () => void;
+  /** Figma BrandHeader "Sub": a back row under the wave, with this page title. */
   showBack?: boolean;
+  title?: string;
+  onBack?: () => void;
   showWave?: boolean;
   rightAction?: 'lang' | 'bell' | 'none';
   onPressBell?: () => void;
@@ -17,6 +20,8 @@ interface Props {
 export const AppHeader: React.FC<Props> = ({
   onOpenLanguage,
   showBack = false,
+  title,
+  onBack,
   showWave = true,
   rightAction = 'lang',
   onPressBell,
@@ -30,16 +35,6 @@ export const AppHeader: React.FC<Props> = ({
       {/* 1. White Navigation Bar */}
       <View style={styles.navBar}>
         <View style={styles.leftRow}>
-          {showBack && (
-            <TouchableOpacity
-              style={styles.backBtn}
-              onPress={() => router.back()}
-              activeOpacity={0.7}
-              accessibilityLabel="Go back"
-            >
-              <ArrowLeft size={20} color={colors.ink} strokeWidth={2.4} />
-            </TouchableOpacity>
-          )}
           <TouchableOpacity
             style={styles.logoRow}
             onPress={() => router.replace('/')}
@@ -82,6 +77,25 @@ export const AppHeader: React.FC<Props> = ({
           <TopGreenWave />
         </View>
       )}
+
+      {/* Figma BrandHeader "Sub": back row under the wave (only when a title is given;
+          screens that draw their own back row keep theirs). */}
+      {showBack && !!title && (
+        <View style={styles.backRow}>
+          <TouchableOpacity
+            style={styles.backBtn}
+            onPress={onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/home' as any)))}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
+          >
+            <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
+          </TouchableOpacity>
+          <Text style={styles.backTitle} numberOfLines={1}>
+            {title}
+          </Text>
+        </View>
+      )}
     </View>
   );
 };
@@ -106,13 +120,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
+  backRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    height: 48,
+    paddingLeft: 4,
+    paddingRight: 16,
+  },
   backBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 44,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 2,
+  },
+  backTitle: {
+    flex: 1,
+    fontFamily: fonts.interSemiBold,
+    fontSize: 15,
+    lineHeight: 22,
+    color: colors.ink,
   },
   logoRow: {
     flexDirection: 'row',

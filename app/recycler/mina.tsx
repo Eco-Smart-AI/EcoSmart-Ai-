@@ -77,7 +77,7 @@ export default function RecyclerMinaScreen() {
             onPress={() => router.push('/recycler/home' as any)}
             style={styles.backBtn}
           >
-            <ArrowLeft size={20} color={colors.ink} />
+            <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Ask Mina</Text>
         </View>
@@ -531,8 +531,9 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   headerTitle: {
-    fontSize: 17,
-    fontFamily: fonts.manropeBold,
+    fontFamily: fonts.interSemiBold,
+    fontSize: 15,
+    lineHeight: 22,
     color: colors.ink,
   },
   bellBtn: {

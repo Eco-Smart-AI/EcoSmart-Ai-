@@ -93,7 +93,7 @@ export default function ChatScreen() {
             onPress={() => router.back()}
             activeOpacity={0.7}
           >
-            <ArrowLeft size={20} color={colors.ink} strokeWidth={2.4} />
+            <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
           </TouchableOpacity>
           <View>
             <Text style={styles.headerTitle}>{recyclerName}</Text>
@@ -657,8 +657,9 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   headerTitle: {
-    fontSize: 16,
     fontFamily: fonts.interSemiBold,
+    fontSize: 15,
+    lineHeight: 22,
     color: colors.ink,
   },
   headerSubtitle: {

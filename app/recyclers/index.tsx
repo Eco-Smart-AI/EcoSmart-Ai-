@@ -109,6 +109,7 @@ export default function RecyclersScreen() {
     <SafeAreaView style={styles.safeArea}>
       <AppHeader
         showBack
+        title="Recyclers near you"
         onOpenLanguage={() => setLangSheetVisible(true)}
       />
 

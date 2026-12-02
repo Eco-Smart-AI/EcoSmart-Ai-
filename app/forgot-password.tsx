@@ -50,7 +50,7 @@ export default function ForgotPasswordScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <AppHeader
-        showBack={true}
+        showBack={false}
         onOpenLanguage={() => setLangSheetVisible(true)}
       />
 

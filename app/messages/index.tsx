@@ -65,7 +65,7 @@ export default function MessagesScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <AppHeader showBack={true} rightAction="bell" />
+      <AppHeader showBack title="Messages" rightAction="bell" />
 
       {/* Top Demo State Switcher */}
       <View style={styles.demoBar}>
@@ -239,12 +239,11 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   screenTitle: {
-    fontSize: 28,
-    lineHeight: 34,
+    fontSize: 22,
+    lineHeight: 28,
     fontFamily: fonts.manropeBold,
     color: colors.ink,
     marginBottom: 4,
-    letterSpacing: -0.5,
   },
   screenSubtitle: {
     fontSize: 15,

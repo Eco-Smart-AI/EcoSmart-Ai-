@@ -230,8 +230,9 @@ const styles = StyleSheet.create({
     marginLeft: 10,
   },
   headerName: {
-    fontSize: 16,
     fontFamily: fonts.interSemiBold,
+    fontSize: 15,
+    lineHeight: 22,
     color: colors.ink,
   },
   headerSub: {

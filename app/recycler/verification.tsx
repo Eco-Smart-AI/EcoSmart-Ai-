@@ -191,7 +191,7 @@ export default function RecyclerVerificationScreen() {
               style={styles.backNavRow}
               onPress={() => router.back()}
             >
-              <ArrowLeft size={18} color={colors.ink} />
+              <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
               <Text style={styles.backNavTitle}>Get verified</Text>
             </TouchableOpacity>
 
@@ -322,7 +322,7 @@ export default function RecyclerVerificationScreen() {
                 style={styles.backNavRow}
                 onPress={() => setFrame('before_you_start')}
               >
-                <ArrowLeft size={18} color={colors.ink} />
+                <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
                 <Text style={styles.backNavTitle}>Get verified</Text>
               </TouchableOpacity>
               <Text style={styles.stepCountLabel}>Step 1 of 4</Text>
@@ -382,7 +382,7 @@ export default function RecyclerVerificationScreen() {
                 style={styles.backNavRow}
                 onPress={() => setFrame('nin_step')}
               >
-                <ArrowLeft size={18} color={colors.ink} />
+                <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
                 <Text style={styles.backNavTitle}>Get verified</Text>
               </TouchableOpacity>
               <Text style={styles.stepCountLabel}>Step 2 of 4</Text>
@@ -424,7 +424,7 @@ export default function RecyclerVerificationScreen() {
                 style={styles.backNavRow}
                 onPress={() => setFrame('selfie_step')}
               >
-                <ArrowLeft size={18} color={colors.ink} />
+                <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
                 <Text style={styles.backNavTitle}>Get verified</Text>
               </TouchableOpacity>
               <Text style={styles.stepCountLabel}>Step 3 of 4</Text>
@@ -501,7 +501,7 @@ export default function RecyclerVerificationScreen() {
                 style={styles.backNavRow}
                 onPress={() => setFrame('licence_question')}
               >
-                <ArrowLeft size={18} color={colors.ink} />
+                <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
                 <Text style={styles.backNavTitle}>Get verified</Text>
               </TouchableOpacity>
               <Text style={styles.stepCountLabel}>Step 3 of 4</Text>
@@ -629,7 +629,7 @@ export default function RecyclerVerificationScreen() {
                 style={styles.backNavRow}
                 onPress={() => setFrame('add_licence')}
               >
-                <ArrowLeft size={18} color={colors.ink} />
+                <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
                 <Text style={styles.backNavTitle}>Get verified</Text>
               </TouchableOpacity>
               <Text style={styles.stepCountLabel}>Step 4 of 5</Text>
@@ -726,7 +726,7 @@ export default function RecyclerVerificationScreen() {
                 style={styles.backNavRow}
                 onPress={() => setFrame('add_licence')}
               >
-                <ArrowLeft size={18} color={colors.ink} />
+                <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
                 <Text style={styles.backNavTitle}>Get verified</Text>
               </TouchableOpacity>
               <Text style={styles.stepCountLabel}>Step 4 of 4</Text>

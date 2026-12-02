@@ -453,8 +453,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   subHeaderTitle: {
-    fontSize: 18,
-    fontFamily: fonts.manropeBold,
+    fontFamily: fonts.interSemiBold,
+    fontSize: 15,
+    lineHeight: 22,
     color: colors.ink,
   },
   scrollContent: {

@@ -67,7 +67,7 @@ export default function SignUpScreen() {
     <SafeAreaView style={styles.safeArea}>
       {/* Header with Back Arrow and Language Selector */}
       <AppHeader
-        showBack={true}
+        showBack={false}
         onOpenLanguage={() => setLangSheetVisible(true)}
       />
 

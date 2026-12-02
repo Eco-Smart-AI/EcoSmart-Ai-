@@ -123,7 +123,7 @@ export default function WantedDetailScreen() {
           onPress={() => router.back()}
           activeOpacity={0.7}
         >
-          <ArrowLeft size={20} color={colors.ink} strokeWidth={2.3} />
+          <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
           <Text style={styles.backText}>Buy request</Text>
         </TouchableOpacity>
 
@@ -787,16 +787,16 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   backText: {
-    fontSize: 15,
     fontFamily: fonts.interSemiBold,
+    fontSize: 15,
+    lineHeight: 22,
     color: colors.ink,
   },
   pageTitle: {
-    fontSize: 28,
-    lineHeight: 34,
+    fontSize: 22,
+    lineHeight: 28,
     fontFamily: fonts.manropeBold,
     color: colors.ink,
-    letterSpacing: -0.5,
     marginBottom: 4,
   },
   pageSubtitle: {

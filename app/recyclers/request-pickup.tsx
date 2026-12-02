@@ -54,6 +54,7 @@ export default function RequestPickupScreen() {
     <SafeAreaView style={styles.safeArea}>
       <AppHeader
         showBack
+        title="Request pickup"
         onOpenLanguage={() => setLangSheetVisible(true)}
       />
 
@@ -739,9 +740,8 @@ const styles = StyleSheet.create({
     color: colors.onAction,
   },
   screenTitle: {
-    fontSize: 28,
-    lineHeight: 34,
-    letterSpacing: -0.5,
+    fontSize: 22,
+    lineHeight: 28,
     fontFamily: fonts.manropeBold,
     color: colors.ink,
   },

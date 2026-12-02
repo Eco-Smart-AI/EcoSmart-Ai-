@@ -48,7 +48,7 @@ export default function ScanScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <AppHeader showBack={true} rightAction="bell" />
+      <AppHeader showBack title="Scan" rightAction="bell" />
 
       {/* Demo Switcher */}
       <View style={styles.demoBar}>
@@ -332,11 +332,10 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   mainTitle: {
-    fontSize: 28,
-    lineHeight: 34,
+    fontSize: 22,
+    lineHeight: 28,
     fontFamily: fonts.manropeBold,
     color: colors.ink,
-    letterSpacing: -0.5,
     marginBottom: 4,
   },
   subTitle: {

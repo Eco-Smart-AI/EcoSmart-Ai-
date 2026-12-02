@@ -191,7 +191,7 @@ export default function WalletScreen() {
               onPress={() => setMode('11.1_wallet')}
               activeOpacity={0.7}
             >
-              <ArrowLeft size={20} color={colors.ink} strokeWidth={2.3} />
+              <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
               <Text style={styles.backText}>Cash out</Text>
             </TouchableOpacity>
 
@@ -273,7 +273,7 @@ export default function WalletScreen() {
               onPress={() => setMode('11.3_cashout')}
               activeOpacity={0.7}
             >
-              <ArrowLeft size={20} color={colors.ink} strokeWidth={2.3} />
+              <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
               <Text style={styles.backText}>Cash out</Text>
             </TouchableOpacity>
 
@@ -317,7 +317,7 @@ export default function WalletScreen() {
               onPress={() => setMode('11.3_cashout')}
               activeOpacity={0.7}
             >
-              <ArrowLeft size={20} color={colors.ink} strokeWidth={2.3} />
+              <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
               <Text style={styles.backText}>Link your bank</Text>
             </TouchableOpacity>
 
@@ -398,7 +398,7 @@ export default function WalletScreen() {
               onPress={() => setMode('11.3_cashout')}
               activeOpacity={0.7}
             >
-              <ArrowLeft size={20} color={colors.ink} strokeWidth={2.3} />
+              <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
               <Text style={styles.backText}>Cash out</Text>
             </TouchableOpacity>
 
@@ -457,7 +457,7 @@ export default function WalletScreen() {
               onPress={() => setMode('11.1_wallet')}
               activeOpacity={0.7}
             >
-              <ArrowLeft size={20} color={colors.ink} strokeWidth={2.3} />
+              <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
               <Text style={styles.backText}>Wallet</Text>
             </TouchableOpacity>
 
@@ -623,8 +623,9 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   backText: {
-    fontSize: 15,
     fontFamily: fonts.interSemiBold,
+    fontSize: 15,
+    lineHeight: 22,
     color: colors.ink,
   },
   pageTitle: {

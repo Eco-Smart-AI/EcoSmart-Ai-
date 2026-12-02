@@ -37,7 +37,7 @@ export default function ChooseAccountScreen() {
     <SafeAreaView style={styles.safeArea}>
       {/* Header with White Bar & Small Green Wave Strip */}
       <AppHeader
-        showBack={true}
+        showBack={false}
         onOpenLanguage={() => setLangSheetVisible(true)}
       />
 

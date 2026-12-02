@@ -38,6 +38,7 @@ export default function RecyclerReviewsScreen() {
     <SafeAreaView style={styles.safeArea}>
       <AppHeader
         showBack
+        title="Reviews"
         onOpenLanguage={() => setLangSheetVisible(true)}
       />
 

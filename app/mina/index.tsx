@@ -134,7 +134,7 @@ export default function AskMinaScreen() {
           style={styles.backRow}
           onPress={() => router.back()}
         >
-          <ArrowLeft size={20} color={colors.ink} strokeWidth={2.3} />
+          <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
           <Text style={styles.backText}>Ask Mina</Text>
         </TouchableOpacity>
 
@@ -615,8 +615,9 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   backText: {
-    fontSize: 15,
     fontFamily: fonts.interSemiBold,
+    fontSize: 15,
+    lineHeight: 22,
     color: colors.ink,
   },
   langSelectorPill: {

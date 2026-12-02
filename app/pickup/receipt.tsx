@@ -119,7 +119,7 @@ export default function PaidReceiptReviewScreen() {
                 onPress={() => router.back()}
                 activeOpacity={0.7}
               >
-                <ArrowLeft size={20} color={colors.ink} strokeWidth={2.3} />
+                <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
                 <Text style={styles.backTitle}>Your pickup</Text>
               </TouchableOpacity>
               <Text style={styles.reqIdText}>REQ-001</Text>
@@ -240,7 +240,7 @@ export default function PaidReceiptReviewScreen() {
               onPress={() => setMode('10.1_paid')}
               activeOpacity={0.7}
             >
-              <ArrowLeft size={20} color={colors.ink} strokeWidth={2.3} />
+              <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
               <Text style={styles.backTitle}>Review</Text>
             </TouchableOpacity>
 
@@ -583,8 +583,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   backTitle: {
-    fontSize: 15,
     fontFamily: fonts.interSemiBold,
+    fontSize: 15,
+    lineHeight: 22,
     color: colors.ink,
   },
   reqIdText: {

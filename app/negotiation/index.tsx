@@ -41,7 +41,7 @@ export default function NegotiationScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <AppHeader showBack={true} rightAction="bell" />
+      <AppHeader showBack title="Your pickup" rightAction="bell" />
 
       {/* Demo Switcher */}
       <View style={styles.demoBar}>

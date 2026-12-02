@@ -82,7 +82,7 @@ export default function ScanResultScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <AppHeader showBack={true} rightAction="bell" />
+      <AppHeader showBack title="Your result" rightAction="bell" />
 
       {/* Demo State Switcher */}
       <View style={styles.demoBar}>

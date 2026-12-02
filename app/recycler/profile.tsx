@@ -276,7 +276,7 @@ export default function RecyclerProfileScreen() {
               }
               style={styles.backBtn}
             >
-              <ArrowLeft size={20} color={colors.ink} />
+              <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
             </TouchableOpacity>
             <Text style={styles.headerTitleSmall}>
               {view === 'reviews'
@@ -759,8 +759,9 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   headerTitleSmall: {
-    fontSize: 17,
-    fontFamily: fonts.manropeBold,
+    fontFamily: fonts.interSemiBold,
+    fontSize: 15,
+    lineHeight: 22,
     color: colors.ink,
   },
   bellBtn: {

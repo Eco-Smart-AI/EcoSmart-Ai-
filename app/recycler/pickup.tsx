@@ -94,7 +94,7 @@ export default function RecyclerPickupScreen() {
           style={styles.headerBackBtn}
           activeOpacity={0.7}
         >
-          <ArrowLeft size={20} color={colors.ink} />
+          <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
         </TouchableOpacity>
         <View style={styles.headerTitleWrap}>
           <Text style={styles.headerTitle}>
@@ -880,8 +880,9 @@ const styles = StyleSheet.create({
     marginLeft: 12,
   },
   headerTitle: {
-    fontSize: 17,
-    fontFamily: fonts.manropeBold,
+    fontFamily: fonts.interSemiBold,
+    fontSize: 15,
+    lineHeight: 22,
     color: colors.ink,
   },
   headerSub: {

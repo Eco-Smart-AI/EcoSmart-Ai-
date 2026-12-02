@@ -52,7 +52,7 @@ export default function RecyclerHomeScreen() {
             activeOpacity={0.7}
             accessibilityLabel="Go back"
           >
-            <ArrowLeft size={20} color={colors.ink} strokeWidth={2.4} />
+            <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.brandRow}

@@ -50,7 +50,7 @@ export default function RecyclerAnalyticsScreen() {
           onPress={() => router.push('/recycler/profile' as any)}
           style={styles.backBtn}
         >
-          <ArrowLeft size={20} color={colors.ink} />
+          <ArrowLeft size={22} color={colors.ink} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Analytics</Text>
         <View style={styles.sampleDataBadge}>
@@ -174,20 +174,22 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: colors.surface,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    gap: 2,
+    height: 48,
+    paddingLeft: 4,
+    paddingRight: 16,
   },
   backBtn: {
-    padding: 6,
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerTitle: {
-    fontSize: 18,
-    fontFamily: fonts.manropeBold,
+    fontFamily: fonts.interSemiBold,
+    fontSize: 15,
+    lineHeight: 22,
     color: colors.ink,
-    marginLeft: 12,
     flex: 1,
   },
   sampleDataBadge: {

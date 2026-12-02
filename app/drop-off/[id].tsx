@@ -51,7 +51,7 @@ export default function DropOffScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <AppHeader showBack={true} rightAction="bell" />
+      <AppHeader showBack title="Drop-off" rightAction="bell" />
 
       {/* Demo Switcher */}
       <View style={styles.demoBar}>

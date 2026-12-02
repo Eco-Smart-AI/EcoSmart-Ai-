@@ -271,7 +271,7 @@ export default function RecyclerListingsScreen() {
         {viewMode === 'new_listing' || viewMode === 'buy_offer' ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
             <TouchableOpacity onPress={() => setViewMode('list')} style={styles.backBtn}>
-              <ArrowLeft size={20} color={colors.ink} />
+              <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
             </TouchableOpacity>
             <Text style={styles.headerTitleSmall}>
               {viewMode === 'new_listing' ? 'New listing' : 'Buy offer'}
@@ -656,8 +656,9 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   headerTitleSmall: {
-    fontSize: 17,
-    fontFamily: fonts.manropeBold,
+    fontFamily: fonts.interSemiBold,
+    fontSize: 15,
+    lineHeight: 22,
     color: colors.ink,
   },
   addHeaderLink: {

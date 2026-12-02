@@ -210,7 +210,7 @@ export default function RecyclerSetupScreen() {
                 }}
                 activeOpacity={0.7}
               >
-                <ArrowLeft size={18} color={colors.ink} strokeWidth={2.4} />
+                <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
                 <Text style={styles.wizardHeaderTitle}>Your business profile</Text>
               </TouchableOpacity>
 
@@ -853,8 +853,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   wizardHeaderTitle: {
-    fontSize: 15,
     fontFamily: fonts.interSemiBold,
+    fontSize: 15,
+    lineHeight: 22,
     color: colors.ink,
   },
   stepCounterText: {

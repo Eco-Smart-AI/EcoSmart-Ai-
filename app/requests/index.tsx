@@ -103,7 +103,7 @@ export default function RequestsScreen() {
                 style={styles.backBtnRow}
                 onPress={() => setMode('12.1_active')}
               >
-                <ArrowLeft size={20} color={colors.ink} strokeWidth={2.3} />
+                <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
                 <Text style={styles.backTitle}>Your pickup</Text>
               </TouchableOpacity>
               <Text style={styles.reqIdText}>REQ-001</Text>
@@ -151,7 +151,7 @@ export default function RequestsScreen() {
               style={[styles.backBtnRow, { marginBottom: 14 }]}
               onPress={() => setMode('12.1_active')}
             >
-              <ArrowLeft size={20} color={colors.ink} strokeWidth={2.3} />
+              <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
               <Text style={styles.backTitle}>Your request</Text>
             </TouchableOpacity>
 
@@ -861,8 +861,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   backTitle: {
-    fontSize: 15,
     fontFamily: fonts.interSemiBold,
+    fontSize: 15,
+    lineHeight: 22,
     color: colors.ink,
   },
   reqIdText: {

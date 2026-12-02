@@ -231,7 +231,7 @@ export default function PickupDetailScreen() {
                 onPress={() => router.back()}
                 activeOpacity={0.7}
               >
-                <ArrowLeft size={20} color={colors.ink} strokeWidth={2.4} />
+                <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
               </TouchableOpacity>
               <Text style={styles.requestTitle}>
                 {currentStep === '3.04_scale_photo' ||
@@ -1018,8 +1018,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   requestTitle: {
-    fontSize: 18,
-    fontFamily: fonts.manropeBold,
+    fontFamily: fonts.interSemiBold,
+    fontSize: 15,
+    lineHeight: 22,
     color: colors.ink,
   },
   scrollContent: {
