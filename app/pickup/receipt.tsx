@@ -20,6 +20,7 @@ import {
 import { AppHeader } from '../../components/common/AppHeader';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
 import { PickupStepper } from '../../components/pickup/PickupStepper';
+import { colors, fonts, shadows } from '@/theme';
 
 type ReceiptDemoMode =
   | '10.1_paid'
@@ -118,7 +119,7 @@ export default function PaidReceiptReviewScreen() {
                 onPress={() => router.back()}
                 activeOpacity={0.7}
               >
-                <ArrowLeft size={20} color="#0F1E12" strokeWidth={2.3} />
+                <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
                 <Text style={styles.backTitle}>Your pickup</Text>
               </TouchableOpacity>
               <Text style={styles.reqIdText}>REQ-001</Text>
@@ -129,7 +130,7 @@ export default function PaidReceiptReviewScreen() {
             {/* Paid Hero Card */}
             <View style={styles.paidHeroCard}>
               <View style={styles.greenCheckCircle}>
-                <Check size={24} color="#2D6A2E" strokeWidth={2.8} />
+                <Check size={24} color={colors.action} strokeWidth={2.8} />
               </View>
               <Text style={styles.paidHeroTitle}>₦384 is in your wallet</Text>
               <Text style={styles.paidHeroMeta}>
@@ -161,8 +162,8 @@ export default function PaidReceiptReviewScreen() {
                   >
                     <Star
                       size={28}
-                      color={star <= rating ? '#EAB308' : '#CBD5E1'}
-                      fill={star <= rating ? '#EAB308' : 'none'}
+                      color={star <= rating ? colors.rating : colors.border}
+                      fill={star <= rating ? colors.rating : 'none'}
                     />
                   </TouchableOpacity>
                 ))}
@@ -182,7 +183,7 @@ export default function PaidReceiptReviewScreen() {
                       activeOpacity={0.75}
                     >
                       {selected && (
-                        <Check size={13} color="#2D6A2E" strokeWidth={2.6} />
+                        <Check size={13} color={colors.action} strokeWidth={2.6} />
                       )}
                       <Text
                         style={[
@@ -239,7 +240,7 @@ export default function PaidReceiptReviewScreen() {
               onPress={() => setMode('10.1_paid')}
               activeOpacity={0.7}
             >
-              <ArrowLeft size={20} color="#0F1E12" strokeWidth={2.3} />
+              <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
               <Text style={styles.backTitle}>Review</Text>
             </TouchableOpacity>
 
@@ -277,8 +278,8 @@ export default function PaidReceiptReviewScreen() {
                   >
                     <Star
                       size={32}
-                      color="#EAB308"
-                      fill={star <= rating ? '#EAB308' : 'none'}
+                      color={colors.rating}
+                      fill={star <= rating ? colors.rating : 'none'}
                     />
                   </TouchableOpacity>
                 ))}
@@ -359,7 +360,7 @@ export default function PaidReceiptReviewScreen() {
               value={comment}
               onChangeText={setComment}
               placeholder="Tell others how the weighing and payment went..."
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={colors.disabled}
             />
 
             {/* Add photos dashed button */}
@@ -368,7 +369,7 @@ export default function PaidReceiptReviewScreen() {
               onPress={() => setPhotosAdded((p) => (p < 2 ? p + 1 : 0))}
               activeOpacity={0.75}
             >
-              <Camera size={16} color="#2D6A2E" />
+              <Camera size={16} color={colors.action} />
               <Text style={styles.addPhotoDashedText}>
                 {photosAdded > 0
                   ? `✓ ${photosAdded} photo${photosAdded > 1 ? 's' : ''} attached (tap to change)`
@@ -413,7 +414,7 @@ export default function PaidReceiptReviewScreen() {
             {/* Floating Submitted Toast */}
             <View style={styles.reviewSubmittedToast}>
               <View style={styles.toastCheckCircle}>
-                <Check size={16} color="#2D6A2E" strokeWidth={2.8} />
+                <Check size={16} color={colors.action} strokeWidth={2.8} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.toastTitle}>Thanks! Review submitted</Text>
@@ -514,7 +515,7 @@ export default function PaidReceiptReviewScreen() {
             </View>
 
             <View style={styles.smsFooterNote}>
-              <Info size={14} color="#64748B" />
+              <Info size={14} color={colors.inkMuted} />
               <Text style={styles.smsFooterNoteText}>
                 Preview of the SMS in the phone's own Messages app. Uses N instead of ₦ so it shows on every phone. Under 160 characters.
               </Text>
@@ -531,10 +532,10 @@ export default function PaidReceiptReviewScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#F4F6F4',
+    backgroundColor: colors.canvas,
   },
   demoBar: {
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     borderBottomWidth: 1,
     borderBottomColor: '#C7E4B2',
   },
@@ -547,21 +548,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: '#C7E4B2',
   },
   demoPillActive: {
-    backgroundColor: '#2D6A2E',
-    borderColor: '#2D6A2E',
+    backgroundColor: colors.action,
+    borderColor: colors.action,
   },
   demoPillText: {
     fontSize: 11,
-    fontWeight: '600',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   demoPillTextActive: {
-    color: '#FFFFFF',
+    color: colors.onAction,
   },
   scrollView: {
     flex: 1,
@@ -582,42 +583,43 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   backTitle: {
+    fontFamily: fonts.interSemiBold,
     fontSize: 15,
-    fontWeight: '700',
-    color: '#0F1E12',
+    lineHeight: 22,
+    color: colors.ink,
   },
   reqIdText: {
     fontSize: 12.5,
-    fontWeight: '600',
-    color: '#64748B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
   },
   paidHeroCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 18,
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
     marginBottom: 14,
+    ...shadows.card,
   },
   greenCheckCircle: {
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: '#E4F3D8',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
   },
   paidHeroTitle: {
     fontSize: 21,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginBottom: 4,
   },
   paidHeroMeta: {
-    fontSize: 12.5,
-    color: '#64748B',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginBottom: 16,
   },
   statsBoxesRow: {
@@ -627,31 +629,31 @@ const styles = StyleSheet.create({
   },
   statGreyBox: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.surfaceSunken,
     borderRadius: 12,
     padding: 12,
   },
   statBoxLabel: {
-    fontSize: 11.5,
-    color: '#64748B',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginBottom: 4,
   },
   statBoxVal: {
     fontSize: 17,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   quickRateCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 16,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
+    ...shadows.card,
   },
   quickRateTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
     marginBottom: 12,
   },
   starsRow: {
@@ -670,47 +672,47 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 18,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
   quickTagPillSelected: {
-    backgroundColor: '#E4F3D8',
-    borderColor: '#2D6A2E',
+    backgroundColor: colors.brandTint,
+    borderColor: colors.action,
     borderWidth: 1.5,
   },
   quickTagText: {
     fontSize: 12.5,
-    fontWeight: '600',
-    color: '#334155',
+    fontFamily: fonts.interSemiBold,
+    color: colors.neutralText,
   },
   quickTagTextSelected: {
-    color: '#2D6A2E',
-    fontWeight: '700',
+    color: colors.action,
+    fontFamily: fonts.interSemiBold,
   },
   writeFullReviewLink: {
     marginTop: 12,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: colors.border,
   },
   writeFullReviewText: {
     fontSize: 12.5,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   primaryGreenBtn: {
-    backgroundColor: '#38762B',
-    height: 48,
-    borderRadius: 24,
+    backgroundColor: colors.action,
+    height: 52,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
   },
   primaryGreenBtnText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
   secondaryTextBtn: {
     paddingVertical: 14,
@@ -718,67 +720,68 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   secondaryTextBtnLabel: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
 
   /* 3.12 Full Review */
   pageTitle: {
     fontSize: 22,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginBottom: 4,
   },
   pageSubtitle: {
     fontSize: 13.5,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginBottom: 14,
   },
   recyclerSummaryCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 14,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
     marginBottom: 14,
+    ...shadows.card,
   },
   recyclerThumb: {
     width: 44,
     height: 44,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   recyclerName: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   recyclerPartnerText: {
-    fontSize: 12,
-    color: '#2D6A2E',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.action,
     marginTop: 1,
   },
   recyclerMetaText: {
-    fontSize: 11.5,
-    color: '#64748B',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   bigRatingCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
     marginBottom: 16,
+    ...shadows.card,
   },
   yourRatingLabel: {
     fontSize: 12.5,
-    fontWeight: '600',
-    color: '#64748B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
     marginBottom: 10,
   },
   bigStarsRow: {
@@ -788,13 +791,13 @@ const styles = StyleSheet.create({
   },
   ratingCaptionText: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   sectionLabel: {
     fontSize: 13.5,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
     marginBottom: 8,
   },
   chipsWrapRow: {
@@ -805,42 +808,43 @@ const styles = StyleSheet.create({
   feedbackChip: {
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 18,
-    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
   },
   feedbackChipSelected: {
-    backgroundColor: '#E4F3D8',
-    borderColor: '#2D6A2E',
+    backgroundColor: colors.brandTint,
+    borderColor: colors.action,
     borderWidth: 1.5,
   },
   feedbackChipWarnSelected: {
-    backgroundColor: '#FEF3C7',
-    borderColor: '#D97706',
+    backgroundColor: colors.pendingBg,
+    borderColor: colors.pendingText,
     borderWidth: 1.5,
   },
   feedbackChipText: {
     fontSize: 12.5,
-    fontWeight: '600',
-    color: '#334155',
+    fontFamily: fonts.interSemiBold,
+    color: colors.neutralText,
   },
   feedbackChipTextSelected: {
-    color: '#2D6A2E',
-    fontWeight: '700',
+    color: colors.action,
+    fontFamily: fonts.interSemiBold,
   },
   feedbackChipWarnText: {
-    color: '#92400E',
-    fontWeight: '700',
+    color: colors.pendingText,
+    fontFamily: fonts.interSemiBold,
   },
   commentInput: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     padding: 12,
     fontSize: 13.5,
-    color: '#0F1E12',
+    fontFamily: fonts.interRegular,
+    color: colors.ink,
     minHeight: 78,
     textAlignVertical: 'top',
     marginBottom: 12,
@@ -851,17 +855,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     borderWidth: 1.5,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     borderStyle: 'dashed',
-    borderRadius: 14,
+    borderRadius: 16,
     paddingVertical: 12,
-    backgroundColor: '#FAFDF9',
+    backgroundColor: colors.surfaceSunken,
     marginBottom: 18,
   },
   addPhotoDashedText: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   reportPrivatelyBtn: {
     alignItems: 'center',
@@ -869,8 +873,8 @@ const styles = StyleSheet.create({
   },
   reportPrivatelyText: {
     fontSize: 12.5,
-    fontWeight: '600',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
 
   /* 3.13 Review Submitted Toast */
@@ -878,7 +882,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 14,
     borderWidth: 1.5,
@@ -894,27 +898,27 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#E4F3D8',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   toastTitle: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   toastSub: {
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 1,
   },
   homePreviewCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 16,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
     marginBottom: 12,
+    ...shadows.card,
   },
   homePreviewHeader: {
     flexDirection: 'row',
@@ -923,131 +927,135 @@ const styles = StyleSheet.create({
   },
   homePreviewTag: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   homePreviewTime: {
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   homePreviewTitle: {
     fontSize: 15,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   homePreviewSub: {
-    fontSize: 12.5,
-    color: '#64748B',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginBottom: 10,
   },
   homePreviewEscrowStrip: {
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     padding: 10,
-    borderRadius: 10,
+    borderRadius: 12,
     marginBottom: 12,
   },
   homePreviewEscrowText: {
     fontSize: 12,
-    fontWeight: '600',
-    color: '#1E5D2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.brandDeep,
   },
   viewPickupOutlineBtn: {
     height: 42,
     borderRadius: 21,
     borderWidth: 1.5,
-    borderColor: '#2D6A2E',
+    borderColor: colors.action,
     alignItems: 'center',
     justifyContent: 'center',
   },
   viewPickupOutlineText: {
     fontSize: 13.5,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   homeQuickRowCard: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
     marginBottom: 12,
+    ...shadows.card,
   },
   homeQuickRowTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   homeQuickRowSub: {
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   chevronArrow: {
     fontSize: 20,
-    color: '#94A3B8',
+    fontFamily: fonts.interRegular,
+    color: colors.disabled,
   },
   homeWalletAmount: {
     fontSize: 18,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginTop: 2,
   },
   cashOutGreenLink: {
     fontSize: 13.5,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
 
   /* 3.11 SMS Previews */
   smsScreenContainer: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 20,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 20,
     minHeight: 420,
     justifyContent: 'space-between',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
+    ...shadows.card,
   },
   smsHeader: {
     alignItems: 'center',
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: colors.border,
   },
   smsAvatarCircle: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#64748B',
+    backgroundColor: colors.inkMuted,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 6,
   },
   smsAvatarLetter: {
     fontSize: 18,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontFamily: fonts.manropeBold,
+    color: colors.onAction,
   },
   smsSenderName: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   smsServiceLabel: {
     fontSize: 11,
-    color: '#94A3B8',
+    fontFamily: fonts.interRegular,
+    color: colors.disabled,
   },
   smsTimestamp: {
-    fontSize: 11.5,
-    color: '#94A3B8',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.disabled,
     textAlign: 'center',
     marginVertical: 14,
   },
   smsBubble: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.border,
     borderRadius: 16,
     borderBottomLeftRadius: 4,
     padding: 14,
@@ -1057,21 +1065,23 @@ const styles = StyleSheet.create({
   },
   smsBubbleText: {
     fontSize: 13.5,
-    color: '#0F1E12',
+    fontFamily: fonts.interRegular,
+    color: colors.ink,
     lineHeight: 20,
   },
   smsFooterNote: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 8,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.surfaceSunken,
     padding: 12,
     borderRadius: 12,
     marginTop: 40,
   },
   smsFooterNoteText: {
-    fontSize: 11.5,
-    color: '#64748B',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     lineHeight: 16,
     flex: 1,
   },

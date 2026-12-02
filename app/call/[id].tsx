@@ -23,6 +23,7 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
+import { colors, fonts } from '@/theme';
 
 type CallDemoState = 'G-K01' | 'G-K02' | 'G-K03' | '2.11_ended' | '2.12_missed';
 
@@ -64,7 +65,7 @@ export default function CallScreen() {
     <SafeAreaView
       style={[
         styles.safeArea,
-        { backgroundColor: isGreenFullScreen ? '#1E6B24' : '#FFFFFF' },
+        { backgroundColor: isGreenFullScreen ? colors.action : colors.surface },
       ]}
     >
       {/* Top Demo State Switcher */}
@@ -110,7 +111,7 @@ export default function CallScreen() {
           <View style={styles.topSection}>
             {/* Translucent Privacy Pill */}
             <View style={styles.greenPrivacyPill}>
-              <Lock size={12} color="#E6F4D7" />
+              <Lock size={12} color={colors.brandTint} />
               <Text style={styles.greenPrivacyText}>EcoSmart call · numbers hidden</Text>
             </View>
 
@@ -151,7 +152,7 @@ export default function CallScreen() {
                     onPress={() => setCallState('2.12_missed')}
                     activeOpacity={0.85}
                   >
-                    <PhoneOff size={24} color="#FFFFFF" />
+                    <PhoneOff size={24} color={colors.onAction} />
                   </TouchableOpacity>
                   <Text style={styles.greenControlLabel}>Decline</Text>
                 </View>
@@ -162,7 +163,7 @@ export default function CallScreen() {
                     onPress={() => router.replace(`/chat/${id || 'kubwa-green-hub'}`)}
                     activeOpacity={0.85}
                   >
-                    <MessageSquare size={22} color="#FFFFFF" />
+                    <MessageSquare size={22} color={colors.onAction} />
                   </TouchableOpacity>
                   <Text style={styles.greenControlLabel}>Message</Text>
                 </View>
@@ -173,7 +174,7 @@ export default function CallScreen() {
                     onPress={() => setCallState('G-K02')}
                     activeOpacity={0.85}
                   >
-                    <Phone size={24} color="#1E6B24" />
+                    <Phone size={24} color={colors.action} />
                   </TouchableOpacity>
                   <Text style={styles.greenControlLabel}>Accept</Text>
                 </View>
@@ -192,9 +193,9 @@ export default function CallScreen() {
                     activeOpacity={0.85}
                   >
                     {isMuted ? (
-                      <MicOff size={22} color="#1E6B24" />
+                      <MicOff size={22} color={colors.action} />
                     ) : (
-                      <Mic size={22} color="#FFFFFF" />
+                      <Mic size={22} color={colors.onAction} />
                     )}
                   </TouchableOpacity>
                   <Text style={styles.greenControlLabel}>Mute</Text>
@@ -208,7 +209,7 @@ export default function CallScreen() {
                     }
                     activeOpacity={0.85}
                   >
-                    <PhoneOff size={24} color="#FFFFFF" />
+                    <PhoneOff size={24} color={colors.onAction} />
                   </TouchableOpacity>
                   <Text style={styles.greenControlLabel}>End</Text>
                 </View>
@@ -224,9 +225,9 @@ export default function CallScreen() {
                     activeOpacity={0.85}
                   >
                     {isSpeaker ? (
-                      <Volume2 size={22} color="#1E6B24" />
+                      <Volume2 size={22} color={colors.action} />
                     ) : (
-                      <VolumeX size={22} color="#FFFFFF" />
+                      <VolumeX size={22} color={colors.onAction} />
                     )}
                   </TouchableOpacity>
                   <Text style={styles.greenControlLabel}>Speaker</Text>
@@ -252,7 +253,7 @@ export default function CallScreen() {
               onPress={() => router.back()}
               activeOpacity={0.7}
             >
-              <ArrowLeft size={18} color="#2D6A2E" strokeWidth={2.4} />
+              <ArrowLeft size={18} color={colors.action} strokeWidth={2.4} />
               <Text style={styles.backNavText}>Call</Text>
             </TouchableOpacity>
 
@@ -301,7 +302,7 @@ export default function CallScreen() {
                   onPress={() => setCallState('G-K01')}
                   activeOpacity={0.85}
                 >
-                  <Phone size={16} color="#FFFFFF" />
+                  <Phone size={16} color={colors.onAction} />
                   <Text style={styles.primaryGreenFullBtnText}>Call again</Text>
                 </TouchableOpacity>
 
@@ -310,7 +311,7 @@ export default function CallScreen() {
                   onPress={() => router.replace(`/chat/${id || 'kubwa-green-hub'}`)}
                   activeOpacity={0.75}
                 >
-                  <MessageSquare size={16} color="#0F1E12" />
+                  <MessageSquare size={16} color={colors.ink} />
                   <Text style={styles.secondaryWhiteFullBtnText}>Back to chat</Text>
                 </TouchableOpacity>
               </View>
@@ -321,8 +322,8 @@ export default function CallScreen() {
                   onPress={() => router.replace(`/chat/${id || 'kubwa-green-hub'}`)}
                   activeOpacity={0.75}
                 >
-                  <MessageSquare size={16} color="#2D6A2E" />
-                  <Text style={[styles.secondaryWhiteFullBtnText, { color: '#2D6A2E' }]}>
+                  <MessageSquare size={16} color={colors.action} />
+                  <Text style={[styles.secondaryWhiteFullBtnText, { color: colors.action }]}>
                     Send a message in chat
                   </Text>
                 </TouchableOpacity>
@@ -332,7 +333,7 @@ export default function CallScreen() {
                   onPress={() => setCallState('G-K01')}
                   activeOpacity={0.75}
                 >
-                  <Phone size={15} color="#2D6A2E" />
+                  <Phone size={15} color={colors.action} />
                   <Text style={styles.tryAgainGhostText}>Try again</Text>
                 </TouchableOpacity>
               </View>
@@ -351,7 +352,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   demoBar: {
-    backgroundColor: '#0F1E12',
+    backgroundColor: colors.ink,
     paddingVertical: 8,
     zIndex: 20,
   },
@@ -363,7 +364,7 @@ const styles = StyleSheet.create({
   },
   demoTitle: {
     fontSize: 11.5,
-    fontWeight: '700',
+    fontFamily: fonts.interSemiBold,
     color: '#A7F3D0',
     marginRight: 4,
   },
@@ -378,18 +379,18 @@ const styles = StyleSheet.create({
   },
   demoPillText: {
     fontSize: 11,
-    fontWeight: '600',
-    color: '#E2E8F0',
+    fontFamily: fonts.interSemiBold,
+    color: colors.border,
   },
   demoPillTextActive: {
-    color: '#0F1E12',
-    fontWeight: '800',
+    color: colors.ink,
+    fontFamily: fonts.interSemiBold,
   },
 
   /* Solid Green Full-Screen Styles (Calling, Connected, Incoming) */
   greenContainer: {
     flex: 1,
-    backgroundColor: '#1E6B24',
+    backgroundColor: colors.action,
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 24,
@@ -411,42 +412,44 @@ const styles = StyleSheet.create({
   },
   greenPrivacyText: {
     fontSize: 12,
-    fontWeight: '600',
-    color: '#F0FDF4',
+    fontFamily: fonts.interSemiBold,
+    color: colors.brandTint,
   },
   whiteAvatarCircle: {
     width: 84,
     height: 84,
     borderRadius: 42,
-    backgroundColor: '#E6F4D7',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 18,
   },
   whiteAvatarText: {
     fontSize: 26,
-    fontWeight: '800',
-    color: '#1E6B24',
+    fontFamily: fonts.manropeBold,
+    color: colors.action,
   },
   greenCallerName: {
     fontSize: 22,
-    fontWeight: '800',
-    color: '#FFFFFF',
+    fontFamily: fonts.manropeBold,
+    color: colors.onAction,
     marginBottom: 6,
   },
   greenStatusText: {
-    fontSize: 14,
-    color: '#DCFCE7',
+    fontSize: 15,
+    fontFamily: fonts.interRegular,
+    color: colors.brandTint,
     marginBottom: 8,
   },
   greenTimerText: {
     fontSize: 16,
-    fontWeight: '700',
-    color: '#DCFCE7',
+    fontFamily: fonts.interSemiBold,
+    color: colors.brandTint,
     fontVariant: ['tabular-nums'],
   },
   greenSubHint: {
-    fontSize: 12,
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
     color: 'rgba(255, 255, 255, 0.72)',
   },
   controlsArea: {
@@ -474,24 +477,24 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.18)',
   },
   translucentActiveBtn: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
   },
   redEndBtn: {
-    backgroundColor: '#DC2626',
+    backgroundColor: colors.errorText,
   },
   whiteAcceptBtn: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
   },
   greenControlLabel: {
     fontSize: 12,
-    fontWeight: '600',
-    color: '#F0FDF4',
+    fontFamily: fonts.interSemiBold,
+    color: colors.brandTint,
   },
 
   /* 2.11 Call Ended & 2.12 Call Missed White Screen Styles */
   whiteContainer: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
   },
   whiteScroll: {
     paddingHorizontal: 18,
@@ -506,13 +509,13 @@ const styles = StyleSheet.create({
   },
   backNavText: {
     fontSize: 13.5,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   pageMainTitle: {
     fontSize: 22,
-    fontWeight: '900',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginBottom: 24,
   },
   whiteCenterBlock: {
@@ -522,98 +525,101 @@ const styles = StyleSheet.create({
   lightGreenSquareAvatar: {
     width: 72,
     height: 72,
-    borderRadius: 20,
-    backgroundColor: '#E6F4D7',
+    borderRadius: 16,
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,
   },
   lightGreenSquareText: {
     fontSize: 24,
-    fontWeight: '800',
-    color: '#2D6A2E',
+    fontFamily: fonts.manropeBold,
+    color: colors.action,
   },
   whiteCallerName: {
     fontSize: 18,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginBottom: 4,
   },
   whiteCallerMeta: {
-    fontSize: 12.5,
-    color: '#64748B',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginBottom: 14,
   },
   whiteCallOutcomeText: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#2D6A2E',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
     marginBottom: 4,
   },
   whitePrivacyNote: {
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   pickupContextBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.surfaceSunken,
     borderRadius: 16,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginBottom: 20,
   },
   pickupThumb: {
     width: 44,
     height: 44,
-    borderRadius: 10,
-    backgroundColor: '#E2E8F0',
+    borderRadius: 12,
+    backgroundColor: colors.border,
   },
   pickupContextTitle: {
     fontSize: 13.5,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
     marginBottom: 2,
   },
   pickupContextSub: {
-    fontSize: 11.5,
-    color: '#64748B',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     lineHeight: 16,
   },
   whiteActionsCol: {
     gap: 10,
   },
   primaryGreenFullBtn: {
-    backgroundColor: '#2D6A2E',
+    backgroundColor: colors.action,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    paddingVertical: 15,
-    borderRadius: 26,
+    height: 52,
+    borderRadius: 999,
   },
   primaryGreenFullBtnText: {
-    fontSize: 14.5,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
   secondaryWhiteFullBtn: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1.5,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    paddingVertical: 14,
-    borderRadius: 26,
+    height: 52,
+    borderRadius: 999,
   },
   secondaryWhiteFullBtnText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   tryAgainGhostBtn: {
     flexDirection: 'row',
@@ -623,8 +629,8 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   tryAgainGhostText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
 });

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
+import { colors, fonts, shadows } from '@/theme';
 
 type SystemStateMode = 'empty' | 'loading' | 'offline' | 'error';
 
@@ -70,7 +71,7 @@ export default function RecyclerSystemStatesScreen() {
         {mode === 'empty' && (
           <View style={styles.centerBox}>
             <View style={styles.greenIconCircle}>
-              <Inbox size={30} color="#2E7D32" />
+              <Inbox size={30} color={colors.action} />
             </View>
             <Text style={styles.centerTitle}>No requests yet</Text>
             <Text style={styles.centerSub}>
@@ -109,7 +110,7 @@ export default function RecyclerSystemStatesScreen() {
         {mode === 'offline' && (
           <View style={styles.offlineWrap}>
             <View style={styles.offlineBanner}>
-              <WifiOff size={16} color="#374151" />
+              <WifiOff size={16} color={colors.neutralText} />
               <Text style={styles.offlineBannerText}>
                 You're offline. Showing what was saved at 10:12.
               </Text>
@@ -118,7 +119,7 @@ export default function RecyclerSystemStatesScreen() {
             <View style={styles.savedRequestCard}>
               <Text style={styles.savedTitle}>Musa A. · PET ~3 kg</Text>
               <View style={styles.savedLocRow}>
-                <MapPin size={13} color="#6B7280" />
+                <MapPin size={13} color={colors.inkMuted} />
                 <Text style={styles.savedLocText}>Kubwa · 1.2 km</Text>
               </View>
               <Text style={styles.savedBody}>
@@ -133,7 +134,7 @@ export default function RecyclerSystemStatesScreen() {
         {mode === 'error' && (
           <View style={styles.centerBox}>
             <View style={styles.redIconCircle}>
-              <AlertCircle size={30} color="#DC2626" />
+              <AlertCircle size={30} color={colors.errorText} />
             </View>
             <Text style={styles.centerTitle}>We couldn't load your requests</Text>
             <Text style={styles.centerSub}>
@@ -158,7 +159,7 @@ export default function RecyclerSystemStatesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFCF8',
+    backgroundColor: colors.canvas,
   },
   header: {
     flexDirection: 'row',
@@ -166,22 +167,22 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: colors.border,
   },
   headerTitle: {
     fontSize: 22,
-    fontWeight: '800',
-    color: '#111827',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   bellBtn: {
     padding: 6,
   },
   demoPillsContainer: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: colors.canvas,
     paddingVertical: 8,
   },
   demoPillsScroll: {
@@ -192,18 +193,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: colors.canvas,
   },
   demoPillActive: {
-    backgroundColor: '#2E7D32',
+    backgroundColor: colors.action,
   },
   demoPillText: {
     fontSize: 12,
-    fontWeight: '600',
-    color: '#4B5563',
+    fontFamily: fonts.interSemiBold,
+    color: colors.neutralText,
   },
   demoPillTextActive: {
-    color: '#FFFFFF',
+    color: colors.onAction,
   },
   scrollContent: {
     padding: 16,
@@ -219,7 +220,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: '#E8F5E9',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
@@ -228,20 +229,21 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: '#FEE2E2',
+    backgroundColor: colors.errorBg,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
   },
   centerTitle: {
     fontSize: 19,
-    fontWeight: '800',
-    color: '#111827',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     textAlign: 'center',
   },
   centerSub: {
     fontSize: 13,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
     marginTop: 6,
     lineHeight: 19,
@@ -250,37 +252,37 @@ const styles = StyleSheet.create({
   outlineBtn: {
     width: '100%',
     borderWidth: 1.5,
-    borderColor: '#2E7D32',
-    borderRadius: 24,
-    paddingVertical: 14,
+    borderColor: colors.action,
+    borderRadius: 999,
+    height: 52,
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
   },
   outlineBtnText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#2E7D32',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   solidGreenBtn: {
     width: '100%',
-    backgroundColor: '#2E7D32',
-    borderRadius: 24,
-    paddingVertical: 14,
+    backgroundColor: colors.action,
+    borderRadius: 999,
+    height: 52,
     alignItems: 'center',
   },
   solidGreenBtnText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
   loadingWrap: {
     gap: 14,
   },
   skeletonCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#F3F4F6',
+    borderColor: colors.canvas,
     padding: 16,
     gap: 12,
   },
@@ -292,35 +294,36 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: colors.border,
   },
   skeletonLineMedium: {
     width: '55%',
     height: 12,
     borderRadius: 6,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: colors.border,
   },
   skeletonLineShort: {
     width: '35%',
     height: 10,
     borderRadius: 5,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: colors.border,
   },
   skeletonLineLong: {
     width: '45%',
     height: 12,
     borderRadius: 6,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: colors.border,
   },
   skeletonBtnBlock: {
     width: '100%',
     height: 42,
     borderRadius: 21,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: colors.canvas,
   },
   loadingCaption: {
-    fontSize: 12,
-    color: '#6B7280',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
     marginTop: 4,
   },
@@ -335,20 +338,19 @@ const styles = StyleSheet.create({
   },
   offlineBannerText: {
     fontSize: 13,
-    color: '#111827',
-    fontWeight: '500',
+    color: colors.ink,
+    fontFamily: fonts.interMedium,
   },
   savedRequestCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 16,
+    ...shadows.card,
   },
   savedTitle: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#111827',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   savedLocRow: {
     flexDirection: 'row',
@@ -357,12 +359,14 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   savedLocText: {
-    fontSize: 12,
-    color: '#6B7280',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   savedBody: {
-    fontSize: 12,
-    color: '#6B7280',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 8,
     lineHeight: 18,
   },

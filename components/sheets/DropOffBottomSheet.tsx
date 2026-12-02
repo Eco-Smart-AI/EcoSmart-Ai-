@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { MapPin, Package, X, Check, Clock, Calendar } from 'lucide-react-native';
 import { Recycler } from '../../types/recycler';
+import { colors, fonts } from '@/theme';
 
 interface Props {
   visible: boolean;
@@ -59,14 +60,14 @@ export const DropOffBottomSheet: React.FC<Props> = ({
               </Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <X size={20} color="#64748B" />
+              <X size={20} color={colors.inkMuted} />
             </TouchableOpacity>
           </View>
 
           {/* Recycler summary box */}
           <View style={styles.yardInfoCard}>
             <View style={styles.yardInfoRow}>
-              <Package size={16} color="#2D6A2E" />
+              <Package size={16} color={colors.action} />
               <Text style={styles.itemBold}>PET bottles · ~{weightKg} kg</Text>
               <Text style={styles.itemPayout}>
                 ₦{recycler.rates.pet}/kg · about ₦{estimatedPay}
@@ -76,7 +77,7 @@ export const DropOffBottomSheet: React.FC<Props> = ({
             <View style={styles.divider} />
 
             <View style={styles.yardInfoRow}>
-              <MapPin size={16} color="#64748B" />
+              <MapPin size={16} color={colors.inkMuted} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.yardAddress}>{recycler.address}</Text>
                 <Text style={styles.yardHours}>
@@ -150,7 +151,7 @@ export const DropOffBottomSheet: React.FC<Props> = ({
 
           {/* Payout guarantee note */}
           <View style={styles.guaranteeBox}>
-            <Clock size={13} color="#2D6A2E" />
+            <Clock size={13} color={colors.action} />
             <Text style={styles.guaranteeText}>
               When they accept, they set aside about ₦{estimatedPay} for you. You're paid at the yard after they weigh it and you give your code.
             </Text>
@@ -165,7 +166,7 @@ export const DropOffBottomSheet: React.FC<Props> = ({
           >
             {submitted ? (
               <View style={styles.btnRow}>
-                <Check size={18} color="#FFFFFF" strokeWidth={3} />
+                <Check size={18} color={colors.onAction} strokeWidth={3} />
                 <Text style={styles.actionBtnText}>Drop-off request booked!</Text>
               </View>
             ) : (
@@ -185,7 +186,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   sheet: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     paddingHorizontal: 20,
@@ -196,7 +197,7 @@ const styles = StyleSheet.create({
   handle: {
     width: 40,
     height: 4,
-    backgroundColor: '#CBD5E1',
+    backgroundColor: colors.border,
     borderRadius: 2,
     alignSelf: 'center',
     marginBottom: 12,
@@ -209,12 +210,13 @@ const styles = StyleSheet.create({
   },
   sheetTitle: {
     fontSize: 18,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   sheetSub: {
     fontSize: 13,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 4,
     lineHeight: 18,
   },
@@ -222,11 +224,11 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   yardInfoCard: {
-    backgroundColor: '#F8FAFC',
-    borderRadius: 14,
+    backgroundColor: colors.surfaceSunken,
+    borderRadius: 16,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginBottom: 16,
   },
   yardInfoRow: {
@@ -236,34 +238,35 @@ const styles = StyleSheet.create({
   },
   itemBold: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   itemPayout: {
     fontSize: 12,
-    color: '#2D6A2E',
-    fontWeight: '700',
+    color: colors.action,
+    fontFamily: fonts.interSemiBold,
     marginLeft: 'auto',
   },
   yardAddress: {
     fontSize: 13,
-    fontWeight: '600',
-    color: '#1E293B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   yardHours: {
     fontSize: 11,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   divider: {
     height: 1,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: colors.border,
     marginVertical: 10,
   },
   sectionLabel: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
     marginBottom: 8,
   },
   optionsRow: {
@@ -274,76 +277,77 @@ const styles = StyleSheet.create({
   dayBtn: {
     flex: 1,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: 12,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
   },
   dayBtnActive: {
-    borderColor: '#0F1E12',
-    backgroundColor: '#0F1E12',
+    borderColor: colors.ink,
+    backgroundColor: colors.ink,
   },
   dayBtnText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   dayBtnTextActive: {
-    color: '#FFFFFF',
+    color: colors.onAction,
   },
   slotBtn: {
     flex: 1,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: 12,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
   },
   slotBtnActive: {
-    borderColor: '#0F1E12',
-    backgroundColor: '#0F1E12',
+    borderColor: colors.ink,
+    backgroundColor: colors.ink,
   },
   slotBtnText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   slotBtnTextActive: {
-    color: '#FFFFFF',
+    color: colors.onAction,
   },
   guaranteeBox: {
-    backgroundColor: '#F1F8EE',
+    backgroundColor: colors.brandWash,
     padding: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#DCF0D5',
+    borderColor: colors.brandTint,
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 8,
     marginBottom: 18,
   },
   guaranteeText: {
-    fontSize: 11.5,
-    color: '#2D6A2E',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.action,
     flex: 1,
     lineHeight: 16,
   },
   actionBtn: {
-    backgroundColor: '#0F1E12',
+    backgroundColor: colors.ink,
     paddingVertical: 15,
-    borderRadius: 14,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },
   actionBtnSuccess: {
-    backgroundColor: '#15803D',
+    backgroundColor: colors.action,
   },
   actionBtnText: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '800',
+    color: colors.onAction,
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
   },
   btnRow: {
     flexDirection: 'row',

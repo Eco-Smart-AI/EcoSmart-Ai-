@@ -15,6 +15,7 @@ import { Key, Check } from 'lucide-react-native';
 import { TopGreenWave } from '../components/common/TopGreenWave';
 import { AppHeader } from '../components/common/AppHeader';
 import { LanguageBottomSheet } from '../components/sheets/LanguageBottomSheet';
+import { colors, fonts } from '@/theme';
 
 export default function ResetCodeScreen() {
   const router = useRouter();
@@ -63,7 +64,7 @@ export default function ResetCodeScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <AppHeader
-        showBack={true}
+        showBack={false}
         onOpenLanguage={() => setLangSheetVisible(true)}
       />
 
@@ -75,7 +76,7 @@ export default function ResetCodeScreen() {
         {/* Code sent banner */}
         <View style={styles.bannerContainer}>
           <View style={styles.successBanner}>
-            <Check size={16} color="#15803D" strokeWidth={2.5} />
+            <Check size={16} color={colors.action} strokeWidth={2.5} />
             <Text style={styles.successBannerText}>
               {t('resetCode.codeSent', { phone: target })}
             </Text>
@@ -85,7 +86,7 @@ export default function ResetCodeScreen() {
         {/* Key Icon Badge */}
         <View style={styles.iconCircleWrapper}>
           <View style={styles.iconCircle}>
-            <Key size={28} color="#2D6A2E" />
+            <Key size={28} color={colors.action} />
           </View>
         </View>
 
@@ -164,71 +165,72 @@ export default function ResetCodeScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#FFFFFF', position: 'relative' },
+  safeArea: { flex: 1, backgroundColor: colors.surface, position: 'relative' },
   scrollContent: { paddingBottom: 40, paddingHorizontal: 20, alignItems: 'center' },
   bannerContainer: { width: '100%', marginTop: 10, marginBottom: 20 },
   successBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     paddingVertical: 12,
     paddingHorizontal: 16,
-    borderRadius: 14,
+    borderRadius: 16,
     gap: 8,
   },
-  successBannerText: { fontSize: 14, fontWeight: '700', color: '#15803D' },
+  successBannerText: { fontSize: 15, fontFamily: fonts.interSemiBold, color: colors.action },
   iconCircleWrapper: { marginBottom: 16 },
   iconCircle: {
     width: 68,
     height: 68,
     borderRadius: 34,
-    backgroundColor: '#E8F5E9',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   headingSection: { alignItems: 'center', marginBottom: 28 },
-  title: { fontSize: 26, fontWeight: '800', color: '#0F1E12', textAlign: 'center', marginBottom: 8 },
-  subtitle: { fontSize: 14, color: '#475569', textAlign: 'center', lineHeight: 20, paddingHorizontal: 10 },
+  title: { fontSize: 22,
+    lineHeight: 28, fontFamily: fonts.manropeBold, color: colors.brandDeep, textAlign: 'center', marginBottom: 8 },
+  subtitle: { fontSize: 15, fontFamily: fonts.interRegular, color: colors.inkMuted, textAlign: 'center', lineHeight: 20, paddingHorizontal: 10 },
   otpRow: { flexDirection: 'row', justifyContent: 'center', gap: 8, width: '100%', marginBottom: 24 },
   otpBox: {
     width: 48,
     height: 58,
-    borderRadius: 14,
+    borderRadius: 16,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  otpBoxFilled: { borderColor: '#CBD5E1' },
-  otpInput: { fontSize: 22, fontWeight: '800', color: '#0F1E12', textAlign: 'center', width: '100%', height: '100%' },
+  otpBoxFilled: { borderColor: colors.border },
+  otpInput: { fontSize: 22, fontFamily: fonts.manropeBold, color: colors.ink, textAlign: 'center', width: '100%', height: '100%' },
   verifyBtn: {
     width: '100%',
     height: 52,
     borderRadius: 26,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.surfaceSunken,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 24,
   },
   verifyBtnActive: {
-    backgroundColor: '#2D6A2E',
-    borderColor: '#2D6A2E',
-    shadowColor: '#2D6A2E',
+    backgroundColor: colors.action,
+    borderColor: colors.action,
+    shadowColor: colors.action,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 8,
     elevation: 3,
   },
-  verifyBtnText: { fontSize: 16, fontWeight: '700', color: '#94A3B8' },
-  verifyBtnTextActive: { color: '#FFFFFF' },
+  verifyBtnText: { fontSize: 16, fontFamily: fonts.interSemiBold, color: colors.disabled },
+  verifyBtnTextActive: { color: colors.onAction },
   bottomActions: { alignItems: 'center', gap: 14 },
   resendRow: { flexDirection: 'row', alignItems: 'center' },
-  didntGetText: { fontSize: 14, color: '#64748B' },
-  resendLinkText: { fontSize: 14, fontWeight: '700', color: '#2D6A2E' },
-  timerText: { fontSize: 14, color: '#64748B' },
+  didntGetText: { fontSize: 15, fontFamily: fonts.interRegular, color: colors.inkMuted },
+  resendLinkText: { fontSize: 15, fontFamily: fonts.interSemiBold, color: colors.action },
+  timerText: { fontSize: 15, fontFamily: fonts.interRegular, color: colors.inkMuted },
   callLinkBtn: { paddingVertical: 6 },
-  callLinkText: { fontSize: 14, fontWeight: '700', color: '#2D6A2E' },
+  callLinkText: { fontSize: 15, fontFamily: fonts.interSemiBold, color: colors.action },
 });

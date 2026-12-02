@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { Home, RefreshCw, ChevronRight } from 'lucide-react-native';
+import { Home, Recycle, ChevronRight } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
+import { colors, type, radius } from '@/theme';
 
 interface Props {
   onSelectRole: (role: 'household' | 'recycler') => void;
@@ -21,13 +22,13 @@ export const AudienceCards: React.FC<Props> = ({ onSelectRole }) => {
         activeOpacity={0.75}
       >
         <View style={styles.iconBoxGreenLight}>
-          <Home size={22} color="#2D6A2E" />
+          <Home size={22} color={colors.action} />
         </View>
         <View style={styles.content}>
           <Text style={styles.title}>{t('landing.audience.householdsTitle')}</Text>
           <Text style={styles.sub}>{t('landing.audience.householdsSub')}</Text>
         </View>
-        <ChevronRight size={20} color="#94A3B8" />
+        <ChevronRight size={20} color={colors.inkMuted} />
       </TouchableOpacity>
 
       {/* For Recyclers Card */}
@@ -37,70 +38,66 @@ export const AudienceCards: React.FC<Props> = ({ onSelectRole }) => {
         activeOpacity={0.75}
       >
         <View style={styles.iconBoxGreenDark}>
-          <RefreshCw size={20} color="#FFFFFF" />
+          <Recycle size={22} color={colors.onAction} />
         </View>
         <View style={styles.content}>
           <Text style={styles.title}>{t('landing.audience.recyclersTitle')}</Text>
           <Text style={styles.sub}>{t('landing.audience.recyclersSub')}</Text>
         </View>
-        <ChevronRight size={20} color="#94A3B8" />
+        <ChevronRight size={20} color={colors.inkMuted} />
       </TouchableOpacity>
     </View>
   );
 };
 
+// Figma: S-01 → "Built for everyone".
 const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 20,
-    marginVertical: 14,
+    paddingVertical: 24,
+    gap: 16,
   },
   sectionTitle: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: '#0F1E12',
-    marginBottom: 14,
-    letterSpacing: -0.3,
+    ...type.title2,
+    color: colors.ink,
+    textAlign: 'center',
   },
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    gap: 14,
     padding: 16,
-    borderRadius: 18,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    marginBottom: 12,
+    borderColor: colors.border,
+    borderRadius: radius.card,
   },
   iconBoxGreenLight: {
-    width: 46,
-    height: 46,
-    borderRadius: 14,
-    backgroundColor: '#E8F5E9',
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   iconBoxGreenDark: {
-    width: 46,
-    height: 46,
-    borderRadius: 14,
-    backgroundColor: '#2D6A2E',
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.action,
     alignItems: 'center',
     justifyContent: 'center',
   },
   content: {
     flex: 1,
-    marginLeft: 14,
-    marginRight: 8,
+    gap: 2,
   },
   title: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#0F1E12',
+    ...type.bodyStrong,
+    color: colors.ink,
   },
   sub: {
-    fontSize: 13,
-    color: '#64748B',
-    marginTop: 2,
-    lineHeight: 18,
+    ...type.small,
+    color: colors.inkMuted,
   },
 });

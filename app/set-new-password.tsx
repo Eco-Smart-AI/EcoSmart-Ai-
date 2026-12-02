@@ -15,6 +15,7 @@ import { Lock, Eye, EyeOff, Check } from 'lucide-react-native';
 import { TopGreenWave } from '../components/common/TopGreenWave';
 import { AppHeader } from '../components/common/AppHeader';
 import { LanguageBottomSheet } from '../components/sheets/LanguageBottomSheet';
+import { colors, fonts } from '@/theme';
 
 export default function SetNewPasswordScreen() {
   const router = useRouter();
@@ -40,7 +41,7 @@ export default function SetNewPasswordScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <AppHeader
-        showBack={true}
+        showBack={false}
         onOpenLanguage={() => setLangSheetVisible(true)}
       />
 
@@ -52,7 +53,7 @@ export default function SetNewPasswordScreen() {
         {/* Lock Icon */}
         <View style={styles.iconCircleWrapper}>
           <View style={styles.iconCircle}>
-            <Lock size={28} color="#2D6A2E" />
+            <Lock size={28} color={colors.action} />
           </View>
         </View>
 
@@ -68,11 +69,11 @@ export default function SetNewPasswordScreen() {
           <View style={styles.inputGroup}>
             <Text style={styles.inputLabel}>{t('setNewPassword.newPassword')}</Text>
             <View style={styles.inputBoxActive}>
-              <Lock size={18} color="#94A3B8" />
+              <Lock size={18} color={colors.disabled} />
               <TextInput
                 style={styles.textInput}
                 placeholder="Enter new password"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor={colors.disabled}
                 secureTextEntry={!showPassword}
                 value={password}
                 onChangeText={setPassword}
@@ -82,9 +83,9 @@ export default function SetNewPasswordScreen() {
                 activeOpacity={0.7}
               >
                 {showPassword ? (
-                  <EyeOff size={18} color="#64748B" />
+                  <EyeOff size={18} color={colors.inkMuted} />
                 ) : (
-                  <Eye size={18} color="#64748B" />
+                  <Eye size={18} color={colors.inkMuted} />
                 )}
               </TouchableOpacity>
             </View>
@@ -103,21 +104,21 @@ export default function SetNewPasswordScreen() {
           {/* Requirements list */}
           <View style={styles.reqList}>
             <View style={styles.reqItem}>
-              <Check size={14} color={hasMinLength ? '#15803D' : '#94A3B8'} strokeWidth={2.5} />
+              <Check size={14} color={hasMinLength ? colors.action : colors.disabled} strokeWidth={2.5} />
               <Text style={[styles.reqText, hasMinLength && styles.reqTextActive]}>
                 {t('setNewPassword.req1')}
               </Text>
             </View>
 
             <View style={styles.reqItem}>
-              <Check size={14} color={hasCapital ? '#15803D' : '#94A3B8'} strokeWidth={2.5} />
+              <Check size={14} color={hasCapital ? colors.action : colors.disabled} strokeWidth={2.5} />
               <Text style={[styles.reqText, hasCapital && styles.reqTextActive]}>
                 {t('setNewPassword.req2')}
               </Text>
             </View>
 
             <View style={styles.reqItem}>
-              <Check size={14} color={hasNumberOrSymbol ? '#15803D' : '#94A3B8'} strokeWidth={2.5} />
+              <Check size={14} color={hasNumberOrSymbol ? colors.action : colors.disabled} strokeWidth={2.5} />
               <Text style={[styles.reqText, hasNumberOrSymbol && styles.reqTextActive]}>
                 {t('setNewPassword.req3')}
               </Text>
@@ -128,17 +129,17 @@ export default function SetNewPasswordScreen() {
           <View style={styles.inputGroup}>
             <Text style={styles.inputLabel}>{t('setNewPassword.confirmNewPassword')}</Text>
             <View style={styles.inputBox}>
-              <Lock size={18} color="#94A3B8" />
+              <Lock size={18} color={colors.disabled} />
               <TextInput
                 style={styles.textInput}
                 placeholder="Confirm new password"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor={colors.disabled}
                 secureTextEntry={!showConfirmPassword}
                 value={confirmPassword}
                 onChangeText={setConfirmPassword}
               />
               {passwordsMatch && (
-                <Check size={18} color="#15803D" strokeWidth={2.5} />
+                <Check size={18} color={colors.action} strokeWidth={2.5} />
               )}
             </View>
           </View>
@@ -163,79 +164,76 @@ export default function SetNewPasswordScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#FFFFFF', position: 'relative' },
+  safeArea: { flex: 1, backgroundColor: colors.surface, position: 'relative' },
   scrollContent: { paddingBottom: 40, alignItems: 'center' },
   iconCircleWrapper: { marginTop: 10, marginBottom: 16 },
   iconCircle: {
     width: 66,
     height: 66,
     borderRadius: 33,
-    backgroundColor: '#E8F5E9',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   headingSection: { alignItems: 'center', paddingHorizontal: 20, marginBottom: 20 },
-  mainTitle: { fontSize: 26, fontWeight: '800', color: '#133E1A', textAlign: 'center', marginBottom: 6 },
-  subTitle: { fontSize: 15, color: '#64748B', textAlign: 'center' },
+  mainTitle: { fontSize: 22,
+    lineHeight: 28, fontFamily: fonts.manropeBold, color: colors.brandDeep, textAlign: 'center', marginBottom: 6 },
+  subTitle: { fontSize: 15, fontFamily: fonts.interRegular, color: colors.inkMuted, textAlign: 'center' },
   formCard: {
-    width: '90%',
-    padding: 22,
+    alignSelf: 'stretch',
+    marginHorizontal: 20,
+    padding: 16,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#FFFFFF',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.04,
-    shadowRadius: 10,
-    elevation: 2,
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceSunken,
   },
   inputGroup: { marginBottom: 14 },
-  inputLabel: { fontSize: 14, fontWeight: '700', color: '#0F1E12', marginBottom: 8 },
+  inputLabel: { fontSize: 15, fontFamily: fonts.interSemiBold, color: colors.ink, marginBottom: 8 },
   inputBoxActive: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1.5,
-    borderColor: '#2D6A2E',
-    borderRadius: 14,
+    borderColor: colors.action,
+    borderRadius: 12,
     paddingHorizontal: 14,
     height: 52,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     gap: 10,
   },
   inputBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1.2,
-    borderColor: '#E2E8F0',
-    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 12,
     paddingHorizontal: 14,
     height: 52,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     gap: 10,
   },
-  textInput: { flex: 1, fontSize: 15, color: '#0F1E12', height: '100%' },
+  textInput: { flex: 1, fontSize: 16, fontFamily: fonts.interRegular, color: colors.ink, height: '100%' },
   strengthRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
   strengthBars: { flexDirection: 'row', gap: 6, flex: 1, marginRight: 12 },
-  strengthBar: { flex: 1, height: 4, borderRadius: 2, backgroundColor: '#E2E8F0' },
-  strengthBarActive: { backgroundColor: '#2D6A2E' },
-  strengthLabel: { fontSize: 12, fontWeight: '700', color: '#15803D' },
+  strengthBar: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.border },
+  strengthBarActive: { backgroundColor: colors.action },
+  strengthLabel: { fontSize: 12, fontFamily: fonts.interSemiBold, color: colors.action },
   reqList: { gap: 8, marginBottom: 20 },
   reqItem: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  reqText: { fontSize: 13, color: '#64748B' },
-  reqTextActive: { color: '#15803D', fontWeight: '500' },
+  reqText: { fontSize: 13, fontFamily: fonts.interRegular, color: colors.inkMuted },
+  reqTextActive: { color: colors.action, fontFamily: fonts.interMedium },
   saveBtn: {
-    backgroundColor: '#2D6A2E',
+    backgroundColor: colors.action,
     height: 52,
     borderRadius: 26,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 10,
-    shadowColor: '#2D6A2E',
+    shadowColor: colors.action,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 8,
     elevation: 3,
   },
-  saveBtnText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
+  saveBtnText: { color: colors.onAction, fontSize: 16, fontFamily: fonts.interSemiBold,},
 });

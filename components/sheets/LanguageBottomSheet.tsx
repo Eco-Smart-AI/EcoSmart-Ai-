@@ -8,6 +8,7 @@ import {
   Pressable,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { colors, fonts } from '@/theme';
 
 export interface LanguageOption {
   code: 'en' | 'pcm' | 'ha' | 'yo' | 'ig';
@@ -91,7 +92,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   sheetContainer: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     paddingHorizontal: 24,
@@ -101,20 +102,21 @@ const styles = StyleSheet.create({
   dragHandle: {
     width: 44,
     height: 5,
-    backgroundColor: '#CBD5E1',
+    backgroundColor: colors.border,
     borderRadius: 3,
     alignSelf: 'center',
     marginBottom: 20,
   },
   sheetTitle: {
     fontSize: 22,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginBottom: 6,
   },
   sheetSubtitle: {
-    fontSize: 14,
-    color: '#64748B',
+    fontSize: 15,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginBottom: 20,
   },
   list: {
@@ -126,45 +128,45 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: colors.border,
   },
   optionLabel: {
     fontSize: 17,
-    color: '#1E293B',
-    fontWeight: '500',
+    color: colors.ink,
+    fontFamily: fonts.interMedium,
   },
   optionLabelActive: {
-    color: '#0F1E12',
-    fontWeight: '700',
+    color: colors.ink,
+    fontFamily: fonts.interSemiBold,
   },
   radioCircle: {
     width: 24,
     height: 24,
     borderRadius: 12,
     borderWidth: 2,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   radioCircleActive: {
-    borderColor: '#2D6A2E',
+    borderColor: colors.action,
   },
   radioDot: {
     width: 12,
     height: 12,
     borderRadius: 6,
-    backgroundColor: '#2D6A2E',
+    backgroundColor: colors.action,
   },
   doneButton: {
-    backgroundColor: '#2D6A2E',
+    backgroundColor: colors.action,
     height: 54,
     borderRadius: 27,
     alignItems: 'center',
     justifyContent: 'center',
   },
   doneButtonText: {
-    color: '#FFFFFF',
+    color: colors.onAction,
     fontSize: 16,
-    fontWeight: '700',
+    fontFamily: fonts.interSemiBold,
   },
 });

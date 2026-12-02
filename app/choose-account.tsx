@@ -15,6 +15,7 @@ import { Home, RefreshCw, ArrowRight, Check, Lock, ShieldCheck } from 'lucide-re
 import { TopGreenWave } from '../components/common/TopGreenWave';
 import { AppHeader } from '../components/common/AppHeader';
 import { LanguageBottomSheet } from '../components/sheets/LanguageBottomSheet';
+import { colors, fonts } from '@/theme';
 
 export default function ChooseAccountScreen() {
   const router = useRouter();
@@ -36,7 +37,7 @@ export default function ChooseAccountScreen() {
     <SafeAreaView style={styles.safeArea}>
       {/* Header with White Bar & Small Green Wave Strip */}
       <AppHeader
-        showBack={true}
+        showBack={false}
         onOpenLanguage={() => setLangSheetVisible(true)}
       />
 
@@ -75,14 +76,14 @@ export default function ChooseAccountScreen() {
             activeOpacity={0.8}
           >
             <View style={styles.roleIconCircle}>
-              <Home size={24} color="#2D6A2E" />
+              <Home size={24} color={colors.action} />
             </View>
             <View style={styles.roleInfo}>
               <Text style={styles.roleTitle}>{t('chooseAccount.householdTitle')}</Text>
               <Text style={styles.roleDesc}>{t('chooseAccount.householdDesc')}</Text>
             </View>
             <View style={styles.arrowCircle}>
-              <ArrowRight size={18} color="#64748B" />
+              <ArrowRight size={18} color={colors.inkMuted} />
             </View>
           </TouchableOpacity>
 
@@ -93,14 +94,14 @@ export default function ChooseAccountScreen() {
             activeOpacity={0.8}
           >
             <View style={styles.roleIconCircle}>
-              <RefreshCw size={22} color="#2D6A2E" />
+              <RefreshCw size={22} color={colors.action} />
             </View>
             <View style={styles.roleInfo}>
               <Text style={styles.roleTitle}>{t('chooseAccount.recyclerTitle')}</Text>
               <Text style={styles.roleDesc}>{t('chooseAccount.recyclerDesc')}</Text>
             </View>
             <View style={styles.arrowCircle}>
-              <ArrowRight size={18} color="#64748B" />
+              <ArrowRight size={18} color={colors.inkMuted} />
             </View>
           </TouchableOpacity>
         </View>
@@ -118,15 +119,15 @@ export default function ChooseAccountScreen() {
         {/* Bottom Trust Indicators */}
         <View style={styles.trustBar}>
           <View style={styles.trustItem}>
-            <Check size={14} color="#2D6A2E" strokeWidth={2.5} />
+            <Check size={14} color={colors.action} strokeWidth={2.5} />
             <Text style={styles.trustText}>{t('chooseAccount.freeToJoin')}</Text>
           </View>
           <View style={styles.trustItem}>
-            <Lock size={13} color="#2D6A2E" strokeWidth={2.5} />
+            <Lock size={13} color={colors.action} strokeWidth={2.5} />
             <Text style={styles.trustText}>{t('chooseAccount.moneyProtected')}</Text>
           </View>
           <View style={styles.trustItem}>
-            <ShieldCheck size={14} color="#2D6A2E" strokeWidth={2.5} />
+            <ShieldCheck size={14} color={colors.action} strokeWidth={2.5} />
             <Text style={styles.trustText}>{t('chooseAccount.verifiedRecyclers')}</Text>
           </View>
         </View>
@@ -144,7 +145,7 @@ export default function ChooseAccountScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     position: 'relative',
   },
   scrollContent: {
@@ -154,7 +155,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 195,
     overflow: 'hidden',
-    backgroundColor: '#EEF7F0',
+    backgroundColor: colors.brandTint,
     borderBottomLeftRadius: 36,
     borderBottomRightRadius: 36,
   },
@@ -168,16 +169,18 @@ const styles = StyleSheet.create({
     marginTop: 22,
   },
   mainTitle: {
-    fontSize: 27,
-    fontWeight: '800',
-    color: '#153D1A',
+    fontSize: 28,
+    lineHeight: 34,
+    fontFamily: fonts.manropeBold,
+    color: colors.brandDeep,
     textAlign: 'center',
     letterSpacing: -0.5,
     marginBottom: 6,
   },
   subTitle: {
     fontSize: 15,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
     lineHeight: 22,
   },
@@ -191,12 +194,12 @@ const styles = StyleSheet.create({
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: colors.border,
   },
   dividerBadgeText: {
     fontSize: 13,
-    fontWeight: '600',
-    color: '#153D1A',
+    fontFamily: fonts.interSemiBold,
+    color: colors.brandDeep,
   },
   cardsContainer: {
     paddingHorizontal: 20,
@@ -205,11 +208,11 @@ const styles = StyleSheet.create({
   roleCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     padding: 18,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.05,
@@ -220,7 +223,7 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: '#EBF6ED',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -231,20 +234,21 @@ const styles = StyleSheet.create({
   },
   roleTitle: {
     fontSize: 18,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginBottom: 3,
   },
   roleDesc: {
     fontSize: 13,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     lineHeight: 18,
   },
   arrowCircle: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -257,12 +261,13 @@ const styles = StyleSheet.create({
   },
   signInPromptText: {
     fontSize: 15,
-    color: '#475569',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   signInLinkText: {
     fontSize: 15,
-    fontWeight: '800',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   trustBar: {
     flexDirection: 'row',
@@ -280,7 +285,7 @@ const styles = StyleSheet.create({
   },
   trustText: {
     fontSize: 12,
-    color: '#475569',
-    fontWeight: '600',
+    color: colors.inkMuted,
+    fontFamily: fonts.interSemiBold,
   },
 });

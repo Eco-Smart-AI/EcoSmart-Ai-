@@ -18,6 +18,7 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
+import { colors, fonts, shadows } from '@/theme';
 
 export default function RecyclerNotificationsScreen() {
   const router = useRouter();
@@ -36,7 +37,7 @@ export default function RecyclerNotificationsScreen() {
           onPress={() => router.push('/recycler/home' as any)}
           style={styles.backBtn}
         >
-          <ArrowLeft size={20} color="#1F2937" />
+          <ArrowLeft size={22} color={colors.ink} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Notifications</Text>
       </View>
@@ -50,8 +51,8 @@ export default function RecyclerNotificationsScreen() {
           style={styles.notifCard}
           onPress={() => router.push('/recycler/pickup' as any)}
         >
-          <View style={[styles.notifIconWrap, { backgroundColor: '#E8F5E9' }]}>
-            <Package size={20} color="#2E7D32" />
+          <View style={[styles.notifIconWrap, { backgroundColor: colors.brandTint }]}>
+            <Package size={20} color={colors.action} />
           </View>
           <View style={styles.notifInfo}>
             <View style={styles.notifTitleRow}>
@@ -86,8 +87,8 @@ export default function RecyclerNotificationsScreen() {
           style={styles.notifCard}
           onPress={() => router.push('/recycler/pickup' as any)}
         >
-          <View style={[styles.notifIconWrap, { backgroundColor: '#FEF3C7' }]}>
-            <Wallet size={20} color="#D97706" />
+          <View style={[styles.notifIconWrap, { backgroundColor: colors.pendingBg }]}>
+            <Wallet size={20} color={colors.pendingText} />
           </View>
           <View style={styles.notifInfo}>
             <Text style={styles.notifTitle}>₦66 returned to your wallet</Text>
@@ -101,8 +102,8 @@ export default function RecyclerNotificationsScreen() {
 
         {/* Item 4: You're verified */}
         <View style={styles.notifCard}>
-          <View style={[styles.notifIconWrap, { backgroundColor: '#E8F5E9' }]}>
-            <ShieldCheck size={20} color="#2E7D32" />
+          <View style={[styles.notifIconWrap, { backgroundColor: colors.brandTint }]}>
+            <ShieldCheck size={20} color={colors.action} />
           </View>
           <View style={styles.notifInfo}>
             <Text style={styles.notifTitle}>You're verified</Text>
@@ -113,8 +114,8 @@ export default function RecyclerNotificationsScreen() {
 
         {/* Item 5: Amaka O. rated you 5 stars */}
         <View style={styles.notifCard}>
-          <View style={[styles.notifIconWrap, { backgroundColor: '#FEF3C7' }]}>
-            <Star size={20} color="#EAB308" fill="#EAB308" />
+          <View style={[styles.notifIconWrap, { backgroundColor: colors.pendingBg }]}>
+            <Star size={20} color={colors.rating} fill={colors.rating} />
           </View>
           <View style={styles.notifInfo}>
             <Text style={styles.notifTitle}>Amaka O. rated you 5 stars</Text>
@@ -133,25 +134,28 @@ export default function RecyclerNotificationsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFCF8',
+    backgroundColor: colors.canvas,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    gap: 2,
+    height: 48,
+    paddingLeft: 4,
+    paddingRight: 16,
   },
   backBtn: {
-    padding: 6,
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerTitle: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: '#111827',
-    marginLeft: 12,
+    fontFamily: fonts.interSemiBold,
+    fontSize: 15,
+    lineHeight: 22,
+    color: colors.ink,
+    flex: 1,
   },
   scrollContent: {
     padding: 16,
@@ -159,20 +163,19 @@ const styles = StyleSheet.create({
   },
   sectionHeader: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#6B7280',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
     marginBottom: 10,
     letterSpacing: 0.5,
   },
   notifCard: {
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
     padding: 14,
     marginBottom: 10,
     alignItems: 'center',
+    ...shadows.card,
   },
   notifIconWrap: {
     width: 44,
@@ -191,24 +194,26 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   notifTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#111827',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   greenUnreadDot: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#2E7D32',
+    backgroundColor: colors.action,
   },
   notifBody: {
     fontSize: 13,
-    color: '#4B5563',
+    fontFamily: fonts.interRegular,
+    color: colors.neutralText,
     marginTop: 2,
   },
   notifTime: {
     fontSize: 11,
-    color: '#9CA3AF',
+    fontFamily: fonts.interRegular,
+    color: colors.disabled,
     marginTop: 4,
   },
 });

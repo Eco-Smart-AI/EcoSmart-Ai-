@@ -23,6 +23,7 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
+import { colors, fonts } from '@/theme';
 
 type ScanDemoStep = 'permission' | 'aiming' | 'locked' | 'analyzing';
 
@@ -47,7 +48,7 @@ export default function ScanScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <AppHeader showBack={true} rightAction="bell" />
+      <AppHeader showBack title="Scan" rightAction="bell" />
 
       {/* Demo Switcher */}
       <View style={styles.demoBar}>
@@ -102,7 +103,7 @@ export default function ScanScreen() {
           /* Permission State (Content.png): Dashed Box with Camera Off icon */
           <View style={styles.dashedBox}>
             <View style={styles.cameraOffCircle}>
-              <CameraOff size={28} color="#475569" />
+              <CameraOff size={28} color={colors.inkMuted} />
             </View>
             <Text style={styles.cameraOffTitle}>Turn on your camera to scan</Text>
             <Text style={styles.cameraOffSub}>We only use it when you take a photo.</Text>
@@ -123,7 +124,7 @@ export default function ScanScreen() {
 
             {/* Top Left: "Camera on" badge */}
             <View style={styles.cameraOnBadge}>
-              <Camera size={13} color="#FFFFFF" />
+              <Camera size={13} color={colors.onAction} />
               <Text style={styles.cameraOnText}>Camera on</Text>
             </View>
 
@@ -133,7 +134,7 @@ export default function ScanScreen() {
               onPress={() => setFlashOn(!flashOn)}
               activeOpacity={0.7}
             >
-              <Zap size={15} color={flashOn ? '#FDE047' : '#FFFFFF'} />
+              <Zap size={15} color={flashOn ? '#FDE047' : colors.surface} />
             </TouchableOpacity>
 
             {/* Corner Framing Brackets */}
@@ -170,7 +171,7 @@ export default function ScanScreen() {
             {step === 'aiming' && (
               <View style={styles.aimingCenter}>
                 <View style={styles.targetIconWrap}>
-                  <Target size={36} color="#FFFFFF" strokeWidth={2.2} />
+                  <Target size={36} color={colors.onAction} strokeWidth={2.2} />
                 </View>
                 <Text style={styles.targetTitle}>Point at one item</Text>
                 <Text style={styles.targetSub}>Bottle, can, carton, paper…</Text>
@@ -181,7 +182,7 @@ export default function ScanScreen() {
             {(step === 'locked' || step === 'analyzing') && (
               <View style={styles.lockedPillWrap}>
                 <View style={styles.lockedPill}>
-                  <Check size={14} color="#FFFFFF" strokeWidth={3} />
+                  <Check size={14} color={colors.onAction} strokeWidth={3} />
                   <Text style={styles.lockedPillText}>Item in frame · take the photo</Text>
                 </View>
               </View>
@@ -245,7 +246,7 @@ export default function ScanScreen() {
         {/* ======================================================= */}
         {step === 'permission' ? (
           <View style={styles.privacyRow}>
-            <Lock size={13} color="#64748B" />
+            <Lock size={13} color={colors.inkMuted} />
             <Text style={styles.privacyText}>
               Your photos are only used to identify waste.
             </Text>
@@ -253,19 +254,19 @@ export default function ScanScreen() {
         ) : (
           <View style={styles.tipsRow}>
             <View style={styles.tipPill}>
-              <Sun size={13} color="#15803D" />
+              <Sun size={13} color={colors.action} />
               <Text style={styles.tipText} numberOfLines={1}>
                 Good light
               </Text>
             </View>
             <View style={styles.tipPill}>
-              <Square size={13} color="#15803D" />
+              <Square size={13} color={colors.action} />
               <Text style={styles.tipText} numberOfLines={1}>
                 One item
               </Text>
             </View>
             <View style={styles.tipPill}>
-              <Tag size={13} color="#15803D" />
+              <Tag size={13} color={colors.action} />
               <Text style={styles.tipText} numberOfLines={1}>
                 Show the label
               </Text>
@@ -282,42 +283,42 @@ export default function ScanScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.canvas,
   },
   demoBar: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 8,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.border,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: colors.border,
     gap: 6,
   },
   demoTitle: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#475569',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
   },
   demoPill: {
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
   },
   demoPillActive: {
-    backgroundColor: '#2D6A2E',
-    borderColor: '#2D6A2E',
+    backgroundColor: colors.action,
+    borderColor: colors.action,
   },
   demoPillText: {
     fontSize: 11,
-    fontWeight: '600',
-    color: '#475569',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
   },
   demoPillTextActive: {
-    color: '#FFFFFF',
+    color: colors.onAction,
   },
   scrollView: {
     flex: 1,
@@ -331,15 +332,16 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   mainTitle: {
-    fontSize: 24,
-    fontWeight: '800',
-    color: '#0F1E12',
-    letterSpacing: -0.3,
+    fontSize: 22,
+    lineHeight: 28,
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginBottom: 4,
   },
   subTitle: {
-    fontSize: 14,
-    color: '#475569',
+    fontSize: 15,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
 
   /* Content.png: Dashed box */
@@ -348,32 +350,33 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: 24,
     borderWidth: 1.5,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     borderStyle: 'dashed',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 20,
-    backgroundColor: '#FAFDF9',
+    backgroundColor: colors.surfaceSunken,
   },
   cameraOffCircle: {
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
   },
   cameraOffTitle: {
     fontSize: 18,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginBottom: 6,
     textAlign: 'center',
   },
   cameraOffSub: {
     fontSize: 13,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
   },
 
@@ -384,7 +387,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     overflow: 'hidden',
     position: 'relative',
-    backgroundColor: '#1E242B',
+    backgroundColor: colors.ink,
   },
   darkCameraBackground: {
     position: 'absolute',
@@ -392,7 +395,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: '#1E242B',
+    backgroundColor: colors.ink,
   },
   cameraBackdropImage: {
     position: 'absolute',
@@ -413,13 +416,13 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.65)',
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 14,
+    borderRadius: 16,
     zIndex: 5,
   },
   cameraOnText: {
     fontSize: 11,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
   flashBtn: {
     position: 'absolute',
@@ -442,7 +445,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: 38,
     height: 38,
-    borderColor: '#FFFFFF',
+    borderColor: colors.surface,
   },
   cornerTL: {
     top: 24,
@@ -491,13 +494,14 @@ const styles = StyleSheet.create({
   },
   targetTitle: {
     fontSize: 16,
-    fontWeight: '800',
-    color: '#FFFFFF',
+    fontFamily: fonts.manropeBold,
+    color: colors.onAction,
     marginBottom: 4,
   },
   targetSub: {
-    fontSize: 12,
-    color: '#CBD5E1',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.border,
   },
 
   lockedPillWrap: {
@@ -512,7 +516,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#2D6A2E',
+    backgroundColor: colors.action,
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,
@@ -523,8 +527,8 @@ const styles = StyleSheet.create({
   },
   lockedPillText: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
 
   analyzingOverlay: {
@@ -540,9 +544,9 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   analyzingText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
 
   /* Buttons Row */
@@ -555,49 +559,49 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 50,
     borderRadius: 25,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1.5,
-    borderColor: '#2D6A2E',
+    borderColor: colors.action,
     alignItems: 'center',
     justifyContent: 'center',
   },
   uploadBtnText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   primaryActionBtn: {
     flex: 1,
     height: 50,
     borderRadius: 25,
-    backgroundColor: '#2D6A2E',
+    backgroundColor: colors.action,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#2D6A2E',
+    shadowColor: colors.action,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.25,
     shadowRadius: 6,
     elevation: 3,
   },
   primaryActionBtnText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
   disabledActionBtn: {
     flex: 1,
     height: 50,
     borderRadius: 25,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.surfaceSunken,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   disabledActionBtnText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#94A3B8',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.disabled,
   },
 
   /* Footer Note */
@@ -610,8 +614,9 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   privacyText: {
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
 
   tipsRow: {
@@ -628,16 +633,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 5,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     paddingHorizontal: 8,
     paddingVertical: 9,
-    borderRadius: 20,
+    borderRadius: 16,
   },
   tipText: {
     fontSize: 11.5,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
 });

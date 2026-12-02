@@ -8,6 +8,7 @@ import {
   Pressable,
 } from 'react-native';
 import { ShieldCheck, Check, ArrowLeft, AlertCircle } from 'lucide-react-native';
+import { colors, fonts } from '@/theme';
 
 interface Props {
   visible: boolean;
@@ -39,7 +40,7 @@ export const AcceptAmountModal: React.FC<Props> = ({
         <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
           {/* Header Icon */}
           <View style={styles.iconCircle}>
-            <ShieldCheck size={28} color="#15803D" />
+            <ShieldCheck size={28} color={colors.action} />
           </View>
 
           {/* Modal Title */}
@@ -50,7 +51,7 @@ export const AcceptAmountModal: React.FC<Props> = ({
           {/* Caution Explainer */}
           <View style={styles.explainerBox}>
             <Text style={styles.explainerText}>
-              Next, you'll see your <Text style={{ fontWeight: '800' }}>4-digit code</Text>.
+              Next, you'll see your <Text style={{ fontFamily: fonts.interSemiBold }}>4-digit code</Text>.
               Only give it when you hand over your bottles.
             </Text>
           </View>
@@ -99,7 +100,7 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     maxWidth: 360,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 22,
     padding: 22,
     alignItems: 'center',
@@ -113,40 +114,41 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,
   },
   modalTitle: {
     fontSize: 18,
-    fontWeight: '900',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     textAlign: 'center',
     marginBottom: 10,
     lineHeight: 24,
   },
   explainerBox: {
-    backgroundColor: '#FFFBEB',
+    backgroundColor: colors.pendingBg,
     padding: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#FEF3C7',
+    borderColor: colors.pendingBg,
     marginBottom: 16,
     width: '100%',
   },
   explainerText: {
-    fontSize: 12.5,
-    color: '#92400E',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.pendingText,
     textAlign: 'center',
     lineHeight: 18,
   },
   amountTile: {
     width: '100%',
-    backgroundColor: '#F1F8EE',
+    backgroundColor: colors.brandWash,
     paddingVertical: 14,
     paddingHorizontal: 16,
-    borderRadius: 14,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: '#D5E8C8',
     alignItems: 'center',
@@ -154,18 +156,19 @@ const styles = StyleSheet.create({
   },
   youGetLabel: {
     fontSize: 12,
-    color: '#2D6A2E',
-    fontWeight: '600',
+    color: colors.action,
+    fontFamily: fonts.interSemiBold,
   },
   bigAmount: {
     fontSize: 32,
-    fontWeight: '900',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeExtraBold,
+    color: colors.ink,
     marginVertical: 4,
   },
   formulaText: {
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   buttonsCol: {
     width: '100%',
@@ -173,16 +176,16 @@ const styles = StyleSheet.create({
   },
   acceptBtn: {
     width: '100%',
-    backgroundColor: '#0F1E12',
+    backgroundColor: colors.ink,
     paddingVertical: 14,
-    borderRadius: 14,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },
   acceptBtnText: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: '#FFFFFF',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
   backBtn: {
     width: '100%',
@@ -191,8 +194,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   backBtnText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#64748B',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
   },
 });

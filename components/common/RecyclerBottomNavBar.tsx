@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Platform } from 'react-native';
 import { useRouter, usePathname } from 'expo-router';
 import { Home, Inbox, Package, Wallet, User } from 'lucide-react-native';
+import { colors, fonts } from '@/theme';
 
 interface Props {
   activeTab?:
@@ -69,8 +70,8 @@ export const RecyclerBottomNavBar: React.FC<Props> = ({ activeTab }) => {
           >
             <View style={[styles.iconCapsule, isActive && styles.iconCapsuleActive]}>
               <IconComp
-                size={19}
-                color={isActive ? '#245825' : '#64748B'}
+                size={22}
+                color={isActive ? colors.action : colors.inkMuted}
                 strokeWidth={isActive ? 2.3 : 1.9}
               />
             </View>
@@ -91,9 +92,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingTop: 8,
     paddingBottom: Platform.OS === 'ios' ? 22 : 10,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: colors.border,
     width: '100%',
     zIndex: 50,
     ...(Platform.OS === 'web'
@@ -118,16 +119,16 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   iconCapsuleActive: {
-    backgroundColor: '#E4F3D8',
+    backgroundColor: colors.brandTint,
   },
   navText: {
-    fontSize: 11,
-    color: '#64748B',
-    fontWeight: '500',
+    fontSize: 12,
+    color: colors.inkMuted,
+    fontFamily: fonts.interMedium,
   },
   navTextActive: {
-    color: '#245825',
-    fontWeight: '700',
+    color: colors.action,
+    fontFamily: fonts.interSemiBold,
   },
 });
 

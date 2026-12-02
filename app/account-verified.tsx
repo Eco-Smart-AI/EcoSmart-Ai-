@@ -12,6 +12,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Check } from 'lucide-react-native';
 import Svg, { Circle, G, Line } from 'react-native-svg';
+import { colors, fonts } from '@/theme';
 
 export default function AccountVerifiedScreen() {
   const router = useRouter();
@@ -78,7 +79,7 @@ export default function AccountVerifiedScreen() {
         >
           <View style={styles.successCircle}>
             <View style={styles.innerCheckRing}>
-              <Check size={28} color="#FFFFFF" strokeWidth={3} />
+              <Check size={28} color={colors.onAction} strokeWidth={3} />
             </View>
           </View>
         </Animated.View>
@@ -97,7 +98,7 @@ export default function AccountVerifiedScreen() {
 
           <Animated.View style={{ transform: [{ rotate: spin }], marginTop: 16 }}>
             <Svg width={36} height={36} viewBox="0 0 36 36">
-              <G stroke="#2D6A2E" strokeWidth={3.5} strokeLinecap="round">
+              <G stroke={colors.action} strokeWidth={3.5} strokeLinecap="round">
                 <Line x1="18" y1="4" x2="18" y2="9" opacity="1" />
                 <Line x1="28" y1="8" x2="24.5" y2="11.5" opacity="0.88" />
                 <Line x1="32" y1="18" x2="27" y2="18" opacity="0.75" />
@@ -127,7 +128,7 @@ export default function AccountVerifiedScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#EDF7EE',
+    backgroundColor: colors.brandTint,
   },
   container: {
     flex: 1,
@@ -142,10 +143,10 @@ const styles = StyleSheet.create({
     width: 96,
     height: 96,
     borderRadius: 48,
-    backgroundColor: '#23692E',
+    backgroundColor: colors.action,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#23692E',
+    shadowColor: colors.action,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.28,
     shadowRadius: 16,
@@ -156,7 +157,7 @@ const styles = StyleSheet.create({
     height: 50,
     borderRadius: 25,
     borderWidth: 2.5,
-    borderColor: '#FFFFFF',
+    borderColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -165,16 +166,17 @@ const styles = StyleSheet.create({
     marginBottom: 44,
   },
   title: {
-    fontSize: 28,
-    fontWeight: '800',
-    color: '#133E1A',
+    fontSize: 22,
+    lineHeight: 28,
+    fontFamily: fonts.manropeBold,
+    color: colors.brandDeep,
     textAlign: 'center',
     marginBottom: 8,
-    letterSpacing: -0.5,
   },
   subtitle: {
     fontSize: 15,
-    color: '#475569',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
   },
   loadingSection: {
@@ -183,8 +185,8 @@ const styles = StyleSheet.create({
   },
   settingUpText: {
     fontSize: 15,
-    fontWeight: '600',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   continueBtn: {
     position: 'absolute',
@@ -193,8 +195,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   continueBtnText: {
-    fontSize: 14,
-    color: '#2D6A2E',
-    fontWeight: '700',
+    fontSize: 16,
+    color: colors.action,
+    fontFamily: fonts.interSemiBold,
   },
 });

@@ -25,6 +25,7 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import { RecyclerBottomNavBar } from '../../components/common/RecyclerBottomNavBar';
+import { colors, fonts, shadows } from '@/theme';
 
 type VerificationFrame =
   | 'home_checklist'
@@ -132,7 +133,7 @@ export default function RecyclerVerificationScreen() {
               <Text style={styles.cardSubHint}>About 5 minutes · 1 of 5 done</Text>
 
               <View style={styles.checkRow}>
-                <CheckCircle2 size={18} color="#2D6A2E" />
+                <CheckCircle2 size={18} color={colors.action} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.checkRowTitle}>Business profile</Text>
                   <Text style={styles.checkRowSub}>Done</Text>
@@ -190,7 +191,7 @@ export default function RecyclerVerificationScreen() {
               style={styles.backNavRow}
               onPress={() => router.back()}
             >
-              <ArrowLeft size={18} color="#0F1E12" />
+              <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
               <Text style={styles.backNavTitle}>Get verified</Text>
             </TouchableOpacity>
 
@@ -202,7 +203,7 @@ export default function RecyclerVerificationScreen() {
             <View style={styles.whiteCard}>
               <View style={styles.prepItemRow}>
                 <View style={styles.prepIconCircle}>
-                  <UserCheck size={16} color="#2D6A2E" />
+                  <UserCheck size={16} color={colors.action} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.prepTitle}>Your NIN</Text>
@@ -214,7 +215,7 @@ export default function RecyclerVerificationScreen() {
 
               <View style={styles.prepItemRow}>
                 <View style={styles.prepIconCircle}>
-                  <Camera size={16} color="#2D6A2E" />
+                  <Camera size={16} color={colors.action} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.prepTitle}>Your face</Text>
@@ -224,7 +225,7 @@ export default function RecyclerVerificationScreen() {
 
               <View style={styles.prepItemRow}>
                 <View style={styles.prepIconCircle}>
-                  <FileText size={16} color="#2D6A2E" />
+                  <FileText size={16} color={colors.action} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.prepTitle}>Your work licence or permit</Text>
@@ -236,7 +237,7 @@ export default function RecyclerVerificationScreen() {
 
               <View style={styles.prepItemRow}>
                 <View style={styles.prepIconCircle}>
-                  <Landmark size={16} color="#2D6A2E" />
+                  <Landmark size={16} color={colors.action} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.prepTitle}>An account for payouts</Text>
@@ -259,7 +260,7 @@ export default function RecyclerVerificationScreen() {
                 onPress={() => setIsCacRegistered(false)}
               >
                 {!isCacRegistered && (
-                  <Check size={13} color="#2D6A2E" strokeWidth={2.8} />
+                  <Check size={13} color={colors.action} strokeWidth={2.8} />
                 )}
                 <Text
                   style={[
@@ -279,7 +280,7 @@ export default function RecyclerVerificationScreen() {
                 onPress={() => setIsCacRegistered(true)}
               >
                 {isCacRegistered && (
-                  <Check size={13} color="#2D6A2E" strokeWidth={2.8} />
+                  <Check size={13} color={colors.action} strokeWidth={2.8} />
                 )}
                 <Text
                   style={[
@@ -296,7 +297,7 @@ export default function RecyclerVerificationScreen() {
             </Text>
 
             <View style={styles.greenPrivacyNotice}>
-              <Lock size={14} color="#2D6A2E" />
+              <Lock size={14} color={colors.action} />
               <Text style={styles.greenPrivacyText}>
                 Your NIN, selfie and documents are only seen by EcoSmart. Households never see them.
               </Text>
@@ -321,7 +322,7 @@ export default function RecyclerVerificationScreen() {
                 style={styles.backNavRow}
                 onPress={() => setFrame('before_you_start')}
               >
-                <ArrowLeft size={18} color="#0F1E12" />
+                <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
                 <Text style={styles.backNavTitle}>Get verified</Text>
               </TouchableOpacity>
               <Text style={styles.stepCountLabel}>Step 1 of 4</Text>
@@ -344,7 +345,7 @@ export default function RecyclerVerificationScreen() {
             </Text>
 
             <View style={styles.ninMatchedCard}>
-              <CheckCircle2 size={18} color="#2D6A2E" />
+              <CheckCircle2 size={18} color={colors.action} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.ninMatchedTitle}>
                   NIN found: MUSA ABDULLAHI
@@ -356,7 +357,7 @@ export default function RecyclerVerificationScreen() {
             </View>
 
             <View style={styles.greenPrivacyNotice}>
-              <Lock size={14} color="#2D6A2E" />
+              <Lock size={14} color={colors.action} />
               <Text style={styles.greenPrivacyText}>
                 Only EcoSmart sees your NIN. It's never shown to households.
               </Text>
@@ -381,7 +382,7 @@ export default function RecyclerVerificationScreen() {
                 style={styles.backNavRow}
                 onPress={() => setFrame('nin_step')}
               >
-                <ArrowLeft size={18} color="#0F1E12" />
+                <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
                 <Text style={styles.backNavTitle}>Get verified</Text>
               </TouchableOpacity>
               <Text style={styles.stepCountLabel}>Step 2 of 4</Text>
@@ -423,7 +424,7 @@ export default function RecyclerVerificationScreen() {
                 style={styles.backNavRow}
                 onPress={() => setFrame('selfie_step')}
               >
-                <ArrowLeft size={18} color="#0F1E12" />
+                <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
                 <Text style={styles.backNavTitle}>Get verified</Text>
               </TouchableOpacity>
               <Text style={styles.stepCountLabel}>Step 3 of 4</Text>
@@ -470,7 +471,7 @@ export default function RecyclerVerificationScreen() {
 
             <View style={styles.greenPrivacyNotice}>
               <View style={{ flex: 1 }}>
-                <Text style={[styles.fieldLabel, { color: '#1E6B24' }]}>
+                <Text style={[styles.fieldLabel, { color: colors.action }]}>
                   We accept
                 </Text>
                 <Text style={styles.greenPrivacyText}>
@@ -500,7 +501,7 @@ export default function RecyclerVerificationScreen() {
                 style={styles.backNavRow}
                 onPress={() => setFrame('licence_question')}
               >
-                <ArrowLeft size={18} color="#0F1E12" />
+                <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
                 <Text style={styles.backNavTitle}>Get verified</Text>
               </TouchableOpacity>
               <Text style={styles.stepCountLabel}>Step 3 of 4</Text>
@@ -509,12 +510,12 @@ export default function RecyclerVerificationScreen() {
             <Text style={styles.pageTitle}>Add your licence</Text>
 
             <View style={styles.ninMatchedCard}>
-              <CheckCircle2 size={18} color="#2D6A2E" />
+              <CheckCircle2 size={18} color={colors.action} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.ninMatchedTitle}>Photo added</Text>
                 <Text style={styles.ninMatchedSub}>Clear and readable</Text>
               </View>
-              <Text style={{ fontSize: 12, fontWeight: '700', color: '#2D6A2E' }}>
+              <Text style={{ fontSize: 12, fontFamily: fonts.interSemiBold, color: colors.action }}>
                 Retake
               </Text>
             </View>
@@ -530,7 +531,7 @@ export default function RecyclerVerificationScreen() {
                       style={[styles.choicePill, active && styles.choicePillActive]}
                       onPress={() => setIssuer(item)}
                     >
-                      {active && <Check size={12} color="#2D6A2E" strokeWidth={2.8} />}
+                      {active && <Check size={12} color={colors.action} strokeWidth={2.8} />}
                       <Text
                         style={[
                           styles.choicePillText,
@@ -628,7 +629,7 @@ export default function RecyclerVerificationScreen() {
                 style={styles.backNavRow}
                 onPress={() => setFrame('add_licence')}
               >
-                <ArrowLeft size={18} color="#0F1E12" />
+                <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
                 <Text style={styles.backNavTitle}>Get verified</Text>
               </TouchableOpacity>
               <Text style={styles.stepCountLabel}>Step 4 of 5</Text>
@@ -648,7 +649,7 @@ export default function RecyclerVerificationScreen() {
                 ]}
                 onPress={() => setCacType('BN')}
               >
-                {cacType === 'BN' && <Check size={12} color="#2D6A2E" />}
+                {cacType === 'BN' && <Check size={12} color={colors.action} />}
                 <Text
                   style={[
                     styles.choicePillText,
@@ -666,7 +667,7 @@ export default function RecyclerVerificationScreen() {
                 ]}
                 onPress={() => setCacType('RC')}
               >
-                {cacType === 'RC' && <Check size={12} color="#2D6A2E" />}
+                {cacType === 'RC' && <Check size={12} color={colors.action} />}
                 <Text
                   style={[
                     styles.choicePillText,
@@ -686,7 +687,7 @@ export default function RecyclerVerificationScreen() {
             />
 
             <View style={[styles.whiteCard, { marginTop: 14, alignItems: 'center' }]}>
-              <Camera size={24} color="#2D6A2E" />
+              <Camera size={24} color={colors.action} />
               <Text style={[styles.fieldLabel, { marginTop: 8 }]}>
                 Photo of your CAC certificate
               </Text>
@@ -725,7 +726,7 @@ export default function RecyclerVerificationScreen() {
                 style={styles.backNavRow}
                 onPress={() => setFrame('add_licence')}
               >
-                <ArrowLeft size={18} color="#0F1E12" />
+                <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
                 <Text style={styles.backNavTitle}>Get verified</Text>
               </TouchableOpacity>
               <Text style={styles.stepCountLabel}>Step 4 of 4</Text>
@@ -748,7 +749,7 @@ export default function RecyclerVerificationScreen() {
                     style={[styles.choicePill, active && styles.choicePillActive]}
                     onPress={() => setPayoutProvider(prov)}
                   >
-                    {active && <Check size={12} color="#2D6A2E" strokeWidth={2.8} />}
+                    {active && <Check size={12} color={colors.action} strokeWidth={2.8} />}
                     <Text
                       style={[
                         styles.choicePillText,
@@ -771,7 +772,7 @@ export default function RecyclerVerificationScreen() {
             />
 
             <View style={[styles.ninMatchedCard, { marginTop: 12 }]}>
-              <CheckCircle2 size={18} color="#2D6A2E" />
+              <CheckCircle2 size={18} color={colors.action} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.ninMatchedTitle}>
                   {payoutProvider === 'Business bank'
@@ -801,7 +802,7 @@ export default function RecyclerVerificationScreen() {
         {frame === 'check_submit' && (
           <View>
             <Text style={styles.pageTitle}>Check and submit</Text>
-            <Text style={[styles.pageSub, { color: '#2D6A2E', fontWeight: '700' }]}>
+            <Text style={[styles.pageSub, { color: colors.action, fontFamily: fonts.interSemiBold }]}>
               ✓ All 4 steps done
             </Text>
 
@@ -852,7 +853,7 @@ export default function RecyclerVerificationScreen() {
               onPress={() => setAgreedTerms(!agreedTerms)}
             >
               <View style={[styles.checkbox, agreedTerms && styles.checkboxChecked]}>
-                {agreedTerms && <Check size={12} color="#FFFFFF" strokeWidth={3} />}
+                {agreedTerms && <Check size={12} color={colors.onAction} strokeWidth={3} />}
               </View>
               <Text style={styles.termsText}>
                 I confirm these details are mine and true. I agree to the Recycler terms.
@@ -874,7 +875,7 @@ export default function RecyclerVerificationScreen() {
         {frame === 'in_review' && (
           <View style={styles.whiteCard}>
             <View style={styles.amberClockCircle}>
-              <Clock size={26} color="#B45309" />
+              <Clock size={26} color={colors.pendingText} />
             </View>
             <Text style={[styles.cardMainTitle, { textAlign: 'center' }]}>
               We're checking your details
@@ -884,19 +885,19 @@ export default function RecyclerVerificationScreen() {
             </Text>
 
             <View style={styles.checkRow}>
-              <Clock size={16} color="#D97706" />
+              <Clock size={16} color={colors.pendingText} />
               <Text style={styles.checkRowTitle}>National ID (NIN) · Checking</Text>
             </View>
             <View style={styles.checkRow}>
-              <Clock size={16} color="#D97706" />
+              <Clock size={16} color={colors.pendingText} />
               <Text style={styles.checkRowTitle}>Selfie · Checking</Text>
             </View>
             <View style={styles.checkRow}>
-              <Clock size={16} color="#D97706" />
+              <Clock size={16} color={colors.pendingText} />
               <Text style={styles.checkRowTitle}>Work licence · Checking</Text>
             </View>
             <View style={styles.checkRow}>
-              <CheckCircle2 size={16} color="#2D6A2E" />
+              <CheckCircle2 size={16} color={colors.action} />
               <Text style={styles.checkRowTitle}>Payout account · OPay **** 6789</Text>
             </View>
 
@@ -915,7 +916,7 @@ export default function RecyclerVerificationScreen() {
         {frame === 'verified_success' && (
           <View style={[styles.whiteCard, { alignItems: 'center' }]}>
             <View style={styles.greenSuccessCircle}>
-              <Check size={28} color="#2D6A2E" strokeWidth={3} />
+              <Check size={28} color={colors.action} strokeWidth={3} />
             </View>
             <Text style={styles.cardMainTitle}>You're verified!</Text>
             <Text style={[styles.cardSubHint, { textAlign: 'center' }]}>
@@ -953,7 +954,7 @@ export default function RecyclerVerificationScreen() {
         {frame === 'needs_fixing' && (
           <View style={styles.whiteCard}>
             <View style={styles.redAlertCircle}>
-              <AlertCircle size={26} color="#DC2626" />
+              <AlertCircle size={26} color={colors.errorText} />
             </View>
             <Text style={[styles.cardMainTitle, { textAlign: 'center' }]}>
               One thing needs fixing
@@ -963,16 +964,16 @@ export default function RecyclerVerificationScreen() {
             </Text>
 
             <View style={styles.checkRow}>
-              <CheckCircle2 size={18} color="#2D6A2E" />
+              <CheckCircle2 size={18} color={colors.action} />
               <Text style={styles.checkRowTitle}>National ID (NIN) · Checked</Text>
             </View>
             <View style={styles.checkRow}>
-              <CheckCircle2 size={18} color="#2D6A2E" />
+              <CheckCircle2 size={18} color={colors.action} />
               <Text style={styles.checkRowTitle}>Selfie · Checked</Text>
             </View>
 
             <View style={styles.redErrorBox}>
-              <AlertCircle size={18} color="#DC2626" />
+              <AlertCircle size={18} color={colors.errorText} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.redErrorTitle}>Work licence</Text>
                 <Text style={styles.redErrorSub}>
@@ -982,7 +983,7 @@ export default function RecyclerVerificationScreen() {
             </View>
 
             <View style={styles.checkRow}>
-              <CheckCircle2 size={18} color="#2D6A2E" />
+              <CheckCircle2 size={18} color={colors.action} />
               <Text style={styles.checkRowTitle}>Payout account · Checked</Text>
             </View>
 
@@ -1005,7 +1006,7 @@ export default function RecyclerVerificationScreen() {
 
             {frame === 'licence_expiring' ? (
               <View style={styles.amberExpiryCard}>
-                <AlertTriangle size={20} color="#B45309" />
+                <AlertTriangle size={20} color={colors.pendingText} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.amberExpiryTitle}>
                     Your licence expires in 30 days
@@ -1025,7 +1026,7 @@ export default function RecyclerVerificationScreen() {
               </View>
             ) : (
               <View style={styles.redPausedCard}>
-                <AlertCircle size={20} color="#DC2626" />
+                <AlertCircle size={20} color={colors.errorText} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.redErrorTitle}>Your account is paused</Text>
                   <Text style={styles.redErrorSub}>
@@ -1054,12 +1055,12 @@ export default function RecyclerVerificationScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.canvas,
   },
   demoBar: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.border,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: colors.border,
     paddingVertical: 7,
   },
   demoScroll: {
@@ -1070,30 +1071,30 @@ const styles = StyleSheet.create({
   },
   demoBarLabel: {
     fontSize: 11.5,
-    fontWeight: '800',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
     marginRight: 2,
   },
   demoPill: {
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
   },
   demoPillActive: {
-    backgroundColor: '#2D6A2E',
-    borderColor: '#2D6A2E',
+    backgroundColor: colors.action,
+    borderColor: colors.action,
   },
   demoPillText: {
     fontSize: 11,
-    fontWeight: '600',
-    color: '#475569',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
   },
   demoPillTextActive: {
-    color: '#FFFFFF',
-    fontWeight: '700',
+    color: colors.onAction,
+    fontFamily: fonts.interSemiBold,
   },
   scrollView: {
     flex: 1,
@@ -1116,43 +1117,44 @@ const styles = StyleSheet.create({
   },
   backNavTitle: {
     fontSize: 13.5,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   stepCountLabel: {
     fontSize: 12,
-    color: '#64748B',
-    fontWeight: '600',
+    color: colors.inkMuted,
+    fontFamily: fonts.interSemiBold,
   },
   pageTitle: {
     fontSize: 21,
-    fontWeight: '900',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginBottom: 4,
   },
   pageSub: {
     fontSize: 13,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     lineHeight: 18,
     marginBottom: 16,
   },
   whiteCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 18,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
     marginBottom: 16,
+    ...shadows.card,
   },
   cardMainTitle: {
     fontSize: 18,
-    fontWeight: '900',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginBottom: 4,
   },
   cardSubHint: {
-    fontSize: 12.5,
-    color: '#64748B',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginBottom: 16,
     lineHeight: 18,
   },
@@ -1162,23 +1164,24 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: colors.border,
   },
   emptyCircle: {
     width: 18,
     height: 18,
     borderRadius: 9,
     borderWidth: 1.5,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
   },
   checkRowTitle: {
     fontSize: 13.5,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   checkRowSub: {
-    fontSize: 11.5,
-    color: '#64748B',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   prepItemRow: {
     flexDirection: 'row',
@@ -1190,29 +1193,31 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: '#E6F4D7',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   prepTitle: {
     fontSize: 13.5,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   prepSub: {
-    fontSize: 11.5,
-    color: '#64748B',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 1,
   },
   fieldLabel: {
     fontSize: 13,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
     marginBottom: 8,
   },
   fieldHint: {
-    fontSize: 11.5,
-    color: '#64748B',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 4,
     marginBottom: 14,
   },
@@ -1233,10 +1238,10 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 20,
-    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    backgroundColor: colors.surface,
     borderWidth: 1.5,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
   },
   choicePillActive: {
     flexDirection: 'row',
@@ -1244,54 +1249,54 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 20,
-    backgroundColor: '#E6F4D7',
+    borderRadius: 16,
+    backgroundColor: colors.brandTint,
     borderWidth: 1.5,
-    borderColor: '#2D6A2E',
+    borderColor: colors.action,
   },
   choicePillText: {
     fontSize: 12.5,
-    fontWeight: '700',
-    color: '#334155',
+    fontFamily: fonts.interSemiBold,
+    color: colors.neutralText,
   },
   choicePillTextActive: {
     fontSize: 12.5,
-    fontWeight: '800',
-    color: '#1E6B24',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   greenPrivacyNotice: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#E6F4D7',
-    borderRadius: 14,
+    backgroundColor: colors.brandTint,
+    borderRadius: 16,
     padding: 12,
     marginBottom: 18,
   },
   greenPrivacyText: {
     flex: 1,
     fontSize: 12,
-    color: '#1E6B24',
+    color: colors.action,
     lineHeight: 17,
-    fontWeight: '600',
+    fontFamily: fonts.interSemiBold,
   },
   textInput: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 11,
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   ninMatchedCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#E6F4D7',
-    borderRadius: 14,
+    backgroundColor: colors.brandTint,
+    borderRadius: 16,
     padding: 14,
     borderWidth: 1,
     borderColor: '#C7E4B2',
@@ -1299,18 +1304,19 @@ const styles = StyleSheet.create({
   },
   ninMatchedTitle: {
     fontSize: 13.5,
-    fontWeight: '800',
-    color: '#1E6B24',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   ninMatchedSub: {
-    fontSize: 11.5,
-    color: '#2D6A2E',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.action,
     marginTop: 1,
   },
   selfieDarkCard: {
     height: 250,
-    borderRadius: 18,
-    backgroundColor: '#0F172A',
+    borderRadius: 16,
+    backgroundColor: colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,
@@ -1321,41 +1327,44 @@ const styles = StyleSheet.create({
     borderRadius: 85,
     borderWidth: 2,
     borderStyle: 'dashed',
-    borderColor: '#94A3B8',
+    borderColor: colors.disabled,
     marginBottom: 12,
   },
   selfieFrameCaption: {
-    fontSize: 12,
-    color: '#CBD5E1',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.border,
   },
   tipItem: {
-    fontSize: 12.5,
-    color: '#475569',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginBottom: 6,
     lineHeight: 18,
   },
   radioOptionCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginBottom: 10,
   },
   radioOptionCardActive: {
-    backgroundColor: '#E6F4D7',
-    borderColor: '#2D6A2E',
+    backgroundColor: colors.brandTint,
+    borderColor: colors.action,
   },
   radioOptionTitle: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   radioOptionSub: {
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   radioDot: {
@@ -1363,11 +1372,11 @@ const styles = StyleSheet.create({
     height: 18,
     borderRadius: 9,
     borderWidth: 2,
-    borderColor: '#94A3B8',
+    borderColor: colors.disabled,
   },
   radioDotActive: {
-    borderColor: '#2D6A2E',
-    backgroundColor: '#2D6A2E',
+    borderColor: colors.action,
+    backgroundColor: colors.action,
   },
   summaryRow: {
     flexDirection: 'row',
@@ -1375,56 +1384,58 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: colors.border,
   },
   summaryTitle: {
     fontSize: 13.5,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   summarySub: {
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   editGreenText: {
     fontSize: 12.5,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   termsCheckboxRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#E6F4D7',
+    backgroundColor: colors.brandTint,
     padding: 12,
-    borderRadius: 14,
+    borderRadius: 16,
     marginBottom: 16,
   },
   checkbox: {
     width: 20,
     height: 20,
-    borderRadius: 5,
+    borderRadius: 8,
     borderWidth: 1.5,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   checkboxChecked: {
-    backgroundColor: '#2D6A2E',
-    borderColor: '#2D6A2E',
+    backgroundColor: colors.action,
+    borderColor: colors.action,
   },
   termsText: {
     flex: 1,
-    fontSize: 12,
-    color: '#0F1E12',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.ink,
     lineHeight: 17,
   },
   amberClockCircle: {
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: colors.pendingBg,
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',
@@ -1434,7 +1445,7 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: '#E6F4D7',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
@@ -1443,7 +1454,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: '#FEE2E2',
+    backgroundColor: colors.errorBg,
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',
@@ -1453,7 +1464,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: colors.errorBg,
     borderRadius: 12,
     padding: 12,
     borderWidth: 1,
@@ -1462,12 +1473,13 @@ const styles = StyleSheet.create({
   },
   redErrorTitle: {
     fontSize: 13.5,
-    fontWeight: '800',
-    color: '#991B1B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.errorText,
   },
   redErrorSub: {
-    fontSize: 12,
-    color: '#B91C1C',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.errorText,
     marginTop: 2,
     lineHeight: 17,
   },
@@ -1475,20 +1487,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 12,
-    backgroundColor: '#FFFBEB',
+    backgroundColor: colors.pendingBg,
     borderWidth: 1,
     borderColor: '#FDE68A',
     borderRadius: 16,
     padding: 16,
   },
   amberExpiryTitle: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#92400E',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.pendingText,
   },
   amberExpirySub: {
-    fontSize: 12.5,
-    color: '#B45309',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.pendingText,
     marginTop: 4,
     lineHeight: 18,
   },
@@ -1496,38 +1509,38 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 12,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: colors.errorBg,
     borderWidth: 1,
     borderColor: '#FECACA',
     borderRadius: 16,
     padding: 16,
   },
   primaryGreenBtn: {
-    backgroundColor: '#2D6A2E',
-    paddingVertical: 15,
-    borderRadius: 26,
+    backgroundColor: colors.action,
+    height: 52,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
   },
   primaryGreenBtnText: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '700',
+    color: colors.onAction,
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
   },
   secondaryOutlineBtn: {
     borderWidth: 1.5,
-    borderColor: '#CBD5E1',
-    backgroundColor: '#FFFFFF',
-    paddingVertical: 13,
-    borderRadius: 26,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    height: 52,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 10,
     width: '100%',
   },
   secondaryOutlineText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
 });

@@ -1,8 +1,9 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Image } from 'react-native';
-import { Globe } from 'lucide-react-native';
+import { Globe, ChevronDown } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import Svg, { Path } from 'react-native-svg';
+import { colors, type, radius } from '@/theme';
+import { TopGreenWave } from '../common/TopGreenWave';
 
 interface Props {
   onOpenLanguage: () => void;
@@ -33,8 +34,9 @@ export const LandingHeader: React.FC<Props> = ({ onOpenLanguage, onSignIn }) => 
             activeOpacity={0.7}
             accessibilityLabel="Select language"
           >
-            <Globe size={15} color="#1E293B" />
-            <Text style={styles.langPillText}>{currentLangLabel} ⌵</Text>
+            <Globe size={16} color={colors.inkMuted} />
+            <Text style={styles.langPillText}>{currentLangLabel}</Text>
+            <ChevronDown size={14} color={colors.inkMuted} />
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -49,76 +51,67 @@ export const LandingHeader: React.FC<Props> = ({ onOpenLanguage, onSignIn }) => 
 
       {/* Small Green Tint Wave under the white nav */}
       <View style={styles.waveContainer} pointerEvents="none">
-        <Svg width="100%" height={22} viewBox="0 0 400 22" preserveAspectRatio="none">
-          <Path
-            d="M 0,0 L 400,0 L 400,10 C 310,20 210,5 120,16 C 60,22 0,11 0,11 Z"
-            fill="#E6F4D7"
-          />
-        </Svg>
+        <TopGreenWave />
       </View>
     </View>
   );
 };
 
+// Figma: S-01 · Landing page → "Header · public" (brand row 60px + BrandWave 26px).
 const styles = StyleSheet.create({
   headerWrapper: {
     width: '100%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     zIndex: 20,
   },
   navBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    backgroundColor: '#FFFFFF',
+    height: 60,
+    paddingHorizontal: 16,
+    backgroundColor: colors.surface,
   },
   logoRow: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   logoImage: {
-    width: 124,
-    height: 34,
+    width: 112,
+    height: 29,
   },
   actions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
   },
   langPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 11,
-    paddingVertical: 6,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#FFFFFF',
+    gap: 4,
+    height: 36,
+    paddingHorizontal: 8,
+    borderRadius: radius.full,
   },
   langPillText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#1E293B',
+    ...type.small,
+    color: colors.inkMuted,
   },
   signInBtn: {
-    paddingHorizontal: 15,
-    paddingVertical: 7,
-    borderRadius: 18,
-    borderWidth: 1.2,
-    borderColor: '#0F1E12',
-    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: radius.full,
+    borderWidth: 1.5,
+    borderColor: colors.action,
+    backgroundColor: colors.surface,
   },
   signInBtnText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#0F1E12',
+    ...type.bodyStrong,
+    color: colors.action,
   },
   waveContainer: {
     width: '100%',
-    height: 22,
+    height: 26,
     backgroundColor: 'transparent',
   },
 });

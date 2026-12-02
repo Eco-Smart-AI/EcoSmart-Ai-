@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { colors, type, radius } from '@/theme';
 
 interface Props {
   onPressMina?: () => void;
@@ -34,29 +35,24 @@ export const MinaPromoCard: React.FC<Props> = ({ onPressMina }) => {
   );
 };
 
+// Figma: S-01 → "Ask Mina" card (tint, radius 20, image 120×112).
 const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F1F8E9',
-    marginHorizontal: 20,
+    gap: 14,
     padding: 16,
-    borderRadius: 22,
-    marginVertical: 14,
-    borderWidth: 1,
-    borderColor: '#DCFCE7',
+    marginHorizontal: 20,
+    marginTop: 12,
+    marginBottom: 28,
+    backgroundColor: colors.brandTint,
+    borderRadius: 20,
   },
   avatarWrapper: {
-    width: 68,
-    height: 68,
-    borderRadius: 34,
+    width: 120,
+    height: 112,
+    borderRadius: radius.card,
     overflow: 'hidden',
-    backgroundColor: '#FFFFFF',
-    shadowColor: '#2D6A2E',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.12,
-    shadowRadius: 8,
-    elevation: 3,
   },
   avatarImage: {
     width: '100%',
@@ -64,24 +60,18 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    marginLeft: 14,
+    gap: 6,
   },
   tag: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: '#2D6A2E',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    ...type.caption,
+    color: colors.brandDeep,
   },
   title: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: '#0F1E12',
-    marginVertical: 2,
+    ...type.title3,
+    color: colors.ink,
   },
   desc: {
-    fontSize: 13,
-    color: '#4A5568',
-    lineHeight: 18,
+    ...type.small,
+    color: colors.inkMuted,
   },
 });

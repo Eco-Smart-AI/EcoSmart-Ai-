@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Platform } from 'react-native';
 import { useRouter, usePathname } from 'expo-router';
 import { Home, Scan, Inbox, User } from 'lucide-react-native';
+import { colors, fonts } from '@/theme';
 
 interface Props {
   activeTab?: 'home' | 'scan' | 'requests' | 'messages' | 'profile';
@@ -54,7 +55,7 @@ export const BottomNavBar: React.FC<Props> = ({ activeTab }) => {
         activeOpacity={0.7}
       >
         <View style={[styles.iconPill, isHome && styles.iconPillActive]}>
-          <Home size={20} color={isHome ? '#2D6A2E' : '#64748B'} strokeWidth={2.2} />
+          <Home size={22} color={isHome ? colors.action : colors.inkMuted} strokeWidth={2} />
         </View>
         <Text style={[styles.navText, isHome && styles.navTextActive]}>Home</Text>
       </TouchableOpacity>
@@ -65,7 +66,7 @@ export const BottomNavBar: React.FC<Props> = ({ activeTab }) => {
         activeOpacity={0.7}
       >
         <View style={[styles.iconPill, isScan && styles.iconPillActive]}>
-          <Scan size={20} color={isScan ? '#2D6A2E' : '#64748B'} strokeWidth={2.2} />
+          <Scan size={22} color={isScan ? colors.action : colors.inkMuted} strokeWidth={2} />
         </View>
         <Text style={[styles.navText, isScan && styles.navTextActive]}>Scan</Text>
       </TouchableOpacity>
@@ -76,7 +77,7 @@ export const BottomNavBar: React.FC<Props> = ({ activeTab }) => {
         activeOpacity={0.7}
       >
         <View style={[styles.iconPill, isRequests && styles.iconPillActive]}>
-          <Inbox size={20} color={isRequests ? '#2D6A2E' : '#64748B'} strokeWidth={2.2} />
+          <Inbox size={22} color={isRequests ? colors.action : colors.inkMuted} strokeWidth={2} />
         </View>
         <Text style={[styles.navText, isRequests && styles.navTextActive]}>Requests</Text>
       </TouchableOpacity>
@@ -87,7 +88,7 @@ export const BottomNavBar: React.FC<Props> = ({ activeTab }) => {
         activeOpacity={0.7}
       >
         <View style={[styles.iconPill, isProfile && styles.iconPillActive]}>
-          <User size={20} color={isProfile ? '#2D6A2E' : '#64748B'} strokeWidth={2.2} />
+          <User size={22} color={isProfile ? colors.action : colors.inkMuted} strokeWidth={2} />
         </View>
         <Text style={[styles.navText, isProfile && styles.navTextActive]}>Profile</Text>
       </TouchableOpacity>
@@ -97,10 +98,10 @@ export const BottomNavBar: React.FC<Props> = ({ activeTab }) => {
 
 const styles = StyleSheet.create({
   bottomNav: {
-    height: 68,
-    backgroundColor: '#FFFFFF',
+    height: 72,
+    backgroundColor: colors.surface,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: colors.border,
     flexDirection: 'row',
     justifyContent: 'space-around',
     alignItems: 'center',
@@ -123,22 +124,22 @@ const styles = StyleSheet.create({
   },
   iconPill: {
     width: 56,
-    height: 30,
-    borderRadius: 15,
+    height: 32,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 2,
+    marginBottom: 4,
   },
   iconPillActive: {
-    backgroundColor: '#E4F3D8',
+    backgroundColor: colors.brandTint,
   },
   navText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#64748B',
+    fontSize: 12,
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
   },
   navTextActive: {
-    color: '#2D6A2E',
-    fontWeight: '700',
+    color: colors.action,
+    fontFamily: fonts.interSemiBold,
   },
 });

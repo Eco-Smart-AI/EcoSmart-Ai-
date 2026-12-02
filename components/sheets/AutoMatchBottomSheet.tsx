@@ -8,6 +8,7 @@ import {
   Pressable,
 } from 'react-native';
 import { Sparkles, MapPin, Package, X, Check, Clock } from 'lucide-react-native';
+import { colors, fonts } from '@/theme';
 
 interface Props {
   visible: boolean;
@@ -54,12 +55,12 @@ export const AutoMatchBottomSheet: React.FC<Props> = ({
           <View style={styles.headerRow}>
             <View style={styles.iconWithTitle}>
               <View style={styles.sparkleIconBox}>
-                <Sparkles size={18} color="#15803D" />
+                <Sparkles size={18} color={colors.action} />
               </View>
               <Text style={styles.sheetTitle}>Let EcoSmart match me</Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <X size={20} color="#64748B" />
+              <X size={20} color={colors.inkMuted} />
             </TouchableOpacity>
           </View>
 
@@ -70,7 +71,7 @@ export const AutoMatchBottomSheet: React.FC<Props> = ({
           {/* Details Pill Box */}
           <View style={styles.summaryCard}>
             <View style={styles.summaryRow}>
-              <Package size={16} color="#2D6A2E" />
+              <Package size={16} color={colors.action} />
               <Text style={styles.summaryTextBold}>
                 {itemType} · ~{weightKg} kg
               </Text>
@@ -80,7 +81,7 @@ export const AutoMatchBottomSheet: React.FC<Props> = ({
             <View style={styles.divider} />
 
             <View style={styles.summaryRow}>
-              <MapPin size={16} color="#64748B" />
+              <MapPin size={16} color={colors.inkMuted} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.summaryTextBold}>Home · {address}</Text>
                 <Text style={styles.summarySub}>
@@ -165,7 +166,7 @@ export const AutoMatchBottomSheet: React.FC<Props> = ({
           </View>
 
           <View style={styles.footnoteRow}>
-            <Clock size={13} color="#64748B" />
+            <Clock size={13} color={colors.inkMuted} />
             <Text style={styles.footnoteText}>
               Pickup only. We'll notify you who accepts, their rate and when they're coming.
             </Text>
@@ -180,7 +181,7 @@ export const AutoMatchBottomSheet: React.FC<Props> = ({
           >
             {submitted ? (
               <View style={styles.btnRow}>
-                <Check size={18} color="#FFFFFF" strokeWidth={3} />
+                <Check size={18} color={colors.onAction} strokeWidth={3} />
                 <Text style={styles.actionBtnText}>Broadcast sent to 4 recyclers!</Text>
               </View>
             ) : (
@@ -200,7 +201,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   sheet: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     paddingHorizontal: 20,
@@ -211,7 +212,7 @@ const styles = StyleSheet.create({
   handle: {
     width: 40,
     height: 4,
-    backgroundColor: '#CBD5E1',
+    backgroundColor: colors.border,
     borderRadius: 2,
     alignSelf: 'center',
     marginBottom: 12,
@@ -231,30 +232,31 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   sheetTitle: {
     fontSize: 18,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   closeBtn: {
     padding: 6,
   },
   sheetDesc: {
     fontSize: 13,
-    color: '#475569',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     lineHeight: 18,
     marginBottom: 16,
   },
   summaryCard: {
-    backgroundColor: '#F8FAFC',
-    borderRadius: 14,
+    backgroundColor: colors.surfaceSunken,
+    borderRadius: 16,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginBottom: 18,
   },
   summaryRow: {
@@ -264,32 +266,34 @@ const styles = StyleSheet.create({
   },
   summaryTextBold: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   summaryTag: {
     fontSize: 11,
-    color: '#2D6A2E',
-    backgroundColor: '#EAF5EA',
+    fontFamily: fonts.interRegular,
+    color: colors.action,
+    backgroundColor: colors.brandTint,
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: 8,
     marginLeft: 'auto',
   },
   summarySub: {
     fontSize: 11,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   divider: {
     height: 1,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: colors.border,
     marginVertical: 10,
   },
   sectionLabel: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
     marginBottom: 8,
   },
   optionsRow: {
@@ -300,46 +304,46 @@ const styles = StyleSheet.create({
   optionBtn: {
     flex: 1,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: 12,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
   },
   optionBtnActive: {
-    borderColor: '#0F1E12',
-    backgroundColor: '#0F1E12',
+    borderColor: colors.ink,
+    backgroundColor: colors.ink,
   },
   optionBtnText: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   optionBtnTextActive: {
-    color: '#FFFFFF',
+    color: colors.onAction,
   },
   slotBtn: {
     flex: 1,
     paddingVertical: 10,
     paddingHorizontal: 6,
-    borderRadius: 10,
+    borderRadius: 12,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
   },
   slotBtnActive: {
-    borderColor: '#0F1E12',
-    backgroundColor: '#0F1E12',
+    borderColor: colors.ink,
+    backgroundColor: colors.ink,
   },
   slotBtnText: {
     fontSize: 11,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
     textAlign: 'center',
   },
   slotBtnTextActive: {
-    color: '#FFFFFF',
+    color: colors.onAction,
   },
   footnoteRow: {
     flexDirection: 'row',
@@ -348,25 +352,26 @@ const styles = StyleSheet.create({
     marginBottom: 18,
   },
   footnoteText: {
-    fontSize: 11.5,
-    color: '#64748B',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     flex: 1,
     lineHeight: 15,
   },
   actionBtn: {
-    backgroundColor: '#0F1E12',
+    backgroundColor: colors.ink,
     paddingVertical: 15,
-    borderRadius: 14,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },
   actionBtnSuccess: {
-    backgroundColor: '#15803D',
+    backgroundColor: colors.action,
   },
   actionBtnText: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '800',
+    color: colors.onAction,
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
   },
   btnRow: {
     flexDirection: 'row',

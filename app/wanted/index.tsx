@@ -18,6 +18,7 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
+import { colors, fonts, shadows } from '@/theme';
 
 export interface WantedOffer {
   id: string;
@@ -163,7 +164,7 @@ export default function WantedListScreen() {
           onPress={() => router.back()}
           activeOpacity={0.7}
         >
-          <ArrowLeft size={20} color="#0F1E12" strokeWidth={2.3} />
+          <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
           <Text style={styles.backText}>Wanted</Text>
         </TouchableOpacity>
 
@@ -196,7 +197,7 @@ export default function WantedListScreen() {
                   }}
                   activeOpacity={0.75}
                 >
-                  {isSelected && <Check size={14} color="#2D6A2E" strokeWidth={2.6} />}
+                  {isSelected && <Check size={14} color={colors.action} strokeWidth={2.6} />}
                   <Text
                     style={[
                       styles.filterPillText,
@@ -225,7 +226,7 @@ export default function WantedListScreen() {
                   onPress={() => setSortBy(s)}
                   activeOpacity={0.75}
                 >
-                  {isSelected && <Check size={14} color="#2D6A2E" strokeWidth={2.6} />}
+                  {isSelected && <Check size={14} color={colors.action} strokeWidth={2.6} />}
                   <Text
                     style={[
                       styles.filterPillText,
@@ -261,7 +262,7 @@ export default function WantedListScreen() {
                   <View style={{ flex: 1 }}>
                     <Text style={styles.recyclerName}>{offer.recyclerName}</Text>
                     <View style={styles.verifiedRow}>
-                      <CheckCircle2 size={13} color="#2D6A2E" />
+                      <CheckCircle2 size={13} color={colors.action} />
                       <Text style={styles.verifiedText}>Verified</Text>
                     </View>
                   </View>
@@ -269,7 +270,7 @@ export default function WantedListScreen() {
 
                 {/* Rating & Distance */}
                 <View style={styles.ratingRow}>
-                  <Star size={14} color="#D97706" fill="#D97706" />
+                  <Star size={14} color={colors.pendingText} fill={colors.pendingText} />
                   <Text style={styles.ratingBold}>{offer.rating}</Text>
                   <Text style={styles.ratingMeta}>
                     ({offer.reviewCount}) · {offer.distanceKm} km away
@@ -319,7 +320,7 @@ export default function WantedListScreen() {
           /* 6.08 Wanted · Empty State */
           <View style={styles.emptyContainer}>
             <View style={styles.emptyIconCircle}>
-              <MessageCircle size={30} color="#2D6A2E" />
+              <MessageCircle size={30} color={colors.action} />
             </View>
             <Text style={styles.emptyTitle}>No matching Wanted offers</Text>
             <Text style={styles.emptyDesc}>
@@ -346,14 +347,14 @@ export default function WantedListScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#F4F6F4',
+    backgroundColor: colors.canvas,
   },
   demoBar: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 14,
     paddingVertical: 8,
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     borderBottomWidth: 1,
     borderBottomColor: '#C7E4B2',
     gap: 6,
@@ -361,28 +362,28 @@ const styles = StyleSheet.create({
   },
   demoTitle: {
     fontSize: 11,
-    fontWeight: '800',
-    color: '#1E5D2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.brandDeep,
   },
   demoPill: {
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: '#C7E4B2',
   },
   demoPillActive: {
-    backgroundColor: '#2D6A2E',
-    borderColor: '#2D6A2E',
+    backgroundColor: colors.action,
+    borderColor: colors.action,
   },
   demoPillText: {
     fontSize: 11,
-    fontWeight: '600',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   demoPillTextActive: {
-    color: '#FFFFFF',
+    color: colors.onAction,
   },
   scrollView: {
     flex: 1,
@@ -398,41 +399,42 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   backText: {
+    fontFamily: fonts.interSemiBold,
     fontSize: 15,
-    fontWeight: '700',
-    color: '#0F1E12',
+    lineHeight: 22,
+    color: colors.ink,
   },
   pageTitle: {
-    fontSize: 24,
-    fontWeight: '800',
-    color: '#0F1E12',
-    letterSpacing: -0.4,
+    fontSize: 22,
+    lineHeight: 28,
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginBottom: 4,
   },
   pageSubtitle: {
     fontSize: 13.5,
-    color: '#475569',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     lineHeight: 19,
     marginBottom: 16,
   },
   filterCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 16,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
     marginBottom: 14,
+    ...shadows.card,
   },
   filterHeaderMeta: {
     fontSize: 13,
-    fontWeight: '600',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
     marginBottom: 12,
   },
   filterSectionLabel: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
     marginBottom: 8,
   },
   pillRow: {
@@ -446,43 +448,44 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
   },
   filterPillSelected: {
-    backgroundColor: '#E4F3D8',
-    borderColor: '#2D6A2E',
+    backgroundColor: colors.brandTint,
+    borderColor: colors.action,
     borderWidth: 1.5,
   },
   filterPillText: {
     fontSize: 13.5,
-    fontWeight: '600',
-    color: '#1E293B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   filterPillTextSelected: {
-    color: '#2D6A2E',
-    fontWeight: '700',
+    color: colors.action,
+    fontFamily: fonts.interSemiBold,
   },
   filterHelperText: {
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 8,
     lineHeight: 17,
   },
   sortedCaption: {
-    fontSize: 12.5,
-    color: '#64748B',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginBottom: 10,
   },
   offerCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 16,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
     marginBottom: 14,
+    ...shadows.card,
   },
   recyclerRow: {
     flexDirection: 'row',
@@ -493,13 +496,13 @@ const styles = StyleSheet.create({
   recyclerThumb: {
     width: 44,
     height: 44,
-    borderRadius: 10,
-    backgroundColor: '#E2E8F0',
+    borderRadius: 12,
+    backgroundColor: colors.border,
   },
   recyclerName: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
     marginBottom: 2,
   },
   verifiedRow: {
@@ -509,8 +512,8 @@ const styles = StyleSheet.create({
   },
   verifiedText: {
     fontSize: 12,
-    fontWeight: '600',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   ratingRow: {
     flexDirection: 'row',
@@ -520,18 +523,19 @@ const styles = StyleSheet.create({
   },
   ratingBold: {
     fontSize: 12.5,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   ratingMeta: {
-    fontSize: 12.5,
-    color: '#64748B',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   rateHighlightBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#E4F3D8',
+    backgroundColor: colors.brandTint,
     paddingHorizontal: 14,
     paddingVertical: 11,
     borderRadius: 12,
@@ -539,13 +543,13 @@ const styles = StyleSheet.create({
   },
   rateHighlightPrice: {
     fontSize: 18,
-    fontWeight: '800',
-    color: '#1E5D2E',
+    fontFamily: fonts.manropeBold,
+    color: colors.brandDeep,
   },
   rateHighlightAvail: {
     fontSize: 12.5,
-    fontWeight: '600',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   modeTagsRow: {
     flexDirection: 'row',
@@ -553,26 +557,26 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   modeTagGreen: {
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   modeTagGreenText: {
     fontSize: 11.5,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   modeTagNeutral: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.surfaceSunken,
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   modeTagNeutralText: {
     fontSize: 11.5,
-    fontWeight: '600',
-    color: '#475569',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
   },
   expiryRow: {
     flexDirection: 'row',
@@ -581,29 +585,31 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   expiryText: {
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   fundedText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   viewDetailsBtn: {
-    backgroundColor: '#38762B',
-    height: 46,
-    borderRadius: 23,
+    backgroundColor: colors.action,
+    height: 52,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
   },
   viewDetailsBtnText: {
-    fontSize: 14.5,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
   bottomDisclaimer: {
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     lineHeight: 17,
     marginTop: 4,
   },
@@ -616,36 +622,37 @@ const styles = StyleSheet.create({
     width: 68,
     height: 68,
     borderRadius: 34,
-    backgroundColor: '#E4F3D8',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 18,
   },
   emptyTitle: {
     fontSize: 19,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginBottom: 8,
     textAlign: 'center',
   },
   emptyDesc: {
     fontSize: 13.5,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
     lineHeight: 20,
     marginBottom: 22,
   },
   notifyBtn: {
-    backgroundColor: '#38762B',
+    backgroundColor: colors.action,
     width: '100%',
-    height: 48,
-    borderRadius: 24,
+    height: 52,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
   },
   notifyBtnText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
 });

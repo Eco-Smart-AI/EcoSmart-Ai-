@@ -15,6 +15,7 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
+import { colors, fonts, shadows } from '@/theme';
 
 export default function RecyclerMessagesScreen() {
   const router = useRouter();
@@ -24,8 +25,8 @@ export default function RecyclerMessagesScreen() {
       id: 'musa-a',
       name: 'Musa A.',
       initials: 'MA',
-      avatarBg: '#E8F5E9',
-      avatarColor: '#2E7D32',
+      avatarBg: colors.brandTint,
+      avatarColor: colors.action,
       lastMessage: "I'm at the blue gate",
       time: '10:12',
       badge: 2,
@@ -67,7 +68,7 @@ export default function RecyclerMessagesScreen() {
           onPress={() => router.push('/recycler/requests' as any)}
           style={styles.backBtn}
         >
-          <ArrowLeft size={20} color="#1F2937" />
+          <ArrowLeft size={22} color={colors.ink} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Messages</Text>
       </View>
@@ -116,25 +117,28 @@ export default function RecyclerMessagesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFCF8',
+    backgroundColor: colors.canvas,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    gap: 2,
+    height: 48,
+    paddingLeft: 4,
+    paddingRight: 16,
   },
   backBtn: {
-    padding: 6,
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerTitle: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: '#111827',
-    marginLeft: 12,
+    fontFamily: fonts.interSemiBold,
+    fontSize: 15,
+    lineHeight: 22,
+    color: colors.ink,
+    flex: 1,
   },
   scrollContent: {
     padding: 16,
@@ -144,11 +148,10 @@ const styles = StyleSheet.create({
   convCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
     padding: 14,
+    ...shadows.card,
   },
   avatarCircle: {
     width: 48,
@@ -159,7 +162,7 @@ const styles = StyleSheet.create({
   },
   avatarText: {
     fontSize: 16,
-    fontWeight: '700',
+    fontFamily: fonts.interSemiBold,
   },
   convInfo: {
     flex: 1,
@@ -172,12 +175,13 @@ const styles = StyleSheet.create({
   },
   convName: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#111827',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   convTime: {
-    fontSize: 12,
-    color: '#9CA3AF',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.disabled,
   },
   convBottomRow: {
     flexDirection: 'row',
@@ -187,26 +191,28 @@ const styles = StyleSheet.create({
   },
   convLastMsg: {
     fontSize: 13,
-    color: '#4B5563',
+    fontFamily: fonts.interRegular,
+    color: colors.neutralText,
     flex: 1,
   },
   unreadBadge: {
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: '#2E7D32',
+    backgroundColor: colors.action,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 8,
   },
   unreadBadgeText: {
     fontSize: 11,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
   convSubtitle: {
     fontSize: 11,
-    color: '#9CA3AF',
+    fontFamily: fonts.interRegular,
+    color: colors.disabled,
     marginTop: 4,
   },
 });

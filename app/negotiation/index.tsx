@@ -21,6 +21,7 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
+import { colors, fonts, shadows } from '@/theme';
 
 type NegotiationDemoState = 'G-B01' | 'G-B02' | 'G-B03' | 'G-B04' | 'G-B05';
 
@@ -40,7 +41,7 @@ export default function NegotiationScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <AppHeader showBack={true} rightAction="bell" />
+      <AppHeader showBack title="Your pickup" rightAction="bell" />
 
       {/* Demo Switcher */}
       <View style={styles.demoBar}>
@@ -84,7 +85,7 @@ export default function NegotiationScreen() {
         {/* Toast confirmation */}
         {actionFeedback && (
           <View style={styles.toastBanner}>
-            <CheckCircle size={18} color="#2D6A2E" />
+            <CheckCircle size={18} color={colors.action} />
             <Text style={styles.toastText}>{actionFeedback}</Text>
           </View>
         )}
@@ -120,7 +121,7 @@ export default function NegotiationScreen() {
             {/* Reason Card */}
             <View style={styles.reasonCard}>
               <View style={styles.reasonHeader}>
-                <AlertTriangle size={18} color="#D97706" />
+                <AlertTriangle size={18} color={colors.pendingText} />
                 <Text style={styles.reasonTitle}>Their reason: Wet or dirty</Text>
               </View>
               <Text style={styles.reasonQuote}>“Some bottles had water inside”</Text>
@@ -128,7 +129,7 @@ export default function NegotiationScreen() {
 
             {/* Escrow safety note */}
             <View style={styles.escrowNote}>
-              <ShieldCheck size={16} color="#2D6A2E" />
+              <ShieldCheck size={16} color={colors.action} />
               <Text style={styles.escrowNoteText}>
                 ₦450 remains safe in EcoSmart escrow until you approve or decline.
               </Text>
@@ -168,7 +169,7 @@ export default function NegotiationScreen() {
             </View>
 
             <View style={styles.noReplyIconWrap}>
-              <Camera size={32} color="#D97706" />
+              <Camera size={32} color={colors.pendingText} />
             </View>
 
             <Text style={styles.screenTitle}>Waiting for a clearer scale photo</Text>
@@ -178,7 +179,7 @@ export default function NegotiationScreen() {
 
             <View style={styles.reasonCard}>
               <View style={styles.reasonHeader}>
-                <Clock size={16} color="#B45309" />
+                <Clock size={16} color={colors.pendingText} />
                 <Text style={styles.reasonTitle}>Don't give your 4-digit code yet</Text>
               </View>
               <Text style={styles.reasonQuote}>
@@ -187,7 +188,7 @@ export default function NegotiationScreen() {
             </View>
 
             <View style={styles.escrowNote}>
-              <ShieldCheck size={16} color="#2D6A2E" />
+              <ShieldCheck size={16} color={colors.action} />
               <Text style={styles.escrowNoteText}>
                 ₦450 is still held safely by EcoSmart while they retake the photo.
               </Text>
@@ -222,7 +223,7 @@ export default function NegotiationScreen() {
             </View>
 
             <View style={styles.noReplyIconWrap}>
-              <Clock size={36} color="#D97706" />
+              <Clock size={36} color={colors.pendingText} />
             </View>
 
             <Text style={styles.screenTitle}>No reply from Kubwa Green Hub</Text>
@@ -234,7 +235,7 @@ export default function NegotiationScreen() {
             <View style={styles.matchCard}>
               <View style={styles.matchCardTop}>
                 <View style={styles.sparkleIconWrap}>
-                  <Sparkles size={20} color="#2D6A2E" />
+                  <Sparkles size={20} color={colors.action} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.matchTitle}>Let EcoSmart match me</Text>
@@ -252,7 +253,7 @@ export default function NegotiationScreen() {
                 activeOpacity={0.8}
               >
                 <Text style={styles.matchCtaBtnText}>Match me</Text>
-                <ArrowRight size={16} color="#FFFFFF" />
+                <ArrowRight size={16} color={colors.onAction} />
               </TouchableOpacity>
             </View>
 
@@ -287,7 +288,7 @@ export default function NegotiationScreen() {
             </View>
 
             <View style={styles.questionIconWrap}>
-              <HelpCircle size={36} color="#2563EB" />
+              <HelpCircle size={36} color={colors.focus} />
             </View>
 
             <Text style={styles.screenTitle}>Did you give your bottles to Kubwa Green Hub?</Text>
@@ -310,7 +311,7 @@ export default function NegotiationScreen() {
 
             {/* Guarantee note */}
             <View style={styles.guaranteeNote}>
-              <ShieldCheck size={20} color="#2D6A2E" />
+              <ShieldCheck size={20} color={colors.action} />
               <Text style={styles.guaranteeText}>
                 If you say yes, the money stays safe and our support team will sort it out with you.
               </Text>
@@ -399,10 +400,10 @@ export default function NegotiationScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.canvas,
   },
   demoBar: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: colors.pendingBg,
     borderBottomWidth: 1,
     borderBottomColor: '#FDE68A',
     paddingVertical: 8,
@@ -415,39 +416,39 @@ const styles = StyleSheet.create({
   },
   demoTitle: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#92400E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.pendingText,
     marginRight: 4,
   },
   demoPill: {
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: '#FCD34D',
   },
   demoPillActive: {
-    backgroundColor: '#2D6A2E',
-    borderColor: '#2D6A2E',
+    backgroundColor: colors.action,
+    borderColor: colors.action,
   },
   demoPillText: {
     fontSize: 11,
-    fontWeight: '600',
-    color: '#92400E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.pendingText,
   },
   demoPillTextActive: {
-    color: '#FFFFFF',
+    color: colors.onAction,
   },
   scrollContent: {
-    padding: 18,
+    padding: 16,
     paddingBottom: 32,
   },
   toastBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#DCFCE7',
+    backgroundColor: colors.brandTint,
     borderWidth: 1,
     borderColor: '#86EFAC',
     borderRadius: 12,
@@ -456,8 +457,8 @@ const styles = StyleSheet.create({
   },
   toastText: {
     fontSize: 13,
-    fontWeight: '600',
-    color: '#166534',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
     flex: 1,
   },
   screenHeader: {
@@ -468,51 +469,51 @@ const styles = StyleSheet.create({
   },
   headerContext: {
     fontSize: 13,
-    fontWeight: '600',
-    color: '#64748B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
   },
   reqCode: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   inReviewPill: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: colors.pendingBg,
     paddingHorizontal: 10,
     paddingVertical: 3,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   inReviewPillText: {
     fontSize: 11,
-    fontWeight: '700',
-    color: '#92400E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.pendingText,
   },
   screenTitle: {
     fontSize: 22,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     lineHeight: 28,
     marginBottom: 8,
     letterSpacing: -0.3,
   },
   screenSubtitle: {
-    fontSize: 14,
-    color: '#475569',
+    fontSize: 15,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     lineHeight: 20,
     marginBottom: 20,
   },
   priceCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 18,
     marginBottom: 16,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
+    ...shadows.card,
   },
   priceLabel: {
     fontSize: 12,
-    fontWeight: '600',
-    color: '#64748B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
     marginBottom: 6,
   },
   priceRow: {
@@ -523,32 +524,33 @@ const styles = StyleSheet.create({
   },
   newPrice: {
     fontSize: 32,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeExtraBold,
+    color: colors.ink,
   },
   oldPrice: {
     fontSize: 20,
-    fontWeight: '600',
-    color: '#94A3B8',
+    fontFamily: fonts.interSemiBold,
+    color: colors.disabled,
     textDecorationLine: 'line-through',
   },
   diffPill: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: colors.errorBg,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 8,
   },
   diffPillText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#DC2626',
+    fontFamily: fonts.interSemiBold,
+    color: colors.errorText,
   },
   calcSubtext: {
     fontSize: 13,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   reasonCard: {
-    backgroundColor: '#FFFBEB',
+    backgroundColor: colors.pendingBg,
     borderRadius: 16,
     padding: 16,
     marginBottom: 16,
@@ -562,13 +564,14 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   reasonTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#92400E',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.pendingText,
   },
   reasonQuote: {
     fontSize: 13.5,
-    color: '#B45309',
+    fontFamily: fonts.interRegular,
+    color: colors.pendingText,
     paddingLeft: 24,
     lineHeight: 19,
   },
@@ -576,24 +579,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     borderRadius: 12,
     padding: 12,
     marginBottom: 22,
   },
   escrowNoteText: {
     fontSize: 12,
-    color: '#2D6A2E',
-    fontWeight: '500',
+    color: colors.action,
+    fontFamily: fonts.interMedium,
     flex: 1,
   },
   primaryAcceptBtn: {
-    backgroundColor: '#2D6A2E',
+    backgroundColor: colors.action,
     paddingVertical: 15,
     borderRadius: 26,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#2D6A2E',
+    shadowColor: colors.action,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 8,
@@ -601,30 +604,30 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   primaryAcceptBtnText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
   secondaryRejectBtn: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1.5,
-    borderColor: '#CBD5E1',
-    paddingVertical: 14,
-    borderRadius: 26,
+    borderColor: colors.border,
+    height: 52,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
   },
   secondaryRejectBtnText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#334155',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.neutralText,
   },
   noReplyIconWrap: {
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: colors.pendingBg,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
@@ -639,13 +642,13 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   matchCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 18,
     marginBottom: 16,
     borderWidth: 1.5,
     borderColor: '#C7E4B2',
-    shadowColor: '#2D6A2E',
+    shadowColor: colors.action,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 6,
@@ -660,49 +663,50 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   matchTitle: {
     fontSize: 16,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
     marginBottom: 4,
   },
   matchDesc: {
     fontSize: 13,
-    color: '#475569',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     lineHeight: 18,
   },
   matchCtaBtn: {
-    backgroundColor: '#2D6A2E',
+    backgroundColor: colors.action,
     paddingVertical: 12,
-    borderRadius: 22,
+    borderRadius: 16,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
   },
   matchCtaBtnText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
   chooseOtherBtn: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1.5,
-    borderColor: '#2D6A2E',
+    borderColor: colors.action,
     paddingVertical: 14,
-    borderRadius: 26,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
   },
   chooseOtherBtnText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   cancelRequestBtn: {
     paddingVertical: 12,
@@ -710,17 +714,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   cancelRequestBtnText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#DC2626',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.errorText,
   },
   summaryCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 16,
     marginBottom: 16,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
+    ...shadows.card,
   },
   summaryRow: {
     flexDirection: 'row',
@@ -729,37 +732,38 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   summaryLabel: {
-    fontSize: 14,
-    color: '#64748B',
+    fontSize: 15,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   summaryValBold: {
     fontSize: 16,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   summaryValGreen: {
     fontSize: 16,
-    fontWeight: '800',
-    color: '#2D6A2E',
+    fontFamily: fonts.manropeBold,
+    color: colors.action,
   },
   summaryDivider: {
     height: 1,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.border,
     marginVertical: 4,
   },
   guaranteeNote: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#EAF5EA',
-    borderRadius: 14,
+    backgroundColor: colors.brandTint,
+    borderRadius: 16,
     padding: 14,
     marginBottom: 24,
   },
   guaranteeText: {
     fontSize: 13,
-    color: '#2D6A2E',
-    fontWeight: '500',
+    color: colors.action,
+    fontFamily: fonts.interMedium,
     lineHeight: 18,
     flex: 1,
   },

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -10,9 +10,10 @@ import {
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import Svg, { Path, Defs, LinearGradient, Stop } from 'react-native-svg';
+import { Leaf, ArrowRight } from 'lucide-react-native';
 
 import { LandingHeader } from '../components/landing/LandingHeader';
-import { ScanPreviewCard } from '../components/landing/ScanPreviewCard';
+import { HeroCarousel } from '../components/landing/HeroCarousel';
 import { TrustMetrics } from '../components/landing/TrustMetrics';
 import { AudienceCards } from '../components/landing/AudienceCards';
 import { HowItWorksSteps } from '../components/landing/HowItWorksSteps';
@@ -21,11 +22,14 @@ import { MinaPromoCard } from '../components/landing/MinaPromoCard';
 import { TestimonialCard } from '../components/landing/TestimonialCard';
 import { LandingFooter } from '../components/landing/LandingFooter';
 import { LanguageBottomSheet } from '../components/sheets/LanguageBottomSheet';
+import { colors, type, radius } from '@/theme';
 
 export default function LandingScreen() {
   const router = useRouter();
   const { t } = useTranslation();
   const [langSheetVisible, setLangSheetVisible] = useState(false);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const [howItWorksY, setHowItWorksY] = useState(0);
 
   const handleGetStarted = () => {
     router.push('/choose-account' as any);
@@ -51,6 +55,7 @@ export default function LandingScreen() {
       />
 
       <ScrollView
+        ref={scrollRef}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
@@ -58,7 +63,8 @@ export default function LandingScreen() {
         <View style={styles.heroSection}>
           {/* Live Pilot Location Badge */}
           <View style={styles.badgePill}>
-            <Text style={styles.badgeText}>{t('landing.badge')}</Text>
+            <Leaf size={14} color={colors.brandDeep} />
+            <Text style={styles.badgeText}>{t('landing.badge').replace(/^\S*🌱\s*/u, '')}</Text>
           </View>
 
           {/* Headline */}
@@ -80,13 +86,17 @@ export default function LandingScreen() {
           <TouchableOpacity
             style={styles.heroSecondaryLink}
             activeOpacity={0.7}
-            onPress={() => {}}
+            onPress={() => scrollRef.current?.scrollTo({ y: howItWorksY, animated: true })}
+            accessibilityRole="button"
           >
-            <Text style={styles.heroSecondaryText}>{t('landing.seeHowItWorks')}</Text>
+            <Text style={styles.heroSecondaryText}>
+              {t('landing.seeHowItWorks').replace(/\s*→\s*$/, '')}
+            </Text>
+            <ArrowRight size={16} color={colors.action} />
           </TouchableOpacity>
 
           {/* Interactive AI Scan Result Card Demonstration */}
-          <ScanPreviewCard onFindRecycler={handleGetStarted} />
+          <HeroCarousel onFindRecycler={handleGetStarted} />
         </View>
 
         {/* 3. Trust & Pilot Metrics (Kubwa / ₦0 / 100% ID-checked / Escrow) */}
@@ -96,7 +106,9 @@ export default function LandingScreen() {
         <AudienceCards onSelectRole={handleSelectRole} />
 
         {/* 5. Step-by-Step Flow (Scan -> Instant Price -> Recycle & Earn) */}
-        <HowItWorksSteps />
+        <View onLayout={(e) => setHowItWorksY(e.nativeEvent.layout.y)}>
+          <HowItWorksSteps />
+        </View>
 
         {/* 6. AI Capabilities Grid */}
         <AiFeaturesGrid />
@@ -126,7 +138,7 @@ export default function LandingScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     position: 'relative',
   },
   topWaveContainer: {
@@ -140,66 +152,57 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingBottom: 32,
   },
+  // Figma: S-01 → "Hero" (padding 20 / 20 / 32, gap 16).
   heroSection: {
     alignItems: 'center',
+    gap: 16,
     paddingHorizontal: 20,
-    paddingTop: 16,
+    paddingTop: 20,
+    paddingBottom: 32,
   },
   badgePill: {
-    backgroundColor: '#EAF5EA',
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 20,
-    marginBottom: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.brandTint,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: radius.full,
   },
   badgeText: {
-    color: '#2D6A2E',
-    fontSize: 13,
-    fontWeight: '700',
+    ...type.caption,
+    color: colors.brandDeep,
   },
   heroTitle: {
-    fontSize: 38,
-    fontWeight: '800',
-    color: '#0F1E12',
+    ...type.amountXl,
+    color: colors.ink,
     textAlign: 'center',
-    lineHeight: 44,
-    letterSpacing: -0.8,
-    marginBottom: 14,
   },
   heroSubtitle: {
-    fontSize: 16,
-    color: '#475569',
+    ...type.bodyLg,
+    color: colors.inkMuted,
     textAlign: 'center',
-    lineHeight: 23,
-    marginBottom: 22,
-    paddingHorizontal: 8,
   },
   heroCta: {
-    backgroundColor: '#2D6A2E',
+    backgroundColor: colors.action,
     width: '100%',
     height: 52,
-    borderRadius: 26,
+    paddingHorizontal: 24,
+    borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 14,
-    shadowColor: '#2D6A2E',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 3,
   },
   heroCtaText: {
-    color: '#FFFFFF',
-    fontSize: 17,
-    fontWeight: '700',
+    ...type.button,
+    color: colors.onAction,
   },
   heroSecondaryLink: {
-    paddingVertical: 6,
-    marginBottom: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   heroSecondaryText: {
-    color: '#2D6A2E',
-    fontSize: 15,
-    fontWeight: '700',
+    ...type.bodyStrong,
+    color: colors.action,
   },
 });

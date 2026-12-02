@@ -2,121 +2,97 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Scan, Zap, TrendingUp } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
+import { colors, type, radius } from '@/theme';
 
 export const HowItWorksSteps: React.FC = () => {
   const { t } = useTranslation();
+  const steps = [
+    { n: 1, Icon: Scan, title: t('landing.howItWorks.step1Title'), sub: t('landing.howItWorks.step1Sub') },
+    { n: 2, Icon: Zap, title: t('landing.howItWorks.step2Title'), sub: t('landing.howItWorks.step2Sub') },
+    { n: 3, Icon: TrendingUp, title: t('landing.howItWorks.step3Title'), sub: t('landing.howItWorks.step3Sub') },
+  ];
 
   return (
     <View style={styles.container}>
       <Text style={styles.sectionTitle}>{t('landing.howItWorks.title')}</Text>
-
-      {/* Step 1 */}
-      <View style={styles.stepCard}>
-        <View style={styles.numberBadge}>
-          <Text style={styles.numberText}>1</Text>
+      {steps.map(({ n, Icon, title, sub }) => (
+        <View key={n} style={styles.step}>
+          <View style={styles.numberBadge}>
+            <Text style={styles.numberText}>{n}</Text>
+          </View>
+          <View style={styles.stepCard}>
+            <View style={styles.iconBox}>
+              <Icon size={18} color={colors.action} />
+            </View>
+            <View style={styles.content}>
+              <Text style={styles.title}>{title}</Text>
+              <Text style={styles.sub}>{sub}</Text>
+            </View>
+          </View>
         </View>
-        <View style={styles.iconBox}>
-          <Scan size={20} color="#2D6A2E" />
-        </View>
-        <View style={styles.content}>
-          <Text style={styles.title}>{t('landing.howItWorks.step1Title')}</Text>
-          <Text style={styles.sub}>{t('landing.howItWorks.step1Sub')}</Text>
-        </View>
-      </View>
-
-      {/* Step 2 */}
-      <View style={styles.stepCard}>
-        <View style={styles.numberBadge}>
-          <Text style={styles.numberText}>2</Text>
-        </View>
-        <View style={styles.iconBox}>
-          <Zap size={20} color="#2D6A2E" />
-        </View>
-        <View style={styles.content}>
-          <Text style={styles.title}>{t('landing.howItWorks.step2Title')}</Text>
-          <Text style={styles.sub}>{t('landing.howItWorks.step2Sub')}</Text>
-        </View>
-      </View>
-
-      {/* Step 3 */}
-      <View style={styles.stepCard}>
-        <View style={styles.numberBadge}>
-          <Text style={styles.numberText}>3</Text>
-        </View>
-        <View style={styles.iconBox}>
-          <TrendingUp size={20} color="#2D6A2E" />
-        </View>
-        <View style={styles.content}>
-          <Text style={styles.title}>{t('landing.howItWorks.step3Title')}</Text>
-          <Text style={styles.sub}>{t('landing.howItWorks.step3Sub')}</Text>
-        </View>
-      </View>
+      ))}
     </View>
   );
 };
 
+// Figma: S-01 → "How it works" (number outside the card).
 const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 20,
-    marginVertical: 14,
+    paddingVertical: 28,
+    gap: 16,
   },
   sectionTitle: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: '#0F1E12',
-    marginBottom: 16,
-    letterSpacing: -0.3,
+    ...type.title2,
+    color: colors.ink,
+    textAlign: 'center',
   },
-  stepCard: {
+  step: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    padding: 16,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#F1F5F9',
-    marginBottom: 10,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.03,
-    shadowRadius: 4,
-    elevation: 1,
+    gap: 12,
   },
   numberBadge: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: '#2D6A2E',
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: colors.action,
     alignItems: 'center',
     justifyContent: 'center',
   },
   numberText: {
-    color: '#FFFFFF',
-    fontWeight: '800',
-    fontSize: 13,
+    ...type.bodyStrong,
+    color: colors.onAction,
+  },
+  stepCard: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 14,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 14,
   },
   iconBox: {
-    width: 38,
-    height: 38,
+    width: 36,
+    height: 36,
     borderRadius: 10,
-    backgroundColor: '#E8F5E9',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
-    marginLeft: 10,
   },
   content: {
     flex: 1,
-    marginLeft: 12,
+    gap: 2,
   },
   title: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#0F1E12',
+    ...type.bodyStrong,
+    color: colors.ink,
   },
   sub: {
-    fontSize: 13,
-    color: '#64748B',
-    marginTop: 2,
-    lineHeight: 18,
+    ...type.small,
+    color: colors.inkMuted,
   },
 });

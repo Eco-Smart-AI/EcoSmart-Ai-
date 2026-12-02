@@ -35,6 +35,7 @@ import { AutoMatchBottomSheet } from '../../components/sheets/AutoMatchBottomShe
 import { LanguageBottomSheet } from '../../components/sheets/LanguageBottomSheet';
 import { MOCK_RECYCLERS } from '../../data/mockRecyclers';
 import { Recycler, RecyclerFilter, RecyclerSort } from '../../types/recycler';
+import { colors, fonts, shadows } from '@/theme';
 
 type RecyclersDemoState =
   | 'matches'
@@ -108,6 +109,7 @@ export default function RecyclersScreen() {
     <SafeAreaView style={styles.safeArea}>
       <AppHeader
         showBack
+        title="Recyclers near you"
         onOpenLanguage={() => setLangSheetVisible(true)}
       />
 
@@ -157,7 +159,7 @@ export default function RecyclersScreen() {
           >
             <View style={styles.permissionCard}>
               <View style={styles.locationIconCircle}>
-                <MapPin size={32} color="#2D6A2E" />
+                <MapPin size={32} color={colors.action} />
               </View>
 
               <Text style={styles.permissionTitle}>Where are you in Abuja?</Text>
@@ -166,7 +168,7 @@ export default function RecyclersScreen() {
               </Text>
 
               <View style={styles.privacyNoticeBox}>
-                <Lock size={14} color="#2D6A2E" />
+                <Lock size={14} color={colors.action} />
                 <Text style={styles.privacyNoticeText}>
                   Recyclers only see your general area (like Kubwa) until you book a pickup.
                 </Text>
@@ -180,7 +182,7 @@ export default function RecyclersScreen() {
                 }}
                 activeOpacity={0.85}
               >
-                <Navigation size={16} color="#FFFFFF" />
+                <Navigation size={16} color={colors.onAction} />
                 <Text style={styles.primaryGreenBtnText}>Allow location</Text>
               </TouchableOpacity>
 
@@ -208,13 +210,13 @@ export default function RecyclersScreen() {
 
             {/* Search Input */}
             <View style={styles.searchInputWrap}>
-              <Search size={18} color="#64748B" />
+              <Search size={18} color={colors.inkMuted} />
               <TextInput
                 style={styles.searchInput}
                 value={areaQuery}
                 onChangeText={setAreaQuery}
                 placeholder="Search Kubwa, Bwari, Gwarinpa..."
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor={colors.disabled}
               />
             </View>
 
@@ -228,7 +230,7 @@ export default function RecyclersScreen() {
               activeOpacity={0.75}
             >
               <View style={styles.gpsIconCircle}>
-                <Navigation size={16} color="#2D6A2E" />
+                <Navigation size={16} color={colors.action} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.useGpsTitle}>Use my current location</Text>
@@ -251,7 +253,7 @@ export default function RecyclersScreen() {
                     }}
                     activeOpacity={0.75}
                   >
-                    <MapPin size={18} color={isSelected ? '#2D6A2E' : '#64748B'} />
+                    <MapPin size={18} color={isSelected ? colors.action : colors.inkMuted} />
                     <View style={{ flex: 1 }}>
                       <Text style={styles.areaName}>{area.name}</Text>
                       <Text style={styles.areaSub}>{area.sub}</Text>
@@ -273,7 +275,7 @@ export default function RecyclersScreen() {
             <View style={styles.contextBar}>
               <View style={styles.contextRow}>
                 <View style={styles.contextLeft}>
-                  <Package size={15} color="#2D6A2E" />
+                  <Package size={15} color={colors.action} />
                   <Text style={styles.contextTitle}>PET bottles · ~{userWeightKg} kg</Text>
                   <Text style={styles.contextSub}>From your scan</Text>
                 </View>
@@ -292,7 +294,7 @@ export default function RecyclersScreen() {
 
               <View style={styles.contextRow}>
                 <View style={styles.contextLeft}>
-                  <MapPin size={15} color="#64748B" />
+                  <MapPin size={15} color={colors.inkMuted} />
                   <Text style={styles.contextLocation}>{selectedLocation}</Text>
                   <Text style={styles.contextSub}>Saved address</Text>
                 </View>
@@ -319,7 +321,7 @@ export default function RecyclersScreen() {
                 >
                   <List
                     size={16}
-                    color={viewMode === 'list' ? '#0F1E12' : '#64748B'}
+                    color={viewMode === 'list' ? colors.ink : colors.inkMuted}
                   />
                   <Text
                     style={[
@@ -341,7 +343,7 @@ export default function RecyclersScreen() {
                 >
                   <MapIcon
                     size={16}
-                    color={viewMode === 'map' ? '#0F1E12' : '#64748B'}
+                    color={viewMode === 'map' ? colors.ink : colors.inkMuted}
                   />
                   <Text
                     style={[
@@ -435,7 +437,7 @@ export default function RecyclersScreen() {
                   }
                   activeOpacity={0.7}
                 >
-                  <Filter size={12} color="#15803D" />
+                  <Filter size={12} color={colors.action} />
                   <Text style={styles.sortPillText}>
                     {sortBy === 'best_match'
                       ? 'Best match'
@@ -455,7 +457,7 @@ export default function RecyclersScreen() {
               >
                 <View style={styles.noMatchCard}>
                   <View style={styles.alertIconBox}>
-                    <AlertCircle size={24} color="#B45309" />
+                    <AlertCircle size={24} color={colors.pendingText} />
                   </View>
                   <Text style={styles.noMatchTitle}>
                     No recyclers for PET in Kubwa yet
@@ -480,7 +482,7 @@ export default function RecyclersScreen() {
                         alert('We will notify you via SMS when a recycler is in your area!')
                       }
                     >
-                      <Bell size={14} color="#1E293B" />
+                      <Bell size={14} color={colors.ink} />
                       <Text style={styles.notifyBtnText}>Notify me</Text>
                     </TouchableOpacity>
 
@@ -509,7 +511,7 @@ export default function RecyclersScreen() {
               >
                 <View style={styles.closedBannerCard}>
                   <View style={styles.closedIconBox}>
-                    <Clock size={22} color="#B45309" />
+                    <Clock size={22} color={colors.pendingText} />
                   </View>
                   <Text style={styles.noMatchTitle}>
                     All recyclers in Kubwa are closed right now
@@ -583,9 +585,9 @@ export default function RecyclersScreen() {
                         {showClosed ? 'Hide' : 'Show'}
                       </Text>
                       {showClosed ? (
-                        <ChevronUp size={16} color="#2D6A2E" />
+                        <ChevronUp size={16} color={colors.action} />
                       ) : (
-                        <ChevronDown size={16} color="#2D6A2E" />
+                        <ChevronDown size={16} color={colors.action} />
                       )}
                     </TouchableOpacity>
 
@@ -606,7 +608,7 @@ export default function RecyclersScreen() {
 
                 <View style={styles.matchPromptCard}>
                   <View style={styles.matchIconCircle}>
-                    <Sparkles size={20} color="#15803D" />
+                    <Sparkles size={20} color={colors.action} />
                   </View>
                   <Text style={styles.matchPromptTitle}>Not sure who to pick?</Text>
                   <Text style={styles.matchPromptDesc}>
@@ -617,7 +619,7 @@ export default function RecyclersScreen() {
                     onPress={() => setAutoMatchSheetVisible(true)}
                     activeOpacity={0.85}
                   >
-                    <Sparkles size={16} color="#FFFFFF" />
+                    <Sparkles size={16} color={colors.onAction} />
                     <Text style={styles.matchPromptBtnText}>Let EcoSmart match me</Text>
                   </TouchableOpacity>
                 </View>
@@ -649,12 +651,12 @@ export default function RecyclersScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
   },
   demoBar: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.border,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: colors.border,
     paddingVertical: 8,
   },
   demoScroll: {
@@ -665,67 +667,67 @@ const styles = StyleSheet.create({
   },
   demoBarLabel: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#475569',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
     marginRight: 4,
   },
   demoPill: {
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
   },
   demoPillActive: {
-    backgroundColor: '#2D6A2E',
-    borderColor: '#2D6A2E',
+    backgroundColor: colors.action,
+    borderColor: colors.action,
   },
   demoPillText: {
     fontSize: 11,
-    fontWeight: '600',
-    color: '#475569',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
   },
   demoPillTextActive: {
-    color: '#FFFFFF',
+    color: colors.onAction,
   },
   container: {
     flex: 1,
     width: '100%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.canvas,
   },
   stateScroll: {
     padding: 18,
     paddingBottom: 32,
   },
   permissionCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 20,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 22,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
     alignItems: 'center',
     marginTop: 12,
+    ...shadows.card,
   },
   locationIconCircle: {
     width: 68,
     height: 68,
     borderRadius: 34,
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
   },
   permissionTitle: {
     fontSize: 22,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     textAlign: 'center',
     marginBottom: 8,
   },
   permissionDesc: {
-    fontSize: 14,
-    color: '#475569',
+    fontSize: 15,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
     lineHeight: 20,
     marginBottom: 16,
@@ -734,7 +736,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     padding: 12,
     borderRadius: 12,
     width: '100%',
@@ -742,49 +744,50 @@ const styles = StyleSheet.create({
   },
   privacyNoticeText: {
     fontSize: 12,
-    color: '#2D6A2E',
-    fontWeight: '600',
+    color: colors.action,
+    fontFamily: fonts.interSemiBold,
     lineHeight: 17,
     flex: 1,
   },
   primaryGreenBtn: {
-    backgroundColor: '#2D6A2E',
+    backgroundColor: colors.action,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    paddingVertical: 15,
-    borderRadius: 26,
+    height: 52,
+    borderRadius: 999,
     width: '100%',
     marginBottom: 10,
   },
   primaryGreenBtnText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
   secondaryOutlineBtn: {
     borderWidth: 1.5,
-    borderColor: '#CBD5E1',
-    paddingVertical: 14,
-    borderRadius: 26,
+    borderColor: colors.border,
+    height: 52,
+    borderRadius: 999,
     width: '100%',
     alignItems: 'center',
   },
   secondaryOutlineBtnText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#334155',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.neutralText,
   },
   searchScreenTitle: {
     fontSize: 22,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginBottom: 4,
   },
   searchScreenSub: {
     fontSize: 13.5,
-    color: '#475569',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     lineHeight: 19,
     marginBottom: 16,
   },
@@ -792,25 +795,26 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.surfaceSunken,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
-    borderRadius: 14,
+    borderColor: colors.border,
+    borderRadius: 16,
     paddingHorizontal: 14,
     paddingVertical: 10,
     marginBottom: 14,
   },
   searchInput: {
     flex: 1,
-    fontSize: 14,
-    color: '#0F1E12',
+    fontSize: 16,
+    fontFamily: fonts.interRegular,
+    color: colors.ink,
   },
   useGpsRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#EAF5EA',
-    borderRadius: 14,
+    backgroundColor: colors.brandTint,
+    borderRadius: 16,
     padding: 14,
     borderWidth: 1,
     borderColor: '#C7E4B2',
@@ -820,24 +824,25 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   useGpsTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   useGpsSub: {
-    fontSize: 12,
-    color: '#15803D',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.action,
     marginTop: 1,
   },
   areaSectionLabel: {
     fontSize: 11,
-    fontWeight: '800',
-    color: '#64748B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
     letterSpacing: 0.6,
     marginBottom: 10,
   },
@@ -848,46 +853,46 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 14,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
+    ...shadows.card,
   },
   areaCardSelected: {
-    borderColor: '#2D6A2E',
-    backgroundColor: '#FAFDF9',
+    borderColor: colors.action,
+    backgroundColor: colors.surfaceSunken,
   },
   areaName: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   areaSub: {
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   areaCountPill: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.border,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   areaCountText: {
     fontSize: 11,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   contextBar: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     marginHorizontal: 16,
     marginTop: 10,
     marginBottom: 10,
     borderRadius: 14,
     padding: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04,
@@ -908,33 +913,34 @@ const styles = StyleSheet.create({
   },
   contextTitle: {
     fontSize: 13,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   contextLocation: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   contextSub: {
     fontSize: 11,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   contextDivider: {
     height: 1,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.border,
     marginVertical: 8,
   },
   editPill: {
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.border,
   },
   editPillText: {
     fontSize: 11,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   toggleRow: {
     flexDirection: 'row',
@@ -946,11 +952,11 @@ const styles = StyleSheet.create({
   },
   segmentedControl: {
     flexDirection: 'row',
-    backgroundColor: '#F1F5F9',
-    borderRadius: 10,
+    backgroundColor: colors.border,
+    borderRadius: 12,
     padding: 3,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   segmentBtn: {
     flexDirection: 'row',
@@ -961,7 +967,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   segmentBtnActive: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.08,
@@ -970,12 +976,12 @@ const styles = StyleSheet.create({
   },
   segmentText: {
     fontSize: 13,
-    fontWeight: '600',
-    color: '#64748B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
   },
   segmentTextActive: {
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   filtersWrapper: {
     marginBottom: 10,
@@ -988,23 +994,23 @@ const styles = StyleSheet.create({
   filterChip: {
     paddingHorizontal: 14,
     paddingVertical: 7,
-    borderRadius: 18,
-    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   filterChipActive: {
-    backgroundColor: '#0F1E12',
-    borderColor: '#0F1E12',
+    backgroundColor: colors.ink,
+    borderColor: colors.ink,
   },
   filterChipText: {
     fontSize: 12,
-    fontWeight: '600',
-    color: '#334155',
+    fontFamily: fonts.interSemiBold,
+    color: colors.neutralText,
   },
   filterChipTextActive: {
-    color: '#FFFFFF',
-    fontWeight: '700',
+    color: colors.onAction,
+    fontFamily: fonts.interSemiBold,
   },
   sortPill: {
     flexDirection: 'row',
@@ -1012,15 +1018,15 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 18,
-    backgroundColor: '#EAF5EA',
+    borderRadius: 16,
+    backgroundColor: colors.brandTint,
     borderWidth: 1,
     borderColor: '#D5E8C8',
   },
   sortPillText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#15803D',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   listScroll: {
     paddingHorizontal: 16,
@@ -1028,8 +1034,8 @@ const styles = StyleSheet.create({
   },
   counterText: {
     fontSize: 13,
-    fontWeight: '600',
-    color: '#64748B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
     marginBottom: 12,
   },
   accordionSection: {
@@ -1038,27 +1044,27 @@ const styles = StyleSheet.create({
   accordionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.surfaceSunken,
     paddingVertical: 10,
     paddingHorizontal: 14,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   accordionHeaderText: {
     fontSize: 12.5,
-    fontWeight: '600',
-    color: '#475569',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
     flex: 1,
   },
   accordionActionText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
     marginRight: 4,
   },
   matchPromptCard: {
-    backgroundColor: '#F1F8EE',
+    backgroundColor: colors.brandWash,
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
@@ -1071,20 +1077,21 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 8,
   },
   matchPromptTitle: {
     fontSize: 16,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginBottom: 4,
   },
   matchPromptDesc: {
-    fontSize: 12.5,
-    color: '#475569',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
     lineHeight: 18,
     marginBottom: 14,
@@ -1093,15 +1100,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#0F1E12',
+    backgroundColor: colors.ink,
     paddingVertical: 12,
     paddingHorizontal: 22,
     borderRadius: 12,
   },
   matchPromptBtnText: {
-    color: '#FFFFFF',
+    color: colors.onAction,
     fontSize: 13,
-    fontWeight: '700',
+    fontFamily: fonts.interSemiBold,
   },
   emptyScroll: {
     paddingHorizontal: 16,
@@ -1109,7 +1116,7 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   noMatchCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 20,
     borderWidth: 1,
@@ -1118,7 +1125,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   closedBannerCard: {
-    backgroundColor: '#FFFBEB',
+    backgroundColor: colors.pendingBg,
     borderRadius: 16,
     padding: 20,
     borderWidth: 1,
@@ -1130,7 +1137,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: colors.pendingBg,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
@@ -1139,27 +1146,28 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: colors.pendingBg,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
   },
   noMatchTitle: {
     fontSize: 17,
-    fontWeight: '800',
-    color: '#92400E',
+    fontFamily: fonts.manropeBold,
+    color: colors.pendingText,
     textAlign: 'center',
     marginBottom: 6,
   },
   noMatchDesc: {
     fontSize: 13,
-    color: '#475569',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
     lineHeight: 18,
     marginBottom: 16,
   },
   widenSearchBtn: {
-    backgroundColor: '#0F1E12',
+    backgroundColor: colors.ink,
     paddingVertical: 12,
     paddingHorizontal: 24,
     borderRadius: 12,
@@ -1168,9 +1176,9 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   widenSearchBtnText: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: '700',
+    color: colors.onAction,
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
   },
   emptyActionsRow: {
     flexDirection: 'row',
@@ -1184,47 +1192,48 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
   notifyBtnText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   seeHubsBtn: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
   seeHubsBtnText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   adviceBox: {
-    backgroundColor: '#F8FAFC',
-    borderRadius: 14,
+    backgroundColor: colors.surfaceSunken,
+    borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   adviceTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
     marginBottom: 4,
   },
   adviceText: {
-    fontSize: 12.5,
-    color: '#64748B',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     lineHeight: 17,
   },
 });

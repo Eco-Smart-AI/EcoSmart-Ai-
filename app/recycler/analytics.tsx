@@ -17,6 +17,7 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
+import { colors, fonts, shadows } from '@/theme';
 
 type AnalyticsFilter = 'week' | 'month' | '3months';
 
@@ -49,7 +50,7 @@ export default function RecyclerAnalyticsScreen() {
           onPress={() => router.push('/recycler/profile' as any)}
           style={styles.backBtn}
         >
-          <ArrowLeft size={20} color="#1F2937" />
+          <ArrowLeft size={22} color={colors.ink} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Analytics</Text>
         <View style={styles.sampleDataBadge}>
@@ -82,7 +83,7 @@ export default function RecyclerAnalyticsScreen() {
           <Text style={styles.earningsSub}>You earned</Text>
           <Text style={styles.earningsAmount}>₦166,600</Text>
           <View style={styles.trendRow}>
-            <TrendingUp size={16} color="#166534" />
+            <TrendingUp size={16} color={colors.action} />
             <Text style={styles.trendText}>Up ₦12,400 on last month</Text>
           </View>
         </View>
@@ -114,7 +115,7 @@ export default function RecyclerAnalyticsScreen() {
           <View style={styles.statTile}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
               <Text style={styles.statNumber}>4.8</Text>
-              <Star size={18} color="#EAB308" fill="#EAB308" />
+              <Star size={18} color={colors.rating} fill={colors.rating} />
             </View>
             <Text style={styles.statLabel}>rating</Text>
           </View>
@@ -168,37 +169,39 @@ export default function RecyclerAnalyticsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFCF8',
+    backgroundColor: colors.canvas,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    gap: 2,
+    height: 48,
+    paddingLeft: 4,
+    paddingRight: 16,
   },
   backBtn: {
-    padding: 6,
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerTitle: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: '#111827',
-    marginLeft: 12,
+    fontFamily: fonts.interSemiBold,
+    fontSize: 15,
+    lineHeight: 22,
+    color: colors.ink,
     flex: 1,
   },
   sampleDataBadge: {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: colors.canvas,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 6,
+    borderRadius: 8,
   },
   sampleDataText: {
     fontSize: 11,
-    fontWeight: '600',
-    color: '#6B7280',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
   },
   scrollContent: {
     padding: 16,
@@ -212,39 +215,39 @@ const styles = StyleSheet.create({
   filterPill: {
     paddingHorizontal: 14,
     paddingVertical: 7,
-    borderRadius: 20,
-    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
   },
   filterPillActive: {
-    backgroundColor: '#E8F5E9',
-    borderColor: '#2E7D32',
+    backgroundColor: colors.brandTint,
+    borderColor: colors.action,
   },
   filterPillText: {
     fontSize: 13,
-    color: '#4B5563',
-    fontWeight: '500',
+    color: colors.neutralText,
+    fontFamily: fonts.interMedium,
   },
   filterPillTextActive: {
-    color: '#2E7D32',
-    fontWeight: '700',
+    color: colors.action,
+    fontFamily: fonts.interSemiBold,
   },
   earningsCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 18,
+    ...shadows.card,
   },
   earningsSub: {
     fontSize: 13,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   earningsAmount: {
     fontSize: 34,
-    fontWeight: '900',
-    color: '#111827',
+    fontFamily: fonts.manropeExtraBold,
+    color: colors.ink,
     marginTop: 4,
   },
   trendRow: {
@@ -255,17 +258,16 @@ const styles = StyleSheet.create({
   },
   trendText: {
     fontSize: 13,
-    color: '#166534',
-    fontWeight: '600',
+    color: colors.action,
+    fontFamily: fonts.interSemiBold,
   },
   chartCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 16,
     height: 160,
     justifyContent: 'flex-end',
+    ...shadows.card,
   },
   barsContainer: {
     flexDirection: 'row',
@@ -287,7 +289,8 @@ const styles = StyleSheet.create({
   },
   barLabel: {
     fontSize: 11,
-    color: '#9CA3AF',
+    fontFamily: fonts.interRegular,
+    color: colors.disabled,
   },
   statsRow: {
     flexDirection: 'row',
@@ -295,36 +298,35 @@ const styles = StyleSheet.create({
   },
   statTile: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
     padding: 14,
     alignItems: 'center',
     justifyContent: 'center',
+    ...shadows.card,
   },
   statNumber: {
     fontSize: 18,
-    fontWeight: '800',
-    color: '#111827',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   statLabel: {
     fontSize: 11,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
     textAlign: 'center',
   },
   materialsCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 18,
+    ...shadows.card,
   },
   materialsHeader: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#111827',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
     marginBottom: 14,
   },
   materialRow: {
@@ -337,23 +339,23 @@ const styles = StyleSheet.create({
   },
   materialName: {
     fontSize: 13,
-    fontWeight: '600',
-    color: '#374151',
+    fontFamily: fonts.interSemiBold,
+    color: colors.neutralText,
   },
   materialWeight: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#111827',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   progressTrack: {
     height: 8,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: colors.canvas,
     borderRadius: 4,
     overflow: 'hidden',
   },
   progressBar: {
     height: '100%',
-    backgroundColor: '#2E7D32',
+    backgroundColor: colors.action,
     borderRadius: 4,
   },
 });

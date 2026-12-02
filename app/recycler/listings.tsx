@@ -30,6 +30,7 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
+import { colors, fonts, shadows } from '@/theme';
 
 type ListingsViewMode =
   | 'list'
@@ -90,7 +91,7 @@ export default function RecyclerListingsScreen() {
     <View style={styles.contentWrap}>
       {showPublishedBanner && (
         <View style={styles.toastBanner}>
-          <CheckCircle2 size={20} color="#166534" />
+          <CheckCircle2 size={20} color={colors.action} />
           <View style={{ marginLeft: 10, flex: 1 }}>
             <Text style={styles.toastTitle}>Listing published</Text>
             <Text style={styles.toastSub}>Households near you can see it now.</Text>
@@ -118,7 +119,7 @@ export default function RecyclerListingsScreen() {
       <View style={styles.listingCard}>
         <View style={styles.cardHeaderRow}>
           <View style={styles.cardIconCircle}>
-            <Package size={18} color="#2E7D32" />
+            <Package size={18} color={colors.action} />
           </View>
           <View style={{ flex: 1, marginLeft: 10 }}>
             <Text style={styles.cardTitle}>Plastic and glass</Text>
@@ -131,7 +132,7 @@ export default function RecyclerListingsScreen() {
             style={styles.moreBtn}
             onPress={() => setViewMode('action_sheet')}
           >
-            <MoreVertical size={18} color="#6B7280" />
+            <MoreVertical size={18} color={colors.inkMuted} />
           </TouchableOpacity>
         </View>
 
@@ -145,7 +146,7 @@ export default function RecyclerListingsScreen() {
         </View>
 
         <View style={styles.locRow}>
-          <MapPin size={13} color="#6B7280" />
+          <MapPin size={13} color={colors.inkMuted} />
           <Text style={styles.locText}>Kubwa · 5 km around</Text>
         </View>
 
@@ -159,7 +160,7 @@ export default function RecyclerListingsScreen() {
       <View style={styles.listingCard}>
         <View style={styles.cardHeaderRow}>
           <View style={styles.cardIconCircle}>
-            <Package size={18} color="#2E7D32" />
+            <Package size={18} color={colors.action} />
           </View>
           <View style={{ flex: 1, marginLeft: 10 }}>
             <Text style={styles.cardTitle}>Paper and cardboard</Text>
@@ -172,7 +173,7 @@ export default function RecyclerListingsScreen() {
             style={styles.moreBtn}
             onPress={() => setViewMode('action_sheet')}
           >
-            <MoreVertical size={18} color="#6B7280" />
+            <MoreVertical size={18} color={colors.inkMuted} />
           </TouchableOpacity>
         </View>
 
@@ -186,7 +187,7 @@ export default function RecyclerListingsScreen() {
         </View>
 
         <View style={styles.locRow}>
-          <MapPin size={13} color="#6B7280" />
+          <MapPin size={13} color={colors.inkMuted} />
           <Text style={styles.locText}>Kubwa · drop-off only</Text>
         </View>
 
@@ -199,8 +200,8 @@ export default function RecyclerListingsScreen() {
       {/* Listing Card 3: Aluminium cans (Paused) */}
       <View style={styles.listingCard}>
         <View style={styles.cardHeaderRow}>
-          <View style={[styles.cardIconCircle, { backgroundColor: '#F3F4F6' }]}>
-            <Package size={18} color="#6B7280" />
+          <View style={[styles.cardIconCircle, { backgroundColor: colors.canvas }]}>
+            <Package size={18} color={colors.inkMuted} />
           </View>
           <View style={{ flex: 1, marginLeft: 10 }}>
             <Text style={styles.cardTitle}>Aluminium cans</Text>
@@ -213,7 +214,7 @@ export default function RecyclerListingsScreen() {
             style={styles.moreBtn}
             onPress={() => setViewMode('action_sheet')}
           >
-            <MoreVertical size={18} color="#6B7280" />
+            <MoreVertical size={18} color={colors.inkMuted} />
           </TouchableOpacity>
         </View>
 
@@ -224,12 +225,12 @@ export default function RecyclerListingsScreen() {
         </View>
 
         <View style={styles.locRow}>
-          <MapPin size={13} color="#6B7280" />
+          <MapPin size={13} color={colors.inkMuted} />
           <Text style={styles.locText}>Dutse · 3 km around</Text>
         </View>
 
         <View style={styles.cardFooterRow}>
-          <Text style={[styles.pricePerKgText, { color: '#374151' }]}>₦600/kg</Text>
+          <Text style={[styles.pricePerKgText, { color: colors.neutralText }]}>₦600/kg</Text>
           <Text style={styles.viewsReqText}>34 views · 4 requests</Text>
         </View>
       </View>
@@ -240,7 +241,7 @@ export default function RecyclerListingsScreen() {
         onPress={() => setViewMode('new_listing')}
       >
         <View style={styles.dashedPlusCircle}>
-          <Plus size={18} color="#2E7D32" />
+          <Plus size={18} color={colors.action} />
         </View>
         <Text style={styles.dashedAddTitle}>Add new collection</Text>
         <Text style={styles.dashedAddSub}>More listings reach more households</Text>
@@ -251,7 +252,7 @@ export default function RecyclerListingsScreen() {
         style={styles.buyOfferPromoBtn}
         onPress={() => setViewMode('buy_offer')}
       >
-        <ShieldCheck size={18} color="#2E7D32" />
+        <ShieldCheck size={18} color={colors.action} />
         <Text style={styles.buyOfferPromoText}>Post a bulk Wanted Buy Offer →</Text>
       </TouchableOpacity>
     </View>
@@ -270,7 +271,7 @@ export default function RecyclerListingsScreen() {
         {viewMode === 'new_listing' || viewMode === 'buy_offer' ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
             <TouchableOpacity onPress={() => setViewMode('list')} style={styles.backBtn}>
-              <ArrowLeft size={20} color="#1F2937" />
+              <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
             </TouchableOpacity>
             <Text style={styles.headerTitleSmall}>
               {viewMode === 'new_listing' ? 'New listing' : 'Buy offer'}
@@ -332,7 +333,7 @@ export default function RecyclerListingsScreen() {
                   >
                     {isSelected && (
                       <View style={styles.tileCheckBadge}>
-                        <Check size={10} color="#FFFFFF" />
+                        <Check size={10} color={colors.onAction} />
                       </View>
                     )}
                     <Text style={styles.tileEmoji}>{mat.emoji}</Text>
@@ -362,7 +363,7 @@ export default function RecyclerListingsScreen() {
               <Text style={styles.marketHint}>Market in Kubwa: ₦80–₦150</Text>
 
               <Text style={[styles.inputMatLabel, { marginTop: 14 }]}>Glass</Text>
-              <View style={[styles.currencyInputWrap, { borderColor: '#E5E7EB' }]}>
+              <View style={[styles.currencyInputWrap, { borderColor: colors.border }]}>
                 <Text style={styles.currencyPrefix}>₦</Text>
                 <TextInput
                   style={styles.currencyTextInput}
@@ -414,7 +415,7 @@ export default function RecyclerListingsScreen() {
         {viewMode === 'empty' && (
           <View style={styles.emptyWrap}>
             <View style={styles.emptyIconCircle}>
-              <Package size={32} color="#2E7D32" />
+              <Package size={32} color={colors.action} />
             </View>
             <Text style={styles.emptyTitle}>Add what you buy</Text>
             <Text style={styles.emptySub}>
@@ -433,7 +434,7 @@ export default function RecyclerListingsScreen() {
         {viewMode === 'buy_offer' && (
           <View style={styles.contentWrap}>
             <View style={styles.trustedPill}>
-              <ShieldCheck size={14} color="#2E7D32" />
+              <ShieldCheck size={14} color={colors.action} />
               <Text style={styles.trustedPillText}>Trusted and business recyclers</Text>
             </View>
 
@@ -466,7 +467,7 @@ export default function RecyclerListingsScreen() {
             <View style={styles.twoColRow}>
               <View style={{ flex: 1 }}>
                 <Text style={styles.sectionTitle}>Price</Text>
-                <View style={[styles.currencyInputWrap, { borderColor: '#E5E7EB', marginTop: 6 }]}>
+                <View style={[styles.currencyInputWrap, { borderColor: colors.border, marginTop: 6 }]}>
                   <Text style={styles.currencyPrefix}>₦</Text>
                   <TextInput
                     style={styles.currencyTextInput}
@@ -480,7 +481,7 @@ export default function RecyclerListingsScreen() {
 
               <View style={{ flex: 1 }}>
                 <Text style={styles.sectionTitle}>How much</Text>
-                <View style={[styles.currencyInputWrap, { borderColor: '#E5E7EB', marginTop: 6 }]}>
+                <View style={[styles.currencyInputWrap, { borderColor: colors.border, marginTop: 6 }]}>
                   <TextInput
                     style={styles.currencyTextInput}
                     keyboardType="numeric"
@@ -493,7 +494,7 @@ export default function RecyclerListingsScreen() {
             </View>
 
             <Text style={styles.sectionTitle}>Offer ends</Text>
-            <View style={[styles.currencyInputWrap, { borderColor: '#E5E7EB' }]}>
+            <View style={[styles.currencyInputWrap, { borderColor: colors.border }]}>
               <TextInput
                 style={styles.currencyTextInput}
                 value={offerEnds}
@@ -504,7 +505,7 @@ export default function RecyclerListingsScreen() {
             {/* Escrow Set-aside Card */}
             <View style={styles.offerEscrowCard}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Lock size={14} color="#6B7280" />
+                <Lock size={14} color={colors.inkMuted} />
                 <Text style={styles.offerEscrowLabel}>Set aside from your wallet now</Text>
               </View>
               <Text style={styles.offerEscrowTotal}>
@@ -515,7 +516,7 @@ export default function RecyclerListingsScreen() {
               </Text>
               <View style={styles.divider} />
               <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 6 }}>
-                <Info size={14} color="#6B7280" style={{ marginTop: 2 }} />
+                <Info size={14} color={colors.inkMuted} style={{ marginTop: 2 }} />
                 <Text style={styles.offerEscrowNote}>
                   Households see your offer as Funded. Unused money comes back when the offer ends.
                 </Text>
@@ -545,7 +546,7 @@ export default function RecyclerListingsScreen() {
       >
         <Image
           source={require('../../assets/images/mina-avatar.png')}
-          style={{ width: 34, height: 34, borderRadius: 17 }}
+          style={{ width: 44, height: 44, borderRadius: 22 }}
           resizeMode="cover"
         />
       </TouchableOpacity>
@@ -567,7 +568,7 @@ export default function RecyclerListingsScreen() {
               style={styles.sheetRow}
               onPress={() => setViewMode('new_listing')}
             >
-              <Edit3 size={18} color="#374151" />
+              <Edit3 size={18} color={colors.neutralText} />
               <Text style={styles.sheetRowText}>Edit listing</Text>
             </TouchableOpacity>
 
@@ -575,7 +576,7 @@ export default function RecyclerListingsScreen() {
               style={styles.sheetRow}
               onPress={() => setViewMode('list')}
             >
-              <PauseCircle size={18} color="#374151" />
+              <PauseCircle size={18} color={colors.neutralText} />
               <Text style={styles.sheetRowText}>Pause listing</Text>
             </TouchableOpacity>
 
@@ -583,8 +584,8 @@ export default function RecyclerListingsScreen() {
               style={styles.sheetRow}
               onPress={() => setViewMode('delete_modal')}
             >
-              <Trash2 size={18} color="#DC2626" />
-              <Text style={[styles.sheetRowText, { color: '#DC2626' }]}>Delete listing</Text>
+              <Trash2 size={18} color={colors.errorText} />
+              <Text style={[styles.sheetRowText, { color: colors.errorText }]}>Delete listing</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -600,7 +601,7 @@ export default function RecyclerListingsScreen() {
         <View style={styles.modalBackdropCenter}>
           <View style={styles.deleteDialogCard}>
             <View style={styles.deleteTrashCircle}>
-              <Trash2 size={24} color="#DC2626" />
+              <Trash2 size={24} color={colors.errorText} />
             </View>
             <Text style={styles.deleteDialogTitle}>Delete this listing?</Text>
             <Text style={styles.deleteDialogSub}>
@@ -633,7 +634,7 @@ export default function RecyclerListingsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFCF8',
+    backgroundColor: colors.canvas,
   },
   header: {
     flexDirection: 'row',
@@ -641,9 +642,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: colors.border,
   },
   backBtn: {
     padding: 4,
@@ -651,30 +652,31 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 22,
-    fontWeight: '800',
-    color: '#111827',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   headerTitleSmall: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: '#111827',
+    fontFamily: fonts.interSemiBold,
+    fontSize: 15,
+    lineHeight: 22,
+    color: colors.ink,
   },
   addHeaderLink: {
     paddingVertical: 4,
     paddingHorizontal: 8,
   },
   addHeaderLinkText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#2E7D32',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   bellBtn: {
     padding: 6,
   },
   demoPillsContainer: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: colors.canvas,
     paddingVertical: 8,
   },
   demoPillsScroll: {
@@ -685,18 +687,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: colors.canvas,
   },
   demoPillActive: {
-    backgroundColor: '#2E7D32',
+    backgroundColor: colors.action,
   },
   demoPillText: {
     fontSize: 12,
-    fontWeight: '600',
-    color: '#4B5563',
+    fontFamily: fonts.interSemiBold,
+    color: colors.neutralText,
   },
   demoPillTextActive: {
-    color: '#FFFFFF',
+    color: colors.onAction,
   },
   scrollContent: {
     padding: 16,
@@ -708,7 +710,7 @@ const styles = StyleSheet.create({
   toastBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     borderWidth: 1,
     borderColor: '#A7F3D0',
@@ -719,13 +721,14 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   toastTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#111827',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   toastSub: {
-    fontSize: 12,
-    color: '#6B7280',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 1,
   },
   statsRow: {
@@ -734,28 +737,28 @@ const styles = StyleSheet.create({
   },
   statBox: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.border,
     padding: 12,
   },
   statValue: {
     fontSize: 18,
-    fontWeight: '800',
-    color: '#111827',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   statLabel: {
     fontSize: 11,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   listingCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 14,
+    ...shadows.card,
   },
   cardHeaderRow: {
     flexDirection: 'row',
@@ -764,42 +767,43 @@ const styles = StyleSheet.create({
   cardIconCircle: {
     width: 36,
     height: 36,
-    borderRadius: 10,
-    backgroundColor: '#E8F5E9',
+    borderRadius: 12,
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   cardTitle: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#111827',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   cardCode: {
     fontSize: 11,
-    color: '#9CA3AF',
+    fontFamily: fonts.interRegular,
+    color: colors.disabled,
     marginTop: 1,
   },
   activeBadge: {
-    backgroundColor: '#E8F5E9',
+    backgroundColor: colors.brandTint,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 12,
   },
   activeBadgeText: {
     fontSize: 11,
-    fontWeight: '700',
-    color: '#2E7D32',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   pausedBadge: {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: colors.canvas,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 12,
   },
   pausedBadgeText: {
     fontSize: 11,
-    fontWeight: '700',
-    color: '#6B7280',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
   },
   moreBtn: {
     padding: 6,
@@ -811,15 +815,15 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   matChip: {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: colors.canvas,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 6,
+    borderRadius: 8,
   },
   matChipText: {
     fontSize: 11,
-    fontWeight: '600',
-    color: '#374151',
+    fontFamily: fonts.interSemiBold,
+    color: colors.neutralText,
   },
   locRow: {
     flexDirection: 'row',
@@ -828,8 +832,9 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   locText: {
-    fontSize: 12,
-    color: '#6B7280',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   cardFooterRow: {
     flexDirection: 'row',
@@ -838,43 +843,45 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
+    borderTopColor: colors.canvas,
   },
   pricePerKgText: {
     fontSize: 15,
-    fontWeight: '800',
-    color: '#2E7D32',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   viewsReqText: {
-    fontSize: 12,
-    color: '#9CA3AF',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.disabled,
   },
   dashedAddBox: {
     borderWidth: 1.5,
     borderColor: '#A7F3D0',
     borderStyle: 'dashed',
-    borderRadius: 14,
+    borderRadius: 16,
     padding: 18,
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
   },
   dashedPlusCircle: {
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: '#E8F5E9',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 8,
   },
   dashedAddTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#2E7D32',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   dashedAddSub: {
-    fontSize: 12,
-    color: '#6B7280',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   buyOfferPromoBtn: {
@@ -882,19 +889,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#E8F5E9',
+    backgroundColor: colors.brandTint,
     paddingVertical: 12,
-    borderRadius: 10,
+    borderRadius: 12,
   },
   buyOfferPromoText: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#2E7D32',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   sectionTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#111827',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   gridWrap: {
     flexDirection: 'row',
@@ -903,19 +910,18 @@ const styles = StyleSheet.create({
   },
   gridTile: {
     width: '23%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
     paddingVertical: 12,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
+    ...shadows.card,
   },
   gridTileSelected: {
-    borderColor: '#2E7D32',
+    borderColor: colors.action,
     borderWidth: 1.5,
-    backgroundColor: '#E8F5E9',
+    backgroundColor: colors.brandTint,
   },
   tileCheckBadge: {
     position: 'absolute',
@@ -924,71 +930,73 @@ const styles = StyleSheet.create({
     width: 16,
     height: 16,
     borderRadius: 8,
-    backgroundColor: '#2E7D32',
+    backgroundColor: colors.action,
     alignItems: 'center',
     justifyContent: 'center',
   },
   tileEmoji: {
     fontSize: 20,
+    fontFamily: fonts.interRegular,
     marginBottom: 6,
   },
   tileLabel: {
     fontSize: 11,
-    fontWeight: '600',
-    color: '#374151',
+    fontFamily: fonts.interSemiBold,
+    color: colors.neutralText,
   },
   tileLabelSelected: {
-    color: '#166534',
-    fontWeight: '700',
+    color: colors.action,
+    fontFamily: fonts.interSemiBold,
   },
   pricingCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 16,
+    ...shadows.card,
   },
   pricingCardTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#111827',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
     marginBottom: 12,
   },
   inputMatLabel: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#111827',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
     marginBottom: 6,
   },
   currencyInputWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1.5,
-    borderColor: '#2E7D32',
-    borderRadius: 10,
+    borderColor: colors.action,
+    borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
   currencyPrefix: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#6B7280',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
     marginRight: 8,
   },
   currencyTextInput: {
     flex: 1,
     fontSize: 16,
-    fontWeight: '700',
-    color: '#111827',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   currencySuffix: {
     fontSize: 13,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   marketHint: {
     fontSize: 11,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 4,
   },
   collectPillsRow: {
@@ -999,47 +1007,47 @@ const styles = StyleSheet.create({
   collectPill: {
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 20,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
   collectPillActive: {
-    borderColor: '#2E7D32',
-    backgroundColor: '#E8F5E9',
+    borderColor: colors.action,
+    backgroundColor: colors.brandTint,
   },
   collectPillText: {
     fontSize: 13,
-    fontWeight: '600',
-    color: '#4B5563',
+    fontFamily: fonts.interSemiBold,
+    color: colors.neutralText,
   },
   collectPillTextActive: {
-    color: '#2E7D32',
-    fontWeight: '700',
+    color: colors.action,
+    fontFamily: fonts.interSemiBold,
   },
   minWeightBox: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    borderRadius: 10,
+    borderColor: colors.border,
+    borderRadius: 12,
     padding: 12,
   },
   minWeightText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#111827',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   primaryBtn: {
-    backgroundColor: '#2E7D32',
-    paddingVertical: 15,
-    borderRadius: 24,
+    backgroundColor: colors.action,
+    height: 52,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
   },
   primaryBtnText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
   emptyWrap: {
     alignItems: 'center',
@@ -1051,19 +1059,20 @@ const styles = StyleSheet.create({
     width: 68,
     height: 68,
     borderRadius: 34,
-    backgroundColor: '#E8F5E9',
+    backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
   },
   emptyTitle: {
     fontSize: 20,
-    fontWeight: '800',
-    color: '#111827',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   emptySub: {
     fontSize: 13,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
     marginTop: 6,
     lineHeight: 19,
@@ -1073,24 +1082,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: 6,
-    backgroundColor: '#E8F5E9',
+    backgroundColor: colors.brandTint,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 14,
+    borderRadius: 16,
   },
   trustedPillText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#2E7D32',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   offerMainTitle: {
     fontSize: 22,
-    fontWeight: '800',
-    color: '#111827',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   offerMainSub: {
     fontSize: 13,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     lineHeight: 18,
   },
   offerMatRow: {
@@ -1103,55 +1113,59 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   offerEscrowCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 16,
     marginTop: 6,
+    ...shadows.card,
   },
   offerEscrowLabel: {
-    fontSize: 12,
-    color: '#6B7280',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   offerEscrowTotal: {
     fontSize: 28,
-    fontWeight: '800',
-    color: '#111827',
+    fontFamily: fonts.manropeExtraBold,
+    color: colors.ink,
     marginTop: 6,
   },
   offerEscrowFormula: {
-    fontSize: 12,
-    color: '#6B7280',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     marginTop: 2,
   },
   divider: {
     height: 1,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: colors.canvas,
     marginVertical: 10,
   },
   offerEscrowNote: {
-    fontSize: 12,
-    color: '#6B7280',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     flex: 1,
     lineHeight: 17,
   },
   floatingMinaBtn: {
     position: 'absolute',
-    bottom: 82,
     right: 16,
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1.5,
-    borderColor: '#2E7D32',
+    bottom: 88,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: colors.surface,
+    borderWidth: 2,
+    borderColor: colors.action,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOpacity: 0.12,
-    shadowRadius: 6,
-    elevation: 4,
+    shadowColor: '#0F1729',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.22,
+    shadowRadius: 8,
+    elevation: 6,
+    zIndex: 60,
   },
   modalBackdropBottom: {
     flex: 1,
@@ -1159,7 +1173,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   bottomSheetCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     padding: 20,
@@ -1169,18 +1183,19 @@ const styles = StyleSheet.create({
     width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#D1D5DB',
+    backgroundColor: colors.border,
     alignSelf: 'center',
     marginBottom: 14,
   },
   sheetTitle: {
     fontSize: 17,
-    fontWeight: '800',
-    color: '#111827',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
   },
   sheetSub: {
-    fontSize: 12,
-    color: '#9CA3AF',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.disabled,
     marginTop: 2,
     marginBottom: 14,
   },
@@ -1190,12 +1205,12 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingVertical: 14,
     borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
+    borderTopColor: colors.canvas,
   },
   sheetRowText: {
     fontSize: 15,
-    fontWeight: '600',
-    color: '#111827',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   modalBackdropCenter: {
     flex: 1,
@@ -1204,15 +1219,15 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   deleteDialogCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     padding: 22,
   },
   deleteTrashCircle: {
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: '#FEE2E2',
+    backgroundColor: colors.errorBg,
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',
@@ -1220,13 +1235,14 @@ const styles = StyleSheet.create({
   },
   deleteDialogTitle: {
     fontSize: 19,
-    fontWeight: '800',
-    color: '#111827',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     textAlign: 'center',
   },
   deleteDialogSub: {
     fontSize: 13,
-    color: '#6B7280',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
     marginTop: 6,
     marginBottom: 20,
@@ -1238,8 +1254,8 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   deleteTextBtnLabel: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#DC2626',
+    fontSize: 16,
+    fontFamily: fonts.interSemiBold,
+    color: colors.errorText,
   },
 });

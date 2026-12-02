@@ -22,6 +22,7 @@ import {
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
+import { colors, fonts, shadows } from '@/theme';
 
 type MinaDemoMode =
   | '14.1_welcome'
@@ -133,7 +134,7 @@ export default function AskMinaScreen() {
           style={styles.backRow}
           onPress={() => router.back()}
         >
-          <ArrowLeft size={20} color="#0F1E12" strokeWidth={2.3} />
+          <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
           <Text style={styles.backText}>Ask Mina</Text>
         </TouchableOpacity>
 
@@ -144,9 +145,9 @@ export default function AskMinaScreen() {
             onPress={cycleLanguage}
             activeOpacity={0.75}
           >
-            <Globe size={13} color="#2D6A2E" />
+            <Globe size={13} color={colors.action} />
             <Text style={styles.langSelectorText}>
-              Mina speaks: {currentLang} · <Text style={{ fontWeight: '800' }}>Change</Text>
+              Mina speaks: {currentLang} · <Text style={{ fontFamily: fonts.interSemiBold }}>Change</Text>
             </Text>
           </TouchableOpacity>
         )}
@@ -384,7 +385,7 @@ export default function AskMinaScreen() {
             <View style={styles.userGreenBubble}>
               <Text style={styles.userGreenBubbleText}>How do I get paid?</Text>
               <View style={styles.voiceMetaRow}>
-                <Mic size={11} color="#2D6A2E" />
+                <Mic size={11} color={colors.action} />
                 <Text style={styles.voiceMetaText}>Voice · {currentLang}</Text>
               </View>
             </View>
@@ -441,7 +442,7 @@ export default function AskMinaScreen() {
             </View>
 
             <View style={styles.questionGoesWithYouPill}>
-              <Check size={13} color="#2D6A2E" strokeWidth={2.8} />
+              <Check size={13} color={colors.action} strokeWidth={2.8} />
               <Text style={styles.questionGoesWithYouText}>
                 Your question goes with you, so you won't need to repeat it.
               </Text>
@@ -455,7 +456,7 @@ export default function AskMinaScreen() {
         {mode === '14.9_offline' && (
           <View>
             <View style={styles.offlineBanner}>
-              <WifiOff size={14} color="#475569" />
+              <WifiOff size={14} color={colors.inkMuted} />
               <Text style={styles.offlineBannerText}>
                 You're offline. Mina will answer when you're back.
               </Text>
@@ -464,7 +465,7 @@ export default function AskMinaScreen() {
             <View style={styles.userGreenBubble}>
               <Text style={styles.userGreenBubbleText}>Is my money safe?</Text>
               <View style={styles.voiceMetaRow}>
-                <Clock size={11} color="#2D6A2E" />
+                <Clock size={11} color={colors.action} />
                 <Text style={styles.voiceMetaText}>Waiting to send</Text>
               </View>
             </View>
@@ -519,7 +520,7 @@ export default function AskMinaScreen() {
                 style={styles.stopRecordingBtn}
                 onPress={() => setMode('14.6_voice_typing')}
               >
-                <Square size={14} color="#FFFFFF" fill="#FFFFFF" />
+                <Square size={14} color={colors.onAction} fill={colors.surface} />
               </TouchableOpacity>
             </View>
             <Text style={styles.tapStopCaption}>
@@ -535,14 +536,14 @@ export default function AskMinaScreen() {
                   value={inputText}
                   onChangeText={setInputText}
                   placeholder="Ask Mina anything..."
-                  placeholderTextColor="#94A3B8"
+                  placeholderTextColor={colors.disabled}
                   onSubmitEditing={handleSendCustom}
                 />
                 <TouchableOpacity
                   onPress={() => setMode('14.5_listening')}
                   style={styles.micBtn}
                 >
-                  <Mic size={18} color="#2D6A2E" />
+                  <Mic size={18} color={colors.action} />
                 </TouchableOpacity>
               </View>
 
@@ -550,7 +551,7 @@ export default function AskMinaScreen() {
                 style={styles.sendCircleBtn}
                 onPress={handleSendCustom}
               >
-                <Send size={16} color="#FFFFFF" />
+                <Send size={16} color={colors.onAction} />
               </TouchableOpacity>
             </View>
             <Text style={styles.aiDisclaimerText}>
@@ -568,10 +569,10 @@ export default function AskMinaScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#F4F6F4',
+    backgroundColor: colors.canvas,
   },
   demoBar: {
-    backgroundColor: '#EAF5EA',
+    backgroundColor: colors.brandTint,
     borderBottomWidth: 1,
     borderBottomColor: '#C7E4B2',
   },
@@ -584,21 +585,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: '#C7E4B2',
   },
   demoPillActive: {
-    backgroundColor: '#2D6A2E',
-    borderColor: '#2D6A2E',
+    backgroundColor: colors.action,
+    borderColor: colors.action,
   },
   demoPillText: {
     fontSize: 11,
-    fontWeight: '600',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   demoPillTextActive: {
-    color: '#FFFFFF',
+    color: colors.onAction,
   },
   scrollView: {
     flex: 1,
@@ -614,27 +615,28 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   backText: {
+    fontFamily: fonts.interSemiBold,
     fontSize: 15,
-    fontWeight: '700',
-    color: '#0F1E12',
+    lineHeight: 22,
+    color: colors.ink,
   },
   langSelectorPill: {
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: 6,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginBottom: 16,
   },
   langSelectorText: {
     fontSize: 12,
-    color: '#0F1E12',
-    fontWeight: '600',
+    color: colors.ink,
+    fontFamily: fonts.interSemiBold,
   },
   minaHeroCenter: {
     alignItems: 'center',
@@ -645,7 +647,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: '#E4F3D8',
+    backgroundColor: colors.brandTint,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
@@ -657,54 +659,55 @@ const styles = StyleSheet.create({
   },
   minaGreetingTitle: {
     fontSize: 20,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginBottom: 6,
   },
   minaGreetingSub: {
     fontSize: 13,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
     lineHeight: 19,
   },
   tryAskingLabel: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#64748B',
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
     marginBottom: 8,
   },
   promptCard: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    backgroundColor: colors.surface,
+    borderRadius: 16,
     paddingHorizontal: 16,
     paddingVertical: 14,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
+    ...shadows.card,
   },
   promptCardText: {
     fontSize: 13.5,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   promptChevron: {
     fontSize: 18,
-    color: '#94A3B8',
+    fontFamily: fonts.interRegular,
+    color: colors.disabled,
   },
   fromCashoutPill: {
     alignSelf: 'flex-start',
     backgroundColor: '#EFF6FF',
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 10,
+    borderRadius: 12,
     marginBottom: 12,
   },
   fromCashoutText: {
     fontSize: 11.5,
-    fontWeight: '700',
-    color: '#2563EB',
+    fontFamily: fonts.interSemiBold,
+    color: colors.focus,
   },
   minaReplyRow: {
     flexDirection: 'row',
@@ -720,28 +723,27 @@ const styles = StyleSheet.create({
   },
   minaWhiteBubble: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 14,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
+    ...shadows.card,
   },
   minaWhiteCardBubble: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 14,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
+    ...shadows.card,
   },
   minaBubbleText: {
     fontSize: 13.5,
-    color: '#0F1E12',
+    fontFamily: fonts.interRegular,
+    color: colors.ink,
     lineHeight: 19,
   },
   userGreenBubble: {
     alignSelf: 'flex-end',
-    backgroundColor: '#E4F3D8',
+    backgroundColor: colors.brandTint,
     borderRadius: 16,
     borderBottomRightRadius: 4,
     paddingHorizontal: 14,
@@ -751,35 +753,35 @@ const styles = StyleSheet.create({
   },
   userGreenBubbleText: {
     fontSize: 13.5,
-    fontWeight: '700',
-    color: '#1E5D2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.brandDeep,
   },
   inlineOutlineBtn: {
     height: 40,
     borderRadius: 20,
     borderWidth: 1.5,
-    borderColor: '#2D6A2E',
+    borderColor: colors.action,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 12,
   },
   inlineOutlineBtnText: {
     fontSize: 13.5,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   inlineSolidGreenBtn: {
     height: 42,
     borderRadius: 21,
-    backgroundColor: '#38762B',
+    backgroundColor: colors.action,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 12,
   },
   inlineSolidGreenBtnText: {
     fontSize: 13.5,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontFamily: fonts.interSemiBold,
+    color: colors.onAction,
   },
 
   /* 14.5 Voice Listening */
@@ -790,13 +792,14 @@ const styles = StyleSheet.create({
   },
   listeningTitle: {
     fontSize: 19,
-    fontWeight: '800',
-    color: '#0F1E12',
+    fontFamily: fonts.manropeBold,
+    color: colors.ink,
     marginBottom: 6,
   },
   listeningSub: {
     fontSize: 13,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
   },
   voiceMetaRow: {
@@ -807,74 +810,77 @@ const styles = StyleSheet.create({
   },
   voiceMetaText: {
     fontSize: 11,
-    color: '#2D6A2E',
+    fontFamily: fonts.interRegular,
+    color: colors.action,
   },
   typingPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   typingDots: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#64748B',
+    fontSize: 15,
+    fontFamily: fonts.interSemiBold,
+    color: colors.inkMuted,
   },
   typingLabel: {
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
   },
   questionGoesWithYouPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     padding: 12,
     marginTop: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   questionGoesWithYouText: {
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     flex: 1,
   },
   offlineBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     padding: 12,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
     marginBottom: 14,
+    ...shadows.card,
   },
   offlineBannerText: {
-    fontSize: 12,
-    color: '#475569',
+    fontSize: 13,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     flex: 1,
   },
   tryAgainOutlinePill: {
     alignSelf: 'flex-start',
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 18,
+    borderRadius: 16,
     borderWidth: 1.5,
-    borderColor: '#2D6A2E',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.action,
+    backgroundColor: colors.surface,
     marginTop: 6,
   },
   tryAgainOutlineText: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#2D6A2E',
+    fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
 
   /* Bottom Input Bar */
@@ -882,7 +888,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 8,
     paddingBottom: 10,
-    backgroundColor: '#F4F6F4',
+    backgroundColor: colors.surfaceSunken,
   },
   textInputRow: {
     flexDirection: 'row',
@@ -893,17 +899,18 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 24,
+    backgroundColor: colors.surface,
+    borderRadius: 12,
     paddingHorizontal: 14,
-    height: 44,
+    height: 52,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   textInput: {
     flex: 1,
     fontSize: 13.5,
-    color: '#0F1E12',
+    fontFamily: fonts.interRegular,
+    color: colors.ink,
   },
   micBtn: {
     padding: 4,
@@ -912,13 +919,14 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: '#38762B',
+    backgroundColor: colors.action,
     alignItems: 'center',
     justifyContent: 'center',
   },
   aiDisclaimerText: {
-    fontSize: 10.5,
-    color: '#64748B',
+    fontSize: 11,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
     marginTop: 6,
   },
@@ -932,23 +940,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 24,
     paddingHorizontal: 14,
     height: 44,
     borderWidth: 1.5,
-    borderColor: '#2D6A2E',
+    borderColor: colors.action,
   },
   redDot: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#DC2626',
+    backgroundColor: colors.errorText,
   },
   recordingTimerText: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#0F1E12',
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   waveformBarsRow: {
     flexDirection: 'row',
@@ -959,19 +967,20 @@ const styles = StyleSheet.create({
   waveBar: {
     width: 3,
     borderRadius: 2,
-    backgroundColor: '#2D6A2E',
+    backgroundColor: colors.action,
   },
   stopRecordingBtn: {
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: '#38762B',
+    backgroundColor: colors.action,
     alignItems: 'center',
     justifyContent: 'center',
   },
   tapStopCaption: {
     fontSize: 11,
-    color: '#64748B',
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
     textAlign: 'center',
     marginTop: 6,
   },
