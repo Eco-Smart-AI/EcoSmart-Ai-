@@ -328,7 +328,7 @@ const styles = StyleSheet.create({
     marginBottom: 18,
   },
   guaranteeText: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.action,
     flex: 1,

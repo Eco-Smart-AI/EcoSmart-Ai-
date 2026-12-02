@@ -438,11 +438,11 @@ const styles = StyleSheet.create({
   metaDot: {
     marginHorizontal: 5,
     color: colors.disabled,
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
   },
   metaText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -511,7 +511,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   belowMinNoticeText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.pendingText,
     lineHeight: 16,

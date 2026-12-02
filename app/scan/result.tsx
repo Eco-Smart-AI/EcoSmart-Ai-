@@ -894,7 +894,7 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   quickPickSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -910,7 +910,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   tipBoxAmberText: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.pendingText,
     lineHeight: 18,
@@ -975,7 +975,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   notifyCardSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: '#1E40AF',
     lineHeight: 17,

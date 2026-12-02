@@ -9,7 +9,6 @@ import {
   Image,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import Svg, { Path } from 'react-native-svg';
 import {
   ArrowLeft,
   Bell,
@@ -30,6 +29,7 @@ import { LanguageBottomSheet } from '../../components/sheets/LanguageBottomSheet
 import { MOCK_RECYCLERS } from '../../data/mockRecyclers';
 import { Recycler } from '../../types/recycler';
 import { colors, fonts } from '@/theme';
+import { TopGreenWave } from '@/components/common/TopGreenWave';
 
 export default function RecyclerDetailsScreen() {
   const router = useRouter();
@@ -99,12 +99,7 @@ export default function RecyclerDetailsScreen() {
 
         {/* 2. Small Green Tint Wave Strip directly under the white nav */}
         <View style={styles.waveStrip} pointerEvents="none">
-          <Svg width="100%" height={24} viewBox="0 0 400 24" preserveAspectRatio="none">
-            <Path
-              d="M 0,0 L 400,0 L 400,10 C 310,22 210,6 120,18 C 60,24 0,12 0,12 Z"
-              fill={colors.brandTint}
-            />
-          </Svg>
+          <TopGreenWave />
         </View>
 
         {/* 3. Sub-header Bar: ← Recycler details */}
@@ -439,7 +434,7 @@ const styles = StyleSheet.create({
   },
   waveStrip: {
     width: '100%',
-    height: 24,
+    height: 26,
     backgroundColor: 'transparent',
   },
   subHeaderBar: {
@@ -678,7 +673,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   collectSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -716,7 +711,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   yardDistrict: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -774,7 +769,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   reviewComment: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     lineHeight: 16,
@@ -796,14 +791,14 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   footerWarningText: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.pendingText,
     marginBottom: 8,
     textAlign: 'center',
   },
   footerPickupText: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.action,
     marginBottom: 8,

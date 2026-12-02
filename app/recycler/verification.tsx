@@ -1153,7 +1153,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   cardSubHint: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginBottom: 16,
@@ -1180,7 +1180,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   checkRowSub: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -1204,7 +1204,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   prepSub: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 1,
@@ -1216,7 +1216,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   fieldHint: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 4,
@@ -1309,7 +1309,7 @@ const styles = StyleSheet.create({
     color: colors.action,
   },
   ninMatchedSub: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.action,
     marginTop: 1,
@@ -1332,12 +1332,12 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   selfieFrameCaption: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.border,
   },
   tipItem: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginBottom: 6,
@@ -1363,7 +1363,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   radioOptionSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -1393,7 +1393,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   summarySub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -1427,7 +1427,7 @@ const styles = StyleSheet.create({
   },
   termsText: {
     flex: 1,
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.ink,
     lineHeight: 17,
@@ -1478,7 +1478,7 @@ const styles = StyleSheet.create({
     color: colors.errorText,
   },
   redErrorSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.errorText,
     marginTop: 2,
@@ -1500,7 +1500,7 @@ const styles = StyleSheet.create({
     color: colors.pendingText,
   },
   amberExpirySub: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.pendingText,
     marginTop: 4,
@@ -1518,8 +1518,8 @@ const styles = StyleSheet.create({
   },
   primaryGreenBtn: {
     backgroundColor: colors.action,
-    paddingVertical: 15,
-    borderRadius: 24,
+    height: 52,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1532,8 +1532,8 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.border,
     backgroundColor: colors.surface,
-    paddingVertical: 13,
-    borderRadius: 24,
+    height: 52,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 10,

@@ -832,7 +832,7 @@ const styles = StyleSheet.create({
     color: colors.inkMuted,
   },
   typingLabel: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -848,7 +848,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   questionGoesWithYouText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     flex: 1,
@@ -865,7 +865,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   offlineBannerText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     flex: 1,

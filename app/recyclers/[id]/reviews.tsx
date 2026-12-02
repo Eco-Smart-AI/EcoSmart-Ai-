@@ -405,7 +405,7 @@ const styles = StyleSheet.create({
     color: colors.disabled,
   },
   reviewBody: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.neutralText,
     lineHeight: 18,
@@ -476,9 +476,9 @@ const styles = StyleSheet.create({
   },
   bookFirstBtn: {
     backgroundColor: colors.action,
-    paddingVertical: 14,
+    height: 52,
     paddingHorizontal: 24,
-    borderRadius: 24,
+    borderRadius: 999,
     width: '100%',
     alignItems: 'center',
   },
@@ -499,7 +499,7 @@ const styles = StyleSheet.create({
   },
   trustFooterText: {
     flex: 1,
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.ink,
     lineHeight: 16,

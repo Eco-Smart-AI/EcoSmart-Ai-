@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   convTime: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.disabled,
   },

@@ -830,7 +830,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   bizRole: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -914,7 +914,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   menuRowRightVal: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginRight: 4,
@@ -1020,7 +1020,7 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.canvas,
   },
   settingsDisclaimer: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     lineHeight: 18,
@@ -1064,7 +1064,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   askMinaCardSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.action,
     marginTop: 1,
@@ -1092,7 +1092,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   talkSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -1148,7 +1148,7 @@ const styles = StyleSheet.create({
     color: colors.disabled,
   },
   disabledCaption: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.disabled,
     textAlign: 'center',
@@ -1178,14 +1178,14 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   faqSupportHint: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.action,
   },
   primaryBtn: {
     backgroundColor: colors.action,
-    paddingVertical: 14,
-    borderRadius: 24,
+    height: 52,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
   },

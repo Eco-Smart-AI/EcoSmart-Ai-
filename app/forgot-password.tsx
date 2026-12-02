@@ -239,12 +239,13 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   mainTitle: {
-    fontSize: 26,
+    fontSize: 28,
+    lineHeight: 34,
     fontFamily: fonts.manropeBold,
     color: colors.brandDeep,
     textAlign: 'center',
     marginBottom: 6,
-    letterSpacing: -0.4,
+    letterSpacing: -0.5,
   },
   subTitle: {
     fontSize: 15,
@@ -360,7 +361,7 @@ const styles = StyleSheet.create({
     color: colors.errorText,
   },
   helperText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 6,

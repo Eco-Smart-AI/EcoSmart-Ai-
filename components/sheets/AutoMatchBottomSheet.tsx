@@ -352,7 +352,7 @@ const styles = StyleSheet.create({
     marginBottom: 18,
   },
   footnoteText: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     flex: 1,

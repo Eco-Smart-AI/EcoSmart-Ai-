@@ -753,7 +753,7 @@ const styles = StyleSheet.create({
     color: colors.disabled,
   },
   typingLabel: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -768,7 +768,7 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   handoffNoteText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.neutralText,
     flex: 1,
@@ -782,7 +782,7 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   offlineBannerText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.neutralText,
     flex: 1,

@@ -568,10 +568,11 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   pageTitle: {
-    fontSize: 24,
+    fontSize: 28,
+    lineHeight: 34,
     fontFamily: fonts.manropeBold,
     color: colors.ink,
-    letterSpacing: -0.4,
+    letterSpacing: -0.5,
   },
   messagesGreenLink: {
     fontSize: 13.5,
@@ -630,7 +631,7 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   requestMetaText: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -719,12 +720,12 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   recyclerPartnerSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.action,
   },
   recyclerMiniSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -740,7 +741,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   itemBreakdownSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -751,7 +752,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   kvLabel: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -766,13 +767,13 @@ const styles = StyleSheet.create({
     color: colors.action,
   },
   dateFooterText: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.disabled,
     marginTop: 4,
   },
   closedReasonText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginBottom: 12,
@@ -823,8 +824,8 @@ const styles = StyleSheet.create({
   },
   primaryGreenBtn: {
     backgroundColor: colors.action,
-    height: 48,
-    borderRadius: 24,
+    height: 52,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -861,7 +862,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   reqIdText: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -903,7 +904,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   reliabilityNoteText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     textAlign: 'center',
@@ -936,7 +937,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   timePassedSub: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -949,7 +950,7 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   darkGreenLabel: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.brandTint,
   },
@@ -960,7 +961,7 @@ const styles = StyleSheet.create({
     marginVertical: 2,
   },
   darkGreenMeta: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.brandTint,
   },
@@ -978,7 +979,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   infoHintText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -988,8 +989,8 @@ const styles = StyleSheet.create({
   },
   outlineHalfBtn: {
     flex: 1,
-    height: 46,
-    borderRadius: 23,
+    height: 52,
+    borderRadius: 999,
     backgroundColor: colors.surface,
     borderWidth: 1.5,
     borderColor: colors.border,
@@ -1003,8 +1004,8 @@ const styles = StyleSheet.create({
   },
   primaryHalfBtn: {
     flex: 1,
-    height: 46,
-    borderRadius: 23,
+    height: 52,
+    borderRadius: 999,
     backgroundColor: colors.action,
     alignItems: 'center',
     justifyContent: 'center',

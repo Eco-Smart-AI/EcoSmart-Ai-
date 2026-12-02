@@ -792,10 +792,11 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   pageTitle: {
-    fontSize: 24,
+    fontSize: 28,
+    lineHeight: 34,
     fontFamily: fonts.manropeBold,
     color: colors.ink,
-    letterSpacing: -0.4,
+    letterSpacing: -0.5,
     marginBottom: 4,
   },
   pageSubtitle: {
@@ -836,13 +837,13 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   heroRecyclerMeta: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.action,
     marginTop: 1,
   },
   heroReviewsLine: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.ink,
     marginBottom: 8,
@@ -953,7 +954,7 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   statGreySub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -963,7 +964,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   promisedInfoText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -1005,7 +1006,7 @@ const styles = StyleSheet.create({
     color: colors.inkMuted,
   },
   handoverOptSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 1,
@@ -1050,7 +1051,7 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
   },
   hoursFooterText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -1094,7 +1095,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   timelineStepSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -1127,7 +1128,7 @@ const styles = StyleSheet.create({
     color: colors.action,
   },
   privateCaption: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     textAlign: 'center',
@@ -1135,8 +1136,8 @@ const styles = StyleSheet.create({
   },
   primaryGreenBtn: {
     backgroundColor: colors.action,
-    height: 48,
-    borderRadius: 24,
+    height: 52,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1210,7 +1211,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   darkGreenLabel: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.brandTint,
     marginBottom: 4,
@@ -1222,7 +1223,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   darkGreenMeta: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.brandTint,
   },
@@ -1269,7 +1270,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   noteText: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     flex: 1,
@@ -1299,7 +1300,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   otherBuyersSub: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -1339,7 +1340,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   sheetSubtitle: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -1376,7 +1377,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   scannedItemMeta: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -1422,7 +1423,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   wantUpToText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 6,
@@ -1495,7 +1496,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   sheetEscrowText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     lineHeight: 17,
@@ -1503,8 +1504,8 @@ const styles = StyleSheet.create({
   },
   confirmSaleBtn: {
     backgroundColor: colors.action,
-    height: 48,
-    borderRadius: 24,
+    height: 52,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
   },

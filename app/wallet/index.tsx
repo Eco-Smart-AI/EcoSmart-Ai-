@@ -25,6 +25,7 @@ import {
 import { AppHeader } from '../../components/common/AppHeader';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
 import { colors, fonts } from '@/theme';
+import { WalletCard } from '@/components/common/WalletCard';
 
 type WalletDemoMode =
   | '11.1_wallet'
@@ -116,29 +117,17 @@ export default function WalletScreen() {
 
             <Text style={styles.pageTitle}>Wallet</Text>
 
-            {/* Green EcoSmart Wallet Card */}
-            <View style={styles.walletGreenCard}>
-              <View style={styles.walletTagRow}>
-                <WalletIcon size={14} color="#A7D7A9" />
-                <Text style={styles.walletTagText}>ECOSMART WALLET</Text>
-              </View>
-
-              <Text style={styles.walletCanCashOut}>You can cash out</Text>
-              <Text style={styles.walletBigBalance}>₦1,624</Text>
-
-              <View style={styles.walletSubBoxesRow}>
-                <View style={styles.walletSubBox}>
-                  <Text style={styles.walletSubLabel}>Earned this month</Text>
-                  <Text style={styles.walletSubVal}>₦3,920</Text>
-                  <Text style={styles.walletSubMeta}>From 4 pickups</Text>
-                </View>
-                <View style={styles.walletSubBox}>
-                  <Text style={styles.walletSubLabel}>Recycled</Text>
-                  <Text style={styles.walletSubVal}>9.6 kg</Text>
-                  <Text style={styles.walletSubMeta}>Kept out of drains</Text>
-                </View>
-              </View>
-            </View>
+            {/* Figma G-W01 "Household wallet card" */}
+            <WalletCard
+              title="My EcoSmart wallet"
+              balanceLabel="You can cash out"
+              balance="₦1,624"
+              stats={[
+                { label: 'Earned this month', value: '₦3,920', detail: 'From 6 pickups' },
+                { label: 'Recycled', value: '9.6 kg', detail: 'Kept out of drains' },
+              ]}
+              style={{ marginBottom: 16 }}
+        />
 
             <TouchableOpacity
               style={styles.primaryGreenBtn}
@@ -637,10 +626,11 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   pageTitle: {
-    fontSize: 24,
+    fontSize: 28,
+    lineHeight: 34,
     fontFamily: fonts.manropeBold,
     color: colors.ink,
-    letterSpacing: -0.4,
+    letterSpacing: -0.5,
     marginBottom: 4,
   },
   pageSubtitle: {
@@ -675,7 +665,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   toastSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -699,7 +689,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.7,
   },
   walletCanCashOut: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.brandTint,
   },
@@ -721,7 +711,7 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   walletSubLabel: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.brandTint,
     marginBottom: 2,
@@ -739,8 +729,8 @@ const styles = StyleSheet.create({
   },
   primaryGreenBtn: {
     backgroundColor: colors.action,
-    height: 48,
-    borderRadius: 24,
+    height: 52,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -802,7 +792,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   txSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 1,
@@ -833,7 +823,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   canCashOutLabel: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginBottom: 4,
@@ -910,7 +900,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   bankOwnerSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 1,
@@ -932,7 +922,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   pilotInfoText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     flex: 1,
@@ -999,7 +989,7 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
   },
   pendingNoteText: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     flex: 1,
@@ -1019,7 +1009,7 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   noBankLinkedSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.action,
     lineHeight: 17,
@@ -1063,7 +1053,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   inputHelperText: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 6,
@@ -1093,7 +1083,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   confirmedOwnerHint: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.action,
     marginTop: 2,
@@ -1125,7 +1115,7 @@ const styles = StyleSheet.create({
     color: colors.brandDeep,
   },
   ninFoundSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.action,
     marginTop: 2,
@@ -1137,7 +1127,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   privacyLockText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -1161,7 +1151,7 @@ const styles = StyleSheet.create({
     marginVertical: 4,
   },
   lightGreenBalSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.action,
   },
@@ -1190,7 +1180,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   failedCardDesc: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     textAlign: 'center',
@@ -1208,7 +1198,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   failedBreakdownLabel: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -1219,8 +1209,8 @@ const styles = StyleSheet.create({
   },
   disabledCashOutBtn: {
     backgroundColor: colors.border,
-    height: 46,
-    borderRadius: 23,
+    height: 52,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -1233,7 +1223,7 @@ const styles = StyleSheet.create({
     color: colors.disabled,
   },
   emptyCashOutHint: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     lineHeight: 17,
@@ -1252,7 +1242,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   linkedBankMiniSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -1272,7 +1262,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   noTxSub: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     textAlign: 'center',

@@ -502,10 +502,11 @@ const styles = StyleSheet.create({
     paddingBottom: 36,
   },
   pageTitle: {
-    fontSize: 24,
+    fontSize: 28,
+    lineHeight: 34,
     fontFamily: fonts.manropeBold,
     color: colors.ink,
-    letterSpacing: -0.4,
+    letterSpacing: -0.5,
     marginBottom: 4,
   },
   pageSubtitle: {
@@ -545,7 +546,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   userMeta: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -667,7 +668,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   notifTime: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -711,8 +712,8 @@ const styles = StyleSheet.create({
   },
   primaryGreenBtn: {
     backgroundColor: colors.action,
-    height: 48,
-    borderRadius: 24,
+    height: 52,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -783,7 +784,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   langHintSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -815,7 +816,7 @@ const styles = StyleSheet.create({
     color: colors.brandDeep,
   },
   handoverSafeSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.action,
     marginTop: 2,

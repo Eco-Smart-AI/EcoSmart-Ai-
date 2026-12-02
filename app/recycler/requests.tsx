@@ -498,13 +498,13 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   cardLocation: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
   },
   timeAgo: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.disabled,
   },
@@ -596,7 +596,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   tipBannerText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.action,
     flex: 1,

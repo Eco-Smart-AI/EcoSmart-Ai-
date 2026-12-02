@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   explainerText: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.pendingText,
     textAlign: 'center',
@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
     marginVertical: 4,
   },
   formulaText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },

@@ -725,7 +725,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   toastSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 1,
@@ -832,7 +832,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   locText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -851,7 +851,7 @@ const styles = StyleSheet.create({
     color: colors.action,
   },
   viewsReqText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.disabled,
   },
@@ -879,7 +879,7 @@ const styles = StyleSheet.create({
     color: colors.action,
   },
   dashedAddSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -1041,8 +1041,8 @@ const styles = StyleSheet.create({
   },
   primaryBtn: {
     backgroundColor: colors.action,
-    paddingVertical: 15,
-    borderRadius: 24,
+    height: 52,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1123,7 +1123,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   offerEscrowLabel: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -1134,7 +1134,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   offerEscrowFormula: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -1145,7 +1145,7 @@ const styles = StyleSheet.create({
     marginVertical: 10,
   },
   offerEscrowNote: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     flex: 1,
@@ -1194,7 +1194,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   sheetSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.disabled,
     marginTop: 2,

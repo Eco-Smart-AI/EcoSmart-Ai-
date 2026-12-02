@@ -176,7 +176,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   headingSection: { alignItems: 'center', paddingHorizontal: 20, marginBottom: 20 },
-  mainTitle: { fontSize: 26, fontFamily: fonts.manropeBold, color: colors.brandDeep, textAlign: 'center', marginBottom: 6 },
+  mainTitle: { fontSize: 28,
+    lineHeight: 34,
+    letterSpacing: -0.5, fontFamily: fonts.manropeBold, color: colors.brandDeep, textAlign: 'center', marginBottom: 6 },
   subTitle: { fontSize: 15, fontFamily: fonts.interRegular, color: colors.inkMuted, textAlign: 'center' },
   formCard: {
     width: '90%',

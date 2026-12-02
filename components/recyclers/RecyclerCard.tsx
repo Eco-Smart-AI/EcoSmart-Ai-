@@ -278,7 +278,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.interSemiBold,
   },
   minDetailText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginBottom: 8,
@@ -292,7 +292,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   warningText: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.pendingText,
     lineHeight: 16,

@@ -332,10 +332,11 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   mainTitle: {
-    fontSize: 24,
+    fontSize: 28,
+    lineHeight: 34,
     fontFamily: fonts.manropeBold,
     color: colors.ink,
-    letterSpacing: -0.3,
+    letterSpacing: -0.5,
     marginBottom: 4,
   },
   subTitle: {
@@ -499,7 +500,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   targetSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.border,
   },
@@ -614,7 +615,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   privacyText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },

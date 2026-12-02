@@ -25,9 +25,9 @@ import {
   RefreshCw,
   ExternalLink,
 } from 'lucide-react-native';
-import Svg, { Path } from 'react-native-svg';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
 import { colors, fonts } from '@/theme';
+import { TopGreenWave } from '@/components/common/TopGreenWave';
 
 type ChatMode = 'G-C01' | 'G-C02' | '2.01' | '2.05' | '2.04' | '2.06' | '2.07' | '2.14';
 
@@ -112,12 +112,7 @@ export default function ChatScreen() {
 
       {/* Small Green Wave Strip */}
       <View style={styles.waveContainer} pointerEvents="none">
-        <Svg width="100%" height={18} viewBox="0 0 400 18" preserveAspectRatio="none">
-          <Path
-            d="M 0,0 L 400,0 L 400,8 C 310,16 210,4 120,13 C 60,18 0,9 0,9 Z"
-            fill={colors.brandTint}
-          />
-        </Svg>
+        <TopGreenWave />
       </View>
 
       {/* Demo State Switcher */}
@@ -681,7 +676,7 @@ const styles = StyleSheet.create({
   },
   waveContainer: {
     width: '100%',
-    height: 18,
+    height: 26,
     overflow: 'hidden',
     backgroundColor: colors.surface,
   },
@@ -894,7 +889,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   timeProposalDesc: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginBottom: 12,

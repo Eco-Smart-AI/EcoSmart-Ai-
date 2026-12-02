@@ -31,6 +31,7 @@ import Svg, { Path, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { TopGreenWave } from '../components/common/TopGreenWave';
 import { BottomNavBar } from '../components/common/BottomNavBar';
 import { colors, fonts } from '@/theme';
+import { WalletCard } from '@/components/common/WalletCard';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -75,7 +76,7 @@ export default function HomeScreen() {
       </View>
 
       {/* Small Green Wave Strip directly under topHeader */}
-      <TopGreenWave height={22} />
+      <TopGreenWave />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -110,75 +111,27 @@ export default function HomeScreen() {
           </View>
         )}
 
-        {/* EcoSmart Wallet Card */}
-        <View style={styles.walletCard}>
-          <Svg
-            style={StyleSheet.absoluteFill}
-            width="100%"
-            height="100%"
-            preserveAspectRatio="none"
-          >
-            <Defs>
-              <LinearGradient id="walletGrad" x1="0" y1="0" x2="1" y2="1">
-                <Stop offset="0%" stopColor={colors.brandDeep} />
-                <Stop offset="100%" stopColor={colors.action} />
-              </LinearGradient>
-            </Defs>
-            <Path
-              d="M0,0 L400,0 L400,240 C300,210 100,270 0,240 Z"
-              fill="url(#walletGrad)"
-            />
-          </Svg>
-
-          {/* Wallet Header */}
-          <View style={styles.walletHeader}>
-            <Wallet size={15} color="#A7D7A9" />
-            <Text style={styles.walletTag}>ECOSMART WALLET</Text>
-          </View>
-
-          {/* Available balance */}
-          <Text style={styles.availableLabel}>
-            {isFirstVisit ? 'Your money will show here' : t('home.available')}
-          </Text>
-          <Text style={styles.availableValue}>
-            {isFirstVisit ? '₦0' : '₦1,624'}
-          </Text>
-
-          {/* Sub balances row */}
-          <View style={styles.walletSubRow}>
-            <View style={styles.walletSubBox}>
-              <Text style={styles.subBoxLabel}>🔒 {t('home.onHold')}</Text>
-              <Text style={styles.subBoxValue}>
-                {isFirstVisit ? '₦0' : '₦450'}
-              </Text>
-              <Text style={styles.subBoxMeta}>
-                {isFirstVisit ? t('home.nothingOnHold') : t('home.paidAfterPickup')}
-              </Text>
-            </View>
-
-            <View style={styles.walletSubBox}>
-              <Text style={styles.subBoxLabel}>{t('home.earnedSoFar')}</Text>
-              <Text style={styles.subBoxValue}>
-                {isFirstVisit ? '₦0' : '₦2,624'}
-              </Text>
-              <Text style={styles.subBoxMeta}>
-                {isFirstVisit ? t('home.sellFirstItem') : t('home.fromPickups')}
-              </Text>
-            </View>
-          </View>
-
-          {/* Cash Out Button (shown when funds available) */}
-          {!isFirstVisit && (
-            <TouchableOpacity
-              style={styles.cashOutBtn}
-              activeOpacity={0.85}
-              onPress={() => router.push('/wallet' as any)}
-            >
-              <ArrowUp size={16} color={colors.brandDeep} />
-              <Text style={styles.cashOutText}>{t('home.cashOut')}</Text>
-            </TouchableOpacity>
-          )}
-        </View>
+        {/* EcoSmart Wallet Card — Figma "WalletCard · Household" */}
+        <WalletCard
+          balanceLabel={isFirstVisit ? 'Your money will show here' : t('home.available')}
+          balance={isFirstVisit ? '₦0' : '₦1,624'}
+          stats={[
+            {
+              label: t('home.onHold'),
+              value: isFirstVisit ? '₦0' : '₦450',
+              detail: isFirstVisit ? t('home.nothingOnHold') : t('home.paidAfterPickup'),
+              held: true,
+            },
+            {
+              label: t('home.earnedSoFar'),
+              value: isFirstVisit ? '₦0' : '₦2,624',
+              detail: isFirstVisit ? t('home.sellFirstItem') : t('home.fromPickups'),
+            },
+          ]}
+          actionLabel={isFirstVisit ? undefined : t('home.cashOut')}
+          onAction={() => router.push('/wallet' as any)}
+          style={{ marginBottom: 16 }}
+        />
 
         {/* G-H01: Active Pickup in Progress Card */}
         {!isFirstVisit && (
@@ -469,9 +422,10 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     backgroundColor: colors.errorText,
   },
-  scrollContent: { paddingBottom: 100, paddingHorizontal: 20 },
+  scrollContent: { paddingBottom: 100, paddingHorizontal: 16 },
   greetingSection: { marginTop: 8, marginBottom: 16 },
-  greetingTitle: { fontSize: 26, fontFamily: fonts.manropeBold, color: colors.ink, letterSpacing: -0.4 },
+  greetingTitle: { fontSize: 28,
+    lineHeight: 34, fontFamily: fonts.manropeBold, color: colors.ink, letterSpacing: -0.5 },
   locationRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
   locationText: { fontSize: 13, fontFamily: fonts.interRegular, color: colors.inkMuted },
 
@@ -542,8 +496,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     backgroundColor: colors.surface,
-    height: 44,
-    borderRadius: 22,
+    height: 52,
+    borderRadius: 999,
     marginTop: 16,
   },
   cashOutText: { color: colors.brandDeep, fontFamily: fonts.interSemiBold, fontSize: 15 },
@@ -631,7 +585,7 @@ const styles = StyleSheet.create({
   howBadgeText: { fontSize: 12, fontFamily: fonts.interSemiBold, color: colors.action },
   howInfo: { flex: 1 },
   howTitle: { fontSize: 15, fontFamily: fonts.interSemiBold, color: colors.ink },
-  howSub: { fontSize: 12, fontFamily: fonts.interRegular, color: colors.inkMuted, marginTop: 1 },
+  howSub: { fontSize: 13, fontFamily: fonts.interRegular, color: colors.inkMuted, marginTop: 1 },
 
   demandBanner: {
     flexDirection: 'row',
@@ -654,7 +608,7 @@ const styles = StyleSheet.create({
   },
   demandInfo: { flex: 1 },
   demandTitle: { fontSize: 15, fontFamily: fonts.interSemiBold, color: colors.ink },
-  demandSub: { fontSize: 12, fontFamily: fonts.interRegular, color: colors.inkMuted, marginTop: 2 },
+  demandSub: { fontSize: 13, fontFamily: fonts.interRegular, color: colors.inkMuted, marginTop: 2 },
 
   milestoneTile: {
     flexDirection: 'row',
@@ -675,7 +629,7 @@ const styles = StyleSheet.create({
   },
   milestoneInfo: { flex: 1 },
   milestoneTitle: { fontSize: 15, fontFamily: fonts.interSemiBold, color: colors.action },
-  milestoneSub: { fontSize: 12, fontFamily: fonts.interRegular, color: colors.action, marginTop: 1 },
+  milestoneSub: { fontSize: 13, fontFamily: fonts.interRegular, color: colors.action, marginTop: 1 },
 
   activitySection: { marginBottom: 20 },
   activityHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
@@ -711,7 +665,7 @@ const styles = StyleSheet.create({
   },
   activityInfo: { flex: 1 },
   activityName: { fontSize: 15, fontFamily: fonts.interSemiBold, color: colors.ink },
-  activityDate: { fontSize: 12, fontFamily: fonts.interRegular, color: colors.inkMuted, marginTop: 2 },
+  activityDate: { fontSize: 13, fontFamily: fonts.interRegular, color: colors.inkMuted, marginTop: 2 },
   activityAmountPositive: { fontSize: 15, fontFamily: fonts.interSemiBold, color: colors.action },
   activityAmountNegative: { fontSize: 15, fontFamily: fonts.interSemiBold, color: colors.ink },
 

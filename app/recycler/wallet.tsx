@@ -29,6 +29,7 @@ import {
 import { AppHeader } from '../../components/common/AppHeader';
 import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
 import { colors, fonts } from '@/theme';
+import { WalletCard } from '@/components/common/WalletCard';
 
 type WalletViewState = 'overview' | 'top_up' | 'cash_out' | 'cash_out_done';
 
@@ -102,38 +103,16 @@ export default function RecyclerWalletScreen() {
         {/* ================= FRAME 1: WALLET OVERVIEW ================= */}
         {viewState === 'overview' && (
           <View style={styles.contentWrap}>
-            {/* Dark Green Wallet Hero Card */}
-            <View style={styles.heroWalletCard}>
-              <View style={styles.heroTopRow}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <Wallet size={14} color={colors.brandTint} />
-                  <Text style={styles.heroBrandText}>ECOSMART WALLET</Text>
-                </View>
-                <View style={styles.verifiedPill}>
-                  <Text style={styles.verifiedPillText}>✓ Verified</Text>
-                </View>
-              </View>
-
-              <Text style={styles.availableLabel}>Available</Text>
-              <Text style={styles.availableAmount}>₦1,550</Text>
-
-              <View style={styles.heroSubBoxesRow}>
-                <View style={styles.heroSubBox}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                    <Lock size={12} color="#FDE68A" />
-                    <Text style={styles.subBoxLabel}>Set aside</Text>
-                  </View>
-                  <Text style={[styles.subBoxValue, { color: '#FDE68A' }]}>₦450</Text>
-                  <Text style={styles.subBoxNote}>Locked for 1 active pickup</Text>
-                </View>
-
-                <View style={styles.heroSubBox}>
-                  <Text style={styles.subBoxLabel}>Paid this week</Text>
-                  <Text style={styles.subBoxValue}>₦24,800</Text>
-                  <Text style={styles.subBoxNote}>To 31 households</Text>
-                </View>
-              </View>
-            </View>
+            {/* Figma "WalletCard" */}
+            <WalletCard
+              verified
+              balanceLabel="Available"
+              balance="₦1,550"
+              stats={[
+                { label: 'Set aside', value: '₦450', detail: 'Locked for 1 active pickup', held: true },
+                { label: 'Paid this week', value: '₦24,800', detail: 'To 31 households' },
+              ]}
+            />
 
             {/* Action Buttons Row */}
             <View style={styles.actionsRow}>
@@ -477,7 +456,7 @@ const styles = StyleSheet.create({
     paddingBottom: 110,
   },
   contentWrap: {
-    gap: 14,
+    gap: 16,
   },
   heroWalletCard: {
     backgroundColor: colors.action,
@@ -507,7 +486,7 @@ const styles = StyleSheet.create({
     color: colors.onAction,
   },
   availableLabel: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.brandTint,
     marginTop: 12,
@@ -553,8 +532,8 @@ const styles = StyleSheet.create({
   topUpPrimaryBtn: {
     flex: 1,
     backgroundColor: colors.action,
-    paddingVertical: 14,
-    borderRadius: 24,
+    height: 52,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -568,8 +547,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderWidth: 1.5,
     borderColor: colors.action,
-    paddingVertical: 14,
-    borderRadius: 24,
+    height: 52,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -611,7 +590,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   actSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -645,7 +624,7 @@ const styles = StyleSheet.create({
     padding: 18,
   },
   accFieldLabel: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -724,7 +703,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   methodSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -738,7 +717,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   canCashOutLabel: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -749,7 +728,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   canCashOutNote: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 6,
@@ -805,7 +784,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   payoutBankOwner: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -826,7 +805,7 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   pilotFreeText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.neutralText,
     flex: 1,
@@ -852,8 +831,8 @@ const styles = StyleSheet.create({
   },
   primaryBtn: {
     backgroundColor: colors.action,
-    paddingVertical: 15,
-    borderRadius: 24,
+    height: 52,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -904,7 +883,7 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   doneMetricLabel: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -915,7 +894,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   doneSetAsideNote: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     flex: 1,
@@ -931,7 +910,7 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   supportNoticeText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.neutralText,
     flex: 1,

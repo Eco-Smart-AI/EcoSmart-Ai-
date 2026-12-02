@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   footerNoteText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     flex: 1,

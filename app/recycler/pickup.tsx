@@ -885,7 +885,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   headerSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -1060,7 +1060,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   priceSubLabel: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -1097,7 +1097,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   priceNoticeText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     flex: 1,
@@ -1130,7 +1130,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   privacyNoteText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -1212,7 +1212,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   holdingBannerText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.pendingText,
   },
@@ -1278,7 +1278,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   payOptionSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -1302,7 +1302,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.action,
   },
   autoAcceptNote: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.disabled,
     textAlign: 'center',
@@ -1323,7 +1323,7 @@ const styles = StyleSheet.create({
     color: colors.action,
   },
   greenBannerSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.action,
     marginTop: 2,
@@ -1501,7 +1501,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   guideItemSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 1,
@@ -1537,7 +1537,7 @@ const styles = StyleSheet.create({
     color: colors.action,
   },
   scalePhotoSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.action,
   },
@@ -1585,7 +1585,7 @@ const styles = StyleSheet.create({
     color: colors.inkMuted,
   },
   inputHelperText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -1597,7 +1597,7 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   calcLabel: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -1613,7 +1613,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   calcDetailHeader: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -1629,7 +1629,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   calcRefundText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     flex: 1,
@@ -1677,7 +1677,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   summarySmallLabel: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -1733,7 +1733,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   offlineTipText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     flex: 1,
@@ -1785,7 +1785,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   modalUndone: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.disabled,
     marginBottom: 16,
@@ -1827,7 +1827,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   walletStatLabel: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -1844,7 +1844,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   walletExplainText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     textAlign: 'center',

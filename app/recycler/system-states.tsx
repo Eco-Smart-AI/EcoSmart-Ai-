@@ -253,8 +253,8 @@ const styles = StyleSheet.create({
     width: '100%',
     borderWidth: 1.5,
     borderColor: colors.action,
-    borderRadius: 24,
-    paddingVertical: 14,
+    borderRadius: 999,
+    height: 52,
     alignItems: 'center',
     backgroundColor: colors.surface,
   },
@@ -266,8 +266,8 @@ const styles = StyleSheet.create({
   solidGreenBtn: {
     width: '100%',
     backgroundColor: colors.action,
-    borderRadius: 24,
-    paddingVertical: 14,
+    borderRadius: 999,
+    height: 52,
     alignItems: 'center',
   },
   solidGreenBtnText: {
@@ -321,7 +321,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.canvas,
   },
   loadingCaption: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     textAlign: 'center',
@@ -360,12 +360,12 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   savedLocText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
   savedBody: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 8,

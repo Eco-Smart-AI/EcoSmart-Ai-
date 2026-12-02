@@ -448,7 +448,7 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   greenSubHint: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: 'rgba(255, 255, 255, 0.72)',
   },
@@ -543,7 +543,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   whiteCallerMeta: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginBottom: 14,
@@ -555,7 +555,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   whitePrivacyNote: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -583,7 +583,7 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   pickupContextSub: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     lineHeight: 16,
@@ -597,8 +597,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    paddingVertical: 15,
-    borderRadius: 24,
+    height: 52,
+    borderRadius: 999,
   },
   primaryGreenFullBtnText: {
     fontSize: 16,
@@ -613,8 +613,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    paddingVertical: 14,
-    borderRadius: 24,
+    height: 52,
+    borderRadius: 999,
   },
   secondaryWhiteFullBtnText: {
     fontSize: 16,

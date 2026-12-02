@@ -2,8 +2,8 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Image } from 'react-native';
 import { Globe, ChevronDown } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import Svg, { Path } from 'react-native-svg';
 import { colors, type, radius } from '@/theme';
+import { TopGreenWave } from '../common/TopGreenWave';
 
 interface Props {
   onOpenLanguage: () => void;
@@ -51,12 +51,7 @@ export const LandingHeader: React.FC<Props> = ({ onOpenLanguage, onSignIn }) => 
 
       {/* Small Green Tint Wave under the white nav */}
       <View style={styles.waveContainer} pointerEvents="none">
-        <Svg width="100%" height={26} viewBox="0 0 400 22" preserveAspectRatio="none">
-          <Path
-            d="M 0,0 L 400,0 L 400,10 C 310,20 210,5 120,16 C 60,22 0,11 0,11 Z"
-            fill={colors.brandTint}
-          />
-        </Svg>
+        <TopGreenWave />
       </View>
     </View>
   );

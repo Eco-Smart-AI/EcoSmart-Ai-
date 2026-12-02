@@ -724,10 +724,11 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   pageTitle: {
-    fontSize: 24,
+    fontSize: 28,
+    lineHeight: 34,
     fontFamily: fonts.manropeBold,
     color: colors.ink,
-    letterSpacing: -0.4,
+    letterSpacing: -0.5,
     marginBottom: 4,
   },
   pageSubtitle: {
@@ -761,7 +762,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   recyclerPartner: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.action,
   },
@@ -771,7 +772,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   contextMetaSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -858,14 +859,14 @@ const styles = StyleSheet.create({
     color: colors.brandDeep,
   },
   escrowHoldSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.action,
   },
   primaryGreenBtn: {
     backgroundColor: colors.action,
-    height: 48,
-    borderRadius: 24,
+    height: 52,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -884,8 +885,8 @@ const styles = StyleSheet.create({
     color: colors.action,
   },
   outlineGreenBtn: {
-    height: 46,
-    borderRadius: 23,
+    height: 52,
+    borderRadius: 999,
     borderWidth: 1.5,
     borderColor: colors.action,
     backgroundColor: colors.surface,
@@ -931,7 +932,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   reportItemSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -982,7 +983,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   emptyDesc: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     textAlign: 'center',
@@ -1033,7 +1034,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   outcomeLabel: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -1044,7 +1045,7 @@ const styles = StyleSheet.create({
     marginVertical: 4,
   },
   outcomeFormula: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -1065,7 +1066,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   kvLabel: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -1085,7 +1086,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   refFootnoteText: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -1132,7 +1133,7 @@ const styles = StyleSheet.create({
     color: colors.onAction,
   },
   minaBannerSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.brandTint,
     marginTop: 1,
@@ -1163,7 +1164,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   faqAnswerText: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     lineHeight: 18,
@@ -1184,7 +1185,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   supportHoursText: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },

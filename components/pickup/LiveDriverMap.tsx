@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   etaSubText: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,

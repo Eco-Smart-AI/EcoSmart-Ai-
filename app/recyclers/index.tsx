@@ -755,8 +755,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    paddingVertical: 15,
-    borderRadius: 24,
+    height: 52,
+    borderRadius: 999,
     width: '100%',
     marginBottom: 10,
   },
@@ -768,8 +768,8 @@ const styles = StyleSheet.create({
   secondaryOutlineBtn: {
     borderWidth: 1.5,
     borderColor: colors.border,
-    paddingVertical: 14,
-    borderRadius: 24,
+    height: 52,
+    borderRadius: 999,
     width: '100%',
     alignItems: 'center',
   },
@@ -834,7 +834,7 @@ const styles = StyleSheet.create({
     color: colors.action,
   },
   useGpsSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.action,
     marginTop: 1,
@@ -869,7 +869,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   areaSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -1090,7 +1090,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   matchPromptDesc: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     textAlign: 'center',
@@ -1232,7 +1232,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   adviceText: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     lineHeight: 17,

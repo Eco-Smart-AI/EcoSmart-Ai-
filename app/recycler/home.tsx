@@ -10,7 +10,6 @@ import {
   Modal,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import Svg, { Path } from 'react-native-svg';
 import {
   ArrowLeft,
   Bell,
@@ -25,6 +24,8 @@ import {
 } from 'lucide-react-native';
 import { RecyclerBottomNavBar } from '../../components/common/RecyclerBottomNavBar';
 import { colors, fonts } from '@/theme';
+import { WalletCard } from '@/components/common/WalletCard';
+import { TopGreenWave } from '@/components/common/TopGreenWave';
 
 type RecyclerHomeDemoMode = 'busy_day' | 'first_day' | 'meet_mina';
 
@@ -78,12 +79,7 @@ export default function RecyclerHomeScreen() {
 
       {/* 22px Light Green Wave Strip */}
       <View style={styles.waveStrip} pointerEvents="none">
-        <Svg width="100%" height={22} viewBox="0 0 400 22" preserveAspectRatio="none">
-          <Path
-            d="M 0,0 L 400,0 L 400,10 C 310,20 210,6 120,16 C 60,22 0,11 0,11 Z"
-            fill={colors.brandTint}
-          />
-        </Svg>
+        <TopGreenWave />
       </View>
 
       {/* Demo State Switcher (Screens · 01 · Home.png) */}
@@ -220,57 +216,27 @@ export default function RecyclerHomeScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* Dark Green EcoSmart Wallet Card */}
-        <TouchableOpacity
-          style={styles.walletCard}
+        {/* Figma "WalletCard" */}
+        <WalletCard
+          verified
+          balanceLabel="Available"
+          balance={demoMode === 'busy_day' ? '₦1,550' : '₦0'}
+          stats={[
+            {
+              label: 'Set aside',
+              value: demoMode === 'busy_day' ? '₦450' : '₦0',
+              detail: demoMode === 'busy_day' ? 'Locked for 1 active pickup' : 'Nothing locked',
+              held: true,
+            },
+            {
+              label: 'Paid this week',
+              value: demoMode === 'busy_day' ? '₦24,800' : '₦0',
+              detail: demoMode === 'busy_day' ? 'To 31 households' : 'No pickups yet',
+            },
+          ]}
           onPress={() => router.push('/recycler/wallet' as any)}
-          activeOpacity={0.9}
-        >
-          <View style={styles.walletTopRow}>
-            <View style={styles.walletTitleRow}>
-              <Wallet size={14} color={colors.brandTint} />
-              <Text style={styles.walletBrandLabel}>ECOSMART WALLET</Text>
-            </View>
-            <View style={styles.verifiedTag}>
-              <Check size={11} color={colors.onAction} strokeWidth={2.8} />
-              <Text style={styles.verifiedTagText}>Verified</Text>
-            </View>
-          </View>
-
-          <Text style={styles.availableCaption}>Available</Text>
-          <Text style={styles.availableAmount}>
-            {demoMode === 'busy_day' ? '₦1,550' : '₦0'}
-          </Text>
-
-          <View style={styles.walletStatsGrid}>
-            {/* Sub-box 1: Set aside */}
-            <View style={styles.walletStatBox}>
-              <View style={styles.statHeaderRow}>
-                <Lock size={12} color="#FDE047" />
-                <Text style={styles.statHeaderText}>Set aside</Text>
-              </View>
-              <Text style={[styles.statAmount, { color: '#FDE047' }]}>
-                {demoMode === 'busy_day' ? '₦450' : '₦0'}
-              </Text>
-              <Text style={styles.statSubText}>
-                {demoMode === 'busy_day'
-                  ? 'Locked for 1 active pickup'
-                  : 'Nothing locked'}
-              </Text>
-            </View>
-
-            {/* Sub-box 2: Paid this week */}
-            <View style={styles.walletStatBox}>
-              <Text style={styles.statHeaderText}>Paid this week</Text>
-              <Text style={styles.statAmount}>
-                {demoMode === 'busy_day' ? '₦24,800' : '₦0'}
-              </Text>
-              <Text style={styles.statSubText}>
-                {demoMode === 'busy_day' ? 'To 31 households' : 'No pickups yet'}
-              </Text>
-            </View>
-          </View>
-        </TouchableOpacity>
+          style={{ marginBottom: 16 }}
+        />
 
         {demoMode === 'busy_day' ? (
           /* ======================================================= */
@@ -528,7 +494,7 @@ const styles = StyleSheet.create({
   },
   waveStrip: {
     width: '100%',
-    height: 22,
+    height: 26,
     backgroundColor: colors.surface,
   },
   demoBar: {
@@ -681,7 +647,7 @@ const styles = StyleSheet.create({
     color: colors.onAction,
   },
   availableCaption: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.brandTint,
   },
@@ -780,7 +746,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   happeningSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -801,8 +767,8 @@ const styles = StyleSheet.create({
   },
   continuePickupBtn: {
     backgroundColor: colors.action,
-    paddingVertical: 14,
-    borderRadius: 24,
+    height: 52,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -856,7 +822,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   reqTimeAgo: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.disabled,
   },
@@ -888,7 +854,7 @@ const styles = StyleSheet.create({
     color: colors.focus,
   },
   reqLocationText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -926,7 +892,7 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   topUpSub: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     lineHeight: 17,
@@ -948,7 +914,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   emptyRequestsSub: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     textAlign: 'center',

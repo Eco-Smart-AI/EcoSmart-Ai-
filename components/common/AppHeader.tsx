@@ -3,8 +3,8 @@ import { View, Text, TouchableOpacity, StyleSheet, Image } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Globe, ArrowLeft, Bell, ChevronDown } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import Svg, { Path } from 'react-native-svg';
 import { colors, fonts } from '@/theme';
+import { TopGreenWave } from './TopGreenWave';
 
 interface Props {
   onOpenLanguage?: () => void;
@@ -79,12 +79,7 @@ export const AppHeader: React.FC<Props> = ({
       {/* 2. Small Green Tint Wave Strip directly under the white nav */}
       {showWave && (
         <View style={styles.waveContainer} pointerEvents="none">
-          <Svg width="100%" height={26} viewBox="0 0 400 22" preserveAspectRatio="none">
-            <Path
-              d="M 0,0 L 400,0 L 400,10 C 310,20 210,5 120,16 C 60,22 0,11 0,11 Z"
-              fill={colors.brandTint}
-            />
-          </Svg>
+          <TopGreenWave />
         </View>
       )}
     </View>

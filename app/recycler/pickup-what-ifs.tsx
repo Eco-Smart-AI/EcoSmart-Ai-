@@ -492,7 +492,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   headerSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -591,7 +591,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   timerSubText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 4,
@@ -718,7 +718,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   neededLabel: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.pendingText,
   },
@@ -735,7 +735,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   breakdownLabel: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -761,12 +761,12 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   payMethodSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
   subtextNotice: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.disabled,
     textAlign: 'center',
@@ -834,7 +834,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.interSemiBold,
   },
   rateSubInfo: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 4,
@@ -848,7 +848,7 @@ const styles = StyleSheet.create({
     marginTop: 14,
   },
   calcTitle: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -892,7 +892,7 @@ const styles = StyleSheet.create({
     marginVertical: 10,
   },
   rateCancelNote: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -989,7 +989,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   reassuranceText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.action,
     flex: 1,
@@ -1025,7 +1025,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   consequenceSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 1,
@@ -1073,7 +1073,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   timeoutTipText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     flex: 1,

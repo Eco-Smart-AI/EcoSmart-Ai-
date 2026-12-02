@@ -402,7 +402,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   escrowSubtext: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -445,7 +445,7 @@ const styles = StyleSheet.create({
     color: '#0369A1',
   },
   liveNavDistance: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: '#0284C7',
     marginLeft: 26,

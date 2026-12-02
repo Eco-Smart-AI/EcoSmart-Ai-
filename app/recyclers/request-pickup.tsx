@@ -718,7 +718,7 @@ const styles = StyleSheet.create({
     color: colors.errorText,
   },
   sendFailedSub: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.errorText,
     marginTop: 2,
@@ -739,7 +739,9 @@ const styles = StyleSheet.create({
     color: colors.onAction,
   },
   screenTitle: {
-    fontSize: 24,
+    fontSize: 28,
+    lineHeight: 34,
+    letterSpacing: -0.5,
     fontFamily: fonts.manropeBold,
     color: colors.ink,
   },
@@ -905,7 +907,7 @@ const styles = StyleSheet.create({
     marginVertical: 4,
   },
   payoutFormula: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -1025,7 +1027,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   stepDesc: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -1143,7 +1145,7 @@ const styles = StyleSheet.create({
     color: colors.brandDeep,
   },
   escrowSub: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.action,
     marginTop: 2,

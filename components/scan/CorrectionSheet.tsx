@@ -326,7 +326,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   subtitle: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,

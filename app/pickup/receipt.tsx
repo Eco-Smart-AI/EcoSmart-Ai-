@@ -617,7 +617,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   paidHeroMeta: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginBottom: 16,
@@ -634,7 +634,7 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   statBoxLabel: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginBottom: 4,
@@ -705,8 +705,8 @@ const styles = StyleSheet.create({
   },
   primaryGreenBtn: {
     backgroundColor: colors.action,
-    height: 48,
-    borderRadius: 24,
+    height: 52,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -761,13 +761,13 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   recyclerPartnerText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.action,
     marginTop: 1,
   },
   recyclerMetaText: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -911,7 +911,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   toastSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 1,
@@ -935,7 +935,7 @@ const styles = StyleSheet.create({
     color: colors.action,
   },
   homePreviewTime: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -945,7 +945,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   homePreviewSub: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginBottom: 10,
@@ -991,7 +991,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   homeQuickRowSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -1054,7 +1054,7 @@ const styles = StyleSheet.create({
     color: colors.disabled,
   },
   smsTimestamp: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.disabled,
     textAlign: 'center',
@@ -1085,7 +1085,7 @@ const styles = StyleSheet.create({
     marginTop: 40,
   },
   smsFooterNoteText: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     lineHeight: 16,

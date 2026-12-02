@@ -924,7 +924,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   photoSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -937,7 +937,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   fieldHint: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 4,
@@ -1079,7 +1079,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   toggleSub: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -1174,7 +1174,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   methodSub: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -1250,7 +1250,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   marketHintText: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 6,
@@ -1270,7 +1270,7 @@ const styles = StyleSheet.create({
     color: colors.action,
   },
   walletInfoSub: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.action,
     marginTop: 1,
@@ -1343,8 +1343,8 @@ const styles = StyleSheet.create({
   livePrimaryBtn: {
     backgroundColor: colors.action,
     width: '100%',
-    paddingVertical: 15,
-    borderRadius: 24,
+    height: 52,
+    borderRadius: 999,
     alignItems: 'center',
     marginBottom: 14,
   },

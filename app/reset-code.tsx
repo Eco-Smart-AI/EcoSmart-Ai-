@@ -188,7 +188,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   headingSection: { alignItems: 'center', marginBottom: 28 },
-  title: { fontSize: 26, fontFamily: fonts.manropeBold, color: colors.ink, textAlign: 'center', marginBottom: 8 },
+  title: { fontSize: 28,
+    lineHeight: 34,
+    letterSpacing: -0.5, fontFamily: fonts.manropeBold, color: colors.ink, textAlign: 'center', marginBottom: 8 },
   subtitle: { fontSize: 15, fontFamily: fonts.interRegular, color: colors.inkMuted, textAlign: 'center', lineHeight: 20, paddingHorizontal: 10 },
   otpRow: { flexDirection: 'row', justifyContent: 'center', gap: 8, width: '100%', marginBottom: 24 },
   otpBox: {

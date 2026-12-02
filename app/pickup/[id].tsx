@@ -12,7 +12,6 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import Svg, { Path } from 'react-native-svg';
 import {
   ArrowLeft,
   Bell,
@@ -39,6 +38,7 @@ import { LiveDriverMap } from '../../components/pickup/LiveDriverMap';
 import { AcceptAmountModal } from '../../components/pickup/AcceptAmountModal';
 import { DisputeSheet } from '../../components/pickup/DisputeSheet';
 import { colors, fonts } from '@/theme';
+import { TopGreenWave } from '@/components/common/TopGreenWave';
 
 type PickupDemoStep =
   | 'g_p01'
@@ -149,12 +149,7 @@ export default function PickupDetailScreen() {
             </View>
 
             <View style={styles.waveStrip} pointerEvents="none">
-              <Svg width="100%" height={24} viewBox="0 0 400 24" preserveAspectRatio="none">
-                <Path
-                  d="M 0,0 L 400,0 L 400,10 C 310,22 210,6 120,18 C 60,24 0,12 0,12 Z"
-                  fill={colors.brandTint}
-                />
-              </Svg>
+              <TopGreenWave />
             </View>
           </>
         )}
@@ -963,7 +958,7 @@ const styles = StyleSheet.create({
   },
   waveStrip: {
     width: '100%',
-    height: 24,
+    height: 26,
     backgroundColor: 'transparent',
   },
   demoBar: {
@@ -1188,7 +1183,7 @@ const styles = StyleSheet.create({
     color: colors.action,
   },
   protocolStepDesc: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -1269,7 +1264,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   escrowSafeText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.brandDeep,
     flex: 1,
@@ -1281,8 +1276,8 @@ const styles = StyleSheet.create({
   },
   acceptPrimaryBtn: {
     backgroundColor: colors.action,
-    paddingVertical: 15,
-    borderRadius: 24,
+    height: 52,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1353,7 +1348,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   offlineText: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -1378,7 +1373,7 @@ const styles = StyleSheet.create({
     marginVertical: 4,
   },
   releaseRule: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     textAlign: 'center',
@@ -1423,7 +1418,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   scaleEnlargedSub: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -1452,7 +1447,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   measuredWeightHint: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     lineHeight: 16,
@@ -1465,8 +1460,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderWidth: 1.5,
     borderColor: colors.action,
-    paddingVertical: 14,
-    borderRadius: 24,
+    height: 52,
+    borderRadius: 999,
   },
   closePhotoOutlineText: {
     fontSize: 15,
@@ -1592,15 +1587,15 @@ const styles = StyleSheet.create({
     color: colors.pendingText,
   },
   dontGiveCodeSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.pendingText,
     marginTop: 2,
   },
   sendToEcosmartBtn: {
     backgroundColor: colors.action,
-    paddingVertical: 15,
-    borderRadius: 24,
+    height: 52,
+    borderRadius: 999,
     alignItems: 'center',
     marginBottom: 6,
   },
@@ -1618,7 +1613,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   darkGreenSmallLabel: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.brandTint,
   },
@@ -1629,7 +1624,7 @@ const styles = StyleSheet.create({
     marginVertical: 2,
   },
   darkGreenSubText: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.brandTint,
   },
@@ -1660,7 +1655,7 @@ const styles = StyleSheet.create({
     color: colors.pendingText,
   },
   offlineAmberSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.pendingText,
   },
@@ -1673,7 +1668,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   darkGreenCodeLabel: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.brandTint,
     marginBottom: 6,
@@ -1686,7 +1681,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   darkGreenCodeSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.brandTint,
   },

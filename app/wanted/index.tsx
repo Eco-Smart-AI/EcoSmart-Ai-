@@ -404,10 +404,11 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   pageTitle: {
-    fontSize: 24,
+    fontSize: 28,
+    lineHeight: 34,
     fontFamily: fonts.manropeBold,
     color: colors.ink,
-    letterSpacing: -0.4,
+    letterSpacing: -0.5,
     marginBottom: 4,
   },
   pageSubtitle: {
@@ -468,14 +469,14 @@ const styles = StyleSheet.create({
     fontFamily: fonts.interSemiBold,
   },
   filterHelperText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 8,
     lineHeight: 17,
   },
   sortedCaption: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginBottom: 10,
@@ -528,7 +529,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   ratingMeta: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -586,7 +587,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   expiryText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -597,8 +598,8 @@ const styles = StyleSheet.create({
   },
   viewDetailsBtn: {
     backgroundColor: colors.action,
-    height: 46,
-    borderRadius: 23,
+    height: 52,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -608,7 +609,7 @@ const styles = StyleSheet.create({
     color: colors.onAction,
   },
   bottomDisclaimer: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     lineHeight: 17,
@@ -646,8 +647,8 @@ const styles = StyleSheet.create({
   notifyBtn: {
     backgroundColor: colors.action,
     width: '100%',
-    height: 48,
-    borderRadius: 24,
+    height: 52,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
   },
