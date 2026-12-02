@@ -12,6 +12,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Home, RefreshCw, ArrowRight, Check, Lock, ShieldCheck } from 'lucide-react-native';
 
+import Svg, { Path } from 'react-native-svg';
 import { TopGreenWave } from '../components/common/TopGreenWave';
 import { AppHeader } from '../components/common/AppHeader';
 import { LanguageBottomSheet } from '../components/sheets/LanguageBottomSheet';
@@ -48,10 +49,22 @@ export default function ChooseAccountScreen() {
         {/* Hero Illustration with Wavy Bottom Profile */}
         <View style={styles.illustrationWrapper}>
           <Image
-            source={require('../assets/images/onboarding-hero.png')}
+            source={require('../assets/images/choose-account-hero.png')}
             style={styles.illustrationImage}
             resizeMode="cover"
           />
+          {/* Figma S-02: soft wavy bottom edge (white mask over the image) */}
+          <Svg
+            style={StyleSheet.absoluteFill}
+            viewBox="0 0 480 206"
+            preserveAspectRatio="none"
+            pointerEvents="none"
+          >
+            <Path
+              fill={colors.surface}
+              d="M480 170.2C480 170.2 442.43 183.57 417.5 188.72C388.46 194.73 371.59 194.93 342 196.73C301.85 199.18 279.21 195.54 239 196.73C189.12 198.22 161.27 208.89 111.5 205.24C69.45 202.16 5.5 184.72 5.5 184.72L0 176.21L0 207L480 207Z"
+            />
+          </Svg>
         </View>
 
         {/* Headings */}
@@ -153,11 +166,9 @@ const styles = StyleSheet.create({
   },
   illustrationWrapper: {
     width: '100%',
-    height: 195,
+    aspectRatio: 480 / 206, // Figma S-02 hero: full width, 206 tall at 480
     overflow: 'hidden',
-    backgroundColor: colors.brandTint,
-    borderBottomLeftRadius: 36,
-    borderBottomRightRadius: 36,
+    backgroundColor: colors.surface,
   },
   illustrationImage: {
     width: '100%',

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Stack, usePathname } from 'expo-router';
+import { Stack, usePathname, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { View, StyleSheet, Platform } from 'react-native';
@@ -14,7 +14,26 @@ import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
 import '../i18n';
 import { colors, layout } from '@/theme';
 
+// Deep links on static hosting: public/404.html sends unknown addresses to
+// /?redirect=/the/page. Put that address back in the URL before the router reads it.
+let pendingRedirect: string | null = null;
+if (Platform.OS === 'web' && typeof window !== 'undefined') {
+  const target = new URLSearchParams(window.location.search).get('redirect');
+  if (target && target.startsWith('/') && !target.startsWith('//')) {
+    pendingRedirect = target;
+    window.history.replaceState(null, '', target);
+  }
+}
+
 export default function RootLayout() {
+  // If the router had already read the old address, open the wanted screen now.
+  React.useEffect(() => {
+    if (!pendingRedirect) return;
+    const target = pendingRedirect;
+    pendingRedirect = null;
+    const t = setTimeout(() => router.replace(target as never), 0);
+    return () => clearTimeout(t);
+  }, []);
   const pathname = usePathname();
   const isAdminRoute = pathname?.startsWith('/admin');
   const [fontsLoaded, fontError] = useFonts({
