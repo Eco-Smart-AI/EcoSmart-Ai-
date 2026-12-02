@@ -29,6 +29,9 @@ import {
   ShieldCheck,
   ChevronRight,
   Info,
+  Package,
+  Sparkles,
+  Lock,
 } from 'lucide-react-native';
 import { AppHeader } from '../../components/common/AppHeader';
 import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
@@ -151,7 +154,7 @@ export default function RecyclerPickupScreen() {
         {/* ================= STAGE 1: NEW REQUEST ================= */}
         {stage === 'new_request' && (
           <View style={styles.contentWrap}>
-            {/* User Details */}
+            {/* Figma R-P01 · Household */}
             <View style={styles.userCard}>
               <View style={styles.userAvatar}>
                 <Text style={styles.userAvatarText}>MA</Text>
@@ -162,82 +165,80 @@ export default function RecyclerPickupScreen() {
               </View>
             </View>
 
-            {/* Material Card */}
-            <View style={styles.materialCard}>
-              <View style={styles.matIconWrap}>
-                <Text style={styles.matIconEmoji}>📦</Text>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.matTitle}>PET bottles · ~3 kg</Text>
-                <View style={styles.aiTag}>
-                  <ShieldCheck size={13} color={colors.action} />
-                  <Text style={styles.aiTagText}>AI verified · High confidence</Text>
+            {/* Figma R-P01 · Waste + set aside, one card */}
+            <View style={styles.p01Card}>
+              <View style={styles.p01WasteRow}>
+                <View style={styles.p01Photo}>
+                  <Package size={28} color={colors.action} />
+                </View>
+                <View style={{ flex: 1, gap: 4 }}>
+                  <Text style={styles.p01WasteTitle}>PET bottles · ~3 kg</Text>
+                  <View style={styles.p01AiRow}>
+                    <Sparkles size={14} color={colors.action} />
+                    <Text style={styles.p01Muted}>AI verified · High confidence</Text>
+                  </View>
                 </View>
               </View>
-            </View>
-
-            {/* Escrow Set Aside Card */}
-            <View style={styles.priceCard}>
-              <Text style={styles.priceSubLabel}>Set aside when you accept</Text>
-              <Text style={styles.priceMainText}>₦450</Text>
-              <View style={styles.priceRow}>
-                <Text style={styles.priceDetailText}>Your rate</Text>
-                <Text style={styles.priceDetailValue}>₦120 per kg</Text>
+              <View style={styles.p01Divider} />
+              <View style={{ gap: 2 }}>
+                <View style={styles.p01AiRow}>
+                  <Lock size={16} color={colors.inkMuted} />
+                  <Text style={styles.p01Muted}>Set aside when you accept</Text>
+                </View>
+                <Text style={styles.p01Amount}>₦450</Text>
               </View>
-              <View style={styles.priceRow}>
-                <Text style={styles.priceDetailText}>Estimate for ~3 kg</Text>
-                <Text style={styles.priceDetailValue}>~₦360</Text>
+              <View style={styles.p01Tiles}>
+                <View style={styles.p01Tile}>
+                  <Text style={styles.p01Muted}>Your rate</Text>
+                  <Text style={styles.p01TileValue}>₦120 per kg</Text>
+                </View>
+                <View style={styles.p01Tile}>
+                  <Text style={styles.p01Muted}>Estimate for ~3 kg</Text>
+                  <Text style={styles.p01TileValue}>~₦360</Text>
+                </View>
               </View>
-              <View style={styles.priceDivider} />
-              <View style={styles.priceNoticeRow}>
-                <Info size={14} color={colors.inkMuted} />
-                <Text style={styles.priceNoticeText}>
+              <View style={styles.p01Footnote}>
+                <Info size={16} color={colors.inkMuted} />
+                <Text style={[styles.p01Muted, { flex: 1 }]}>
                   You pay for the real weight. Unused money comes back to you.
                 </Text>
               </View>
             </View>
 
-            {/* Logistics Timing Card */}
-            <View style={styles.metaCard}>
-              <View style={styles.metaRow}>
-                <Clock size={16} color={colors.inkMuted} />
-                <Text style={styles.metaText}>Pickup time: <Text style={styles.metaBold}>Today, morning</Text></Text>
+            {/* Figma R-P01 · Time — two tiles */}
+            <View style={styles.p01Tiles}>
+              <View style={styles.p01OutlineTile}>
+                <View style={styles.p01AiRow}>
+                  <Clock size={16} color={colors.inkMuted} />
+                  <Text style={styles.p01Muted}>Pickup time</Text>
+                </View>
+                <Text style={styles.p01TileValue}>Today, morning</Text>
               </View>
-              <View style={[styles.metaRow, { marginTop: 8 }]}>
-                <MapPin size={16} color={colors.inkMuted} />
-                <Text style={styles.metaText}>Area: <Text style={styles.metaBold}>Kubwa, Abuja</Text></Text>
+              <View style={styles.p01OutlineTile}>
+                <View style={styles.p01AiRow}>
+                  <MapPin size={16} color={colors.inkMuted} />
+                  <Text style={styles.p01Muted}>Area</Text>
+                </View>
+                <Text style={styles.p01TileValue}>Kubwa, Abuja</Text>
               </View>
             </View>
 
-            <View style={styles.privacyNote}>
-              <Text style={styles.privacyNoteText}>
-                🔒 The full address and chat open after you accept.
-              </Text>
+            {/* Figma R-P01 · Note */}
+            <View style={styles.p01Note}>
+              <Lock size={20} color={colors.action} />
+              <Text style={styles.p01NoteText}>The full address and chat open after you accept.</Text>
             </View>
 
-            {/* Actions */}
-            <TouchableOpacity
-              style={styles.primaryBtn}
-              onPress={() => setStage('accepted')}
-              activeOpacity={0.8}
-            >
+            {/* Figma R-P01 · Footer */}
+            <TouchableOpacity style={styles.primaryBtn} onPress={() => setStage('accepted')} activeOpacity={0.8}>
               <Text style={styles.primaryBtnText}>Accept · set aside ₦450</Text>
             </TouchableOpacity>
-
             <TouchableOpacity
-              style={styles.secondaryBtn}
-              onPress={() => setStage('insufficient_funds')}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.secondaryBtnText}>Check insufficient balance flow</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.declineBtn}
+              style={styles.p01TertiaryBtn}
               onPress={() => router.push('/recycler/requests' as any)}
               activeOpacity={0.7}
             >
-              <Text style={styles.declineBtnText}>Decline request</Text>
+              <Text style={styles.p01TertiaryBtnText}>Decline</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -858,6 +859,47 @@ export default function RecyclerPickupScreen() {
 }
 
 const styles = StyleSheet.create({
+  /* Figma R-P01 · New request */
+  p01Card: { gap: 16, padding: 16, borderRadius: 16, backgroundColor: colors.surface, ...shadows.card },
+  p01WasteRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  p01Photo: {
+    width: 64,
+    height: 64,
+    borderRadius: 8,
+    backgroundColor: colors.brandTint,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  p01WasteTitle: { fontFamily: fonts.manropeBold, fontSize: 18, lineHeight: 24, color: colors.ink },
+  p01AiRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  p01Muted: { fontFamily: fonts.interRegular, fontSize: 13, lineHeight: 18, color: colors.inkMuted },
+  p01Divider: { height: 1, backgroundColor: colors.border },
+  p01Amount: { fontFamily: fonts.manropeBold, fontSize: 28, lineHeight: 34, letterSpacing: -0.5, color: colors.ink },
+  p01Tiles: { flexDirection: 'row', gap: 8 },
+  p01Tile: { flex: 1, gap: 4, padding: 12, borderRadius: 12, backgroundColor: colors.surfaceSunken },
+  p01OutlineTile: {
+    flex: 1,
+    gap: 4,
+    padding: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  p01TileValue: { fontFamily: fonts.interSemiBold, fontSize: 15, lineHeight: 22, color: colors.ink },
+  p01Footnote: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
+  p01Note: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+    padding: 12,
+    borderRadius: 12,
+    backgroundColor: colors.brandWash,
+  },
+  p01NoteText: { flex: 1, fontFamily: fonts.interRegular, fontSize: 13, lineHeight: 18, color: colors.ink },
+  p01TertiaryBtn: { height: 52, alignItems: 'center', justifyContent: 'center' },
+  p01TertiaryBtnText: { fontFamily: fonts.interSemiBold, fontSize: 16, lineHeight: 24, color: colors.action },
+
   container: {
     flex: 1,
     backgroundColor: colors.canvas,
@@ -976,7 +1018,7 @@ const styles = StyleSheet.create({
     paddingBottom: 100,
   },
   contentWrap: {
-    gap: 14,
+    gap: 16,
   },
   userCard: {
     flexDirection: 'row',

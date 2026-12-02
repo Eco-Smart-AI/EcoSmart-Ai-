@@ -43,17 +43,9 @@ export default function RecyclerHomeScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      {/* Top White Header with Back Button, Brand Logo & Bell */}
+      {/* Figma BrandHeader "Main": logo + bell, no back button */}
       <View style={styles.topHeader}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <TouchableOpacity
-            onPress={() => router.back()}
-            style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' }}
-            activeOpacity={0.7}
-            accessibilityLabel="Go back"
-          >
-            <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
-          </TouchableOpacity>
           <TouchableOpacity
             style={styles.brandRow}
             onPress={() => router.push('/choose-account' as any)}

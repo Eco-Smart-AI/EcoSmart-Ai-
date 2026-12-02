@@ -130,7 +130,7 @@ export default function PaidReceiptReviewScreen() {
             {/* Paid Hero Card */}
             <View style={styles.paidHeroCard}>
               <View style={styles.greenCheckCircle}>
-                <Check size={24} color={colors.action} strokeWidth={2.8} />
+                <Check size={30} color={colors.action} strokeWidth={2.6} />
               </View>
               <Text style={styles.paidHeroTitle}>₦384 is in your wallet</Text>
               <Text style={styles.paidHeroMeta}>
@@ -157,11 +157,13 @@ export default function PaidReceiptReviewScreen() {
                 {[1, 2, 3, 4, 5].map((star) => (
                   <TouchableOpacity
                     key={star}
+                    style={styles.starBtn}
                     onPress={() => setRating(star)}
                     activeOpacity={0.7}
+                    accessibilityLabel={`${star} star${star > 1 ? 's' : ''}`}
                   >
                     <Star
-                      size={28}
+                      size={32}
                       color={star <= rating ? colors.rating : colors.border}
                       fill={star <= rating ? colors.rating : 'none'}
                     />
@@ -183,7 +185,7 @@ export default function PaidReceiptReviewScreen() {
                       activeOpacity={0.75}
                     >
                       {selected && (
-                        <Check size={13} color={colors.action} strokeWidth={2.6} />
+                        <Check size={16} color={colors.action} strokeWidth={2.6} />
                       )}
                       <Text
                         style={[
@@ -530,6 +532,12 @@ export default function PaidReceiptReviewScreen() {
 }
 
 const styles = StyleSheet.create({
+  starBtn: {
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   safeArea: {
     flex: 1,
     backgroundColor: colors.canvas,
@@ -594,33 +602,33 @@ const styles = StyleSheet.create({
     color: colors.inkMuted,
   },
   paidHeroCard: {
-    backgroundColor: colors.surface,
-    borderRadius: 16,
-    padding: 18,
     alignItems: 'center',
-    marginBottom: 14,
-    ...shadows.card,
+    gap: 8,
+    paddingTop: 24,
+    marginBottom: 16,
   },
   greenCheckCircle: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: colors.brandTint,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: colors.successBg,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 12,
   },
   paidHeroTitle: {
-    fontSize: 21,
     fontFamily: fonts.manropeBold,
+    fontSize: 22,
+    lineHeight: 28,
     color: colors.ink,
-    marginBottom: 4,
+    textAlign: 'center',
   },
   paidHeroMeta: {
-    fontSize: 13,
     fontFamily: fonts.interRegular,
+    fontSize: 15,
+    lineHeight: 22,
     color: colors.inkMuted,
-    marginBottom: 16,
+    textAlign: 'center',
+    marginBottom: 8,
   },
   statsBoxesRow: {
     flexDirection: 'row',
@@ -629,19 +637,23 @@ const styles = StyleSheet.create({
   },
   statGreyBox: {
     flex: 1,
-    backgroundColor: colors.surfaceSunken,
+    gap: 4,
+    padding: 14,
     borderRadius: 12,
-    padding: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
   statBoxLabel: {
-    fontSize: 13,
     fontFamily: fonts.interRegular,
+    fontSize: 13,
+    lineHeight: 18,
     color: colors.inkMuted,
-    marginBottom: 4,
   },
   statBoxVal: {
-    fontSize: 17,
     fontFamily: fonts.manropeBold,
+    fontSize: 18,
+    lineHeight: 24,
     color: colors.ink,
   },
   quickRateCard: {
@@ -658,8 +670,9 @@ const styles = StyleSheet.create({
   },
   starsRow: {
     flexDirection: 'row',
-    gap: 10,
-    marginBottom: 14,
+    justifyContent: 'center',
+    gap: 12,
+    marginBottom: 12,
   },
   quickPillsRow: {
     flexDirection: 'row',
@@ -669,27 +682,28 @@ const styles = StyleSheet.create({
   quickTagPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 16,
+    gap: 6,
+    height: 48,
+    paddingHorizontal: 16,
+    borderRadius: 999,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
   quickTagPillSelected: {
-    backgroundColor: colors.brandTint,
-    borderColor: colors.action,
     borderWidth: 1.5,
+    borderColor: colors.action,
+    backgroundColor: colors.brandTint,
   },
   quickTagText: {
-    fontSize: 12.5,
-    fontFamily: fonts.interSemiBold,
-    color: colors.neutralText,
+    fontFamily: fonts.interRegular,
+    fontSize: 15,
+    lineHeight: 22,
+    color: colors.ink,
   },
   quickTagTextSelected: {
-    color: colors.action,
     fontFamily: fonts.interSemiBold,
+    color: colors.action,
   },
   writeFullReviewLink: {
     marginTop: 12,
