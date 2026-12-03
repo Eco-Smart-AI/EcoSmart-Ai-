@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { callAbout } from '@/utils/chat';
 import {
   View,
   Text,
@@ -460,13 +461,13 @@ export default function RecyclerPickupScreen() {
               </View>
               <TouchableOpacity
                 style={styles.actionIconBtn}
-                onPress={() => router.push('/recycler/chat' as any)}
+                onPress={() => router.push((live ? `/recycler/chat?id=${pickupId}` : '/recycler/chat') as any)}
               >
                 <MessageSquare size={18} color={colors.action} />
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.actionIconBtn, { marginLeft: 8 }]}
-                onPress={() => router.push('/recycler/call' as any)}
+                onPress={() => (live ? callAbout(pickupId) : router.push('/recycler/call' as any))}
               >
                 <Phone size={18} color={colors.action} />
               </TouchableOpacity>
@@ -541,13 +542,13 @@ export default function RecyclerPickupScreen() {
               </View>
               <TouchableOpacity
                 style={styles.actionIconBtn}
-                onPress={() => router.push('/recycler/chat' as any)}
+                onPress={() => router.push((live ? `/recycler/chat?id=${pickupId}` : '/recycler/chat') as any)}
               >
                 <MessageSquare size={18} color={colors.action} />
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.actionIconBtn, { marginLeft: 8 }]}
-                onPress={() => router.push('/recycler/call' as any)}
+                onPress={() => (live ? callAbout(pickupId) : router.push('/recycler/call' as any))}
               >
                 <Phone size={18} color={colors.action} />
               </TouchableOpacity>
@@ -643,13 +644,13 @@ export default function RecyclerPickupScreen() {
               </View>
               <TouchableOpacity
                 style={styles.actionIconBtn}
-                onPress={() => router.push('/recycler/chat' as any)}
+                onPress={() => router.push((live ? `/recycler/chat?id=${pickupId}` : '/recycler/chat') as any)}
               >
                 <MessageSquare size={18} color={colors.action} />
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.actionIconBtn, { marginLeft: 8 }]}
-                onPress={() => router.push('/recycler/call' as any)}
+                onPress={() => (live ? callAbout(pickupId) : router.push('/recycler/call' as any))}
               >
                 <Phone size={18} color={colors.action} />
               </TouchableOpacity>

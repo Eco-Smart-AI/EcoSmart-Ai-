@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { callAbout } from '@/utils/chat';
 import {
   View,
   Text,
@@ -118,7 +119,10 @@ export default function PickupDetailScreen() {
   const getStepperStage = (): PickupStage => {
     switch (currentStep) {
       case 'g_p01':
-        return 'on_the_way';
+        // Real pickups: "Accepted" until the recycler taps "On my way".
+        return live && (realPickup?.status === 'accepted' || realPickup?.status === 'pending')
+          ? 'accepted'
+          : 'on_the_way';
       case 'g_p02':
       case 'g_p03':
       case 'g_p04':
@@ -334,23 +338,43 @@ export default function PickupDetailScreen() {
                         : `${recyclerName} is on the way`}
                     </Text>
                     <Text style={[styles.subHeadline, { textAlign: 'center' }]}>
-                      About 8 minutes. Get your bottles ready by the gate.
+                      {!live
+                        ? 'About 8 minutes. Get your bottles ready by the gate.'
+                        : realPickup?.status === 'pending'
+                        ? 'We’ll show it here as soon as a recycler accepts.'
+                        : realPickup?.status === 'accepted'
+                        ? `Pickup time: ${realPickup?.scheduled_window || 'to be agreed'}. Chat with them if anything changes.`
+                        : 'Get your waste ready by the gate. They’ll weigh it in front of you.'}
                     </Text>
                   </View>
 
+                  {live ? (
+                    <View style={[styles.p01Map, { height: undefined, paddingVertical: 18 }]}>
+                      <View style={styles.p01MapPin}>
+                        <MapPin size={20} color={colors.onAction} />
+                      </View>
+                      <Text style={[styles.p01MapText, { textAlign: 'center', paddingHorizontal: 16 }]}>
+                        {realPickup?.address || ''}
+                      </Text>
+                    </View>
+                  ) : (
                   <View style={styles.p01Map}>
                     <View style={styles.p01MapPin}>
                       <MapPin size={20} color={colors.onAction} />
                     </View>
                     <Text style={styles.p01MapText}>0.6 km away</Text>
                   </View>
+                  )}
 
+                  {(!live || realPickup?.status !== 'pending') && (
                   <RecyclerContactCard
                     name={recyclerName}
                     rating={recyclerRating}
-                    onMessage={() => router.push('/chat/kubwa-green-hub')}
-                    onCall={() => router.push('/call/kubwa-green-hub')}
+                    live={live}
+                    onMessage={() => router.push((live ? `/chat/${requestId}` : '/chat/kubwa-green-hub') as any)}
+                    onCall={() => (live ? callAbout(requestId as string) : router.push('/call/kubwa-green-hub'))}
                   />
+                  )}
 
                   {SHOW_DEMO_TOOLS && (
                     <TouchableOpacity
@@ -438,8 +462,9 @@ export default function PickupDetailScreen() {
                   <RecyclerContactCard
                     name={recyclerName}
                     rating={recyclerRating}
-                    onMessage={() => router.push('/chat/kubwa-green-hub')}
-                    onCall={() => router.push('/call/kubwa-green-hub')}
+                    live={live}
+                    onMessage={() => router.push((live ? `/chat/${requestId}` : '/chat/kubwa-green-hub') as any)}
+                    onCall={() => (live ? callAbout(requestId as string) : router.push('/call/kubwa-green-hub'))}
                   />
 
                   {SHOW_DEMO_TOOLS && (
@@ -747,7 +772,7 @@ export default function PickupDetailScreen() {
 
                   <TouchableOpacity
                     style={styles.somethingWrongBtn}
-                    onPress={() => router.push('/chat/kubwa-green-hub')}
+                    onPress={() => router.push((live ? `/chat/${requestId}` : '/chat/kubwa-green-hub') as any)}
                   >
                     <Text style={[styles.somethingWrongBtnText, { color: colors.action }]}>
                       Chat with {recyclerName}
@@ -846,7 +871,7 @@ export default function PickupDetailScreen() {
 
                   <TouchableOpacity
                     style={[styles.somethingWrongBtn, { marginTop: 6 }]}
-                    onPress={() => router.push('/chat/kubwa-green-hub')}
+                    onPress={() => router.push((live ? `/chat/${requestId}` : '/chat/kubwa-green-hub') as any)}
                   >
                     <Text style={[styles.somethingWrongBtnText, { color: colors.action }]}>
                       Chat with {recyclerName}
@@ -973,12 +998,24 @@ const RecyclerContactCard: React.FC<{
   rating: number | string;
   onMessage: () => void;
   onCall: () => void;
-}> = ({ name, rating, onMessage, onCall }) => (
+  /** Real accounts: no sample photo or rating, just "Verified recycler". */
+  live?: boolean;
+}> = ({ name, rating, onMessage, onCall, live }) => (
   <View style={styles.contactCard}>
-    <Image source={require('../../assets/images/kubwa-yard.jpg')} style={styles.contactAvatar} />
+    {live ? (
+      <View style={[styles.contactAvatar, { backgroundColor: colors.brandWash, alignItems: 'center', justifyContent: 'center' }]}>
+        <Text style={{ fontFamily: fonts.interSemiBold, color: colors.action, fontSize: 15 }}>
+          {name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()}
+        </Text>
+      </View>
+    ) : (
+      <Image source={require('../../assets/images/kubwa-yard.jpg')} style={styles.contactAvatar} />
+    )}
     <View style={{ flex: 1, gap: 2 }}>
       <Text style={styles.contactName}>{name}</Text>
-      <Text style={styles.contactMeta}>Verified · {rating}</Text>
+      <Text style={styles.contactMeta}>
+        {live ? 'Verified recycler · chat or call' : `Verified · ${rating}`}
+      </Text>
     </View>
     <TouchableOpacity style={styles.contactBtn} onPress={onMessage} accessibilityLabel={`Message ${name}`}>
       <MessageSquare size={20} color={colors.action} />

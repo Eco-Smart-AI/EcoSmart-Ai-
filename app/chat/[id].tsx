@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { LiveChat } from '@/components/chat/LiveChat';
+import { isUuid } from '@/utils/pickups';
 import {
   View,
   Text,
@@ -32,7 +34,7 @@ import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 import { showToast as showAppToast } from '@/utils/toast';
 type ChatMode = 'G-C01' | 'G-C02' | '2.01' | '2.05' | '2.04' | '2.06' | '2.07' | '2.14';
 
-export default function ChatScreen() {
+function ChatScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams();
   const recyclerName = 'Kubwa Green Hub';
@@ -1143,3 +1145,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.disabled,
   },
 });
+
+/** Real accounts get the live version; demo mode (?demo=1) keeps the designed samples. */
+export default function ChatScreenRoute() {
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  if (SHOW_DEMO_TOOLS || !isUuid(id)) return <ChatScreen />;
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.canvas }}>
+      <LiveChat pickupId={id as string} pickupHref={`/pickup/${id}`} />
+      <BottomNavBar activeTab="requests" />
+    </SafeAreaView>
+  );
+}
