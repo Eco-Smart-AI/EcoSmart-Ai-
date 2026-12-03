@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { colors, fonts } from '@/theme';
 import { TopGreenWave } from './TopGreenWave';
 
-export const WAVE_HEIGHT = 16;
+export const WAVE_HEIGHT = 10;
 
 interface Props {
   onOpenLanguage?: () => void;
