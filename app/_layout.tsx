@@ -31,6 +31,13 @@ if (Platform.OS === 'web' && typeof document !== 'undefined' && !document.getEle
     'svg { flex-shrink: 0; }',
     // Let text boxes shrink so icons beside them stay inside the field.
     'input, textarea { min-width: 0; }',
+    // No harsh black browser outline inside fields; the field's box turns green instead.
+    'input:focus, textarea:focus, input:focus-visible, textarea:focus-visible { outline: none !important; }',
+    '*:has(> input:only-of-type:focus), *:has(> textarea:only-of-type:focus) { border-color: #3F7A22 !important; box-shadow: 0 0 0 3px rgba(63, 122, 34, 0.15); }',
+    // Code boxes (several inputs in a row) highlight the box itself, not the whole row.
+    'input:not(:only-of-type):focus { border-color: #3F7A22 !important; box-shadow: 0 0 0 3px rgba(63, 122, 34, 0.15); }',
+    // Keyboard users still get a clear focus ring on buttons and links (brand green, not black).
+    '[role="button"]:focus-visible, a:focus-visible { outline: 2px solid #3F7A22; outline-offset: 2px; }',
   ].join('\n');
   document.head.appendChild(style);
 }
