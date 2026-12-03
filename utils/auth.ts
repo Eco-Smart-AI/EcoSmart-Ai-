@@ -34,7 +34,7 @@ export const phoneLoginId = (phone234: string) => `${phone234}@phone.ecosmart.in
 export function friendlyError(e: unknown): string {
   const msg = String((e as any)?.message || e || '').toLowerCase();
   if (msg.includes('invalid login') || msg.includes('invalid_credentials')) {
-    return 'Wrong phone number or password.';
+    return 'Wrong phone number or password. New to EcoSmart? Tap Create account below.';
   }
   if (msg.includes('network') || msg.includes('fetch')) {
     return 'No connection. Check your internet and try again.';
