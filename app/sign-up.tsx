@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { getPreferredRole } from '@/utils/session';
+import { signInWithGoogle } from '@/utils/auth';
 import {
   View,
   Text,
@@ -262,9 +264,9 @@ export default function SignUpScreen() {
             </View>
             <Text style={styles.checkboxLabel}>
               {t('signUp.agreeText')}{' '}
-              <Text style={styles.linkSpan}>{t('signUp.terms')}</Text>{' '}
+              <Text style={styles.linkSpan} onPress={() => router.push('/terms' as any)}>{t('signUp.terms')}</Text>{' '}
               {t('signUp.and')}{' '}
-              <Text style={styles.linkSpan}>{t('signUp.privacyPolicy')}</Text>
+              <Text style={styles.linkSpan} onPress={() => router.push('/privacy' as any)}>{t('signUp.privacyPolicy')}</Text>
             </Text>
           </TouchableOpacity>
 
@@ -292,7 +294,7 @@ export default function SignUpScreen() {
         {/* Social Buttons */}
         <View style={styles.socialRow}>
           {/* Google Button */}
-          <TouchableOpacity onPress={() => showToast('Google sign-up is coming soon. Use your phone number for now.')} style={styles.socialBtn} activeOpacity={0.8}>
+          <TouchableOpacity onPress={() => (SHOW_DEMO_TOOLS ? showToast('Google sign-in is off in demo mode.') : signInWithGoogle(isHousehold ? 'household' : 'recycler').then((r) => !r.ok && showToast(r.message)))} style={styles.socialBtn} activeOpacity={0.8}>
             <Svg width={20} height={20} viewBox="0 0 24 24">
               <Path
                 fill="#4285F4"
@@ -315,7 +317,7 @@ export default function SignUpScreen() {
           </TouchableOpacity>
 
           {/* Apple Button */}
-          <TouchableOpacity onPress={() => showToast('Apple sign-up is coming soon. Use your phone number for now.')} style={styles.socialBtn} activeOpacity={0.8}>
+          <TouchableOpacity onPress={() => showToast('Apple sign-in comes with the iPhone app. Use Google or your phone number.')} style={styles.socialBtn} activeOpacity={0.8}>
             <Svg width={20} height={20} viewBox="0 0 24 24">
               <Path
                 fill="#000000"

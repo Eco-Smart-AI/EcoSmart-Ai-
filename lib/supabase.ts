@@ -19,5 +19,7 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
     persistSession: !isServer,
     autoRefreshToken: !isServer,
     detectSessionInUrl: false,
+    // Google sign-in returns with ?code=… which /auth-callback exchanges for a session.
+    flowType: 'pkce',
   },
 });

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity , Linking } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { colors, type, radius } from '@/theme';
 
@@ -41,16 +41,16 @@ export const LandingFooter: React.FC<Props> = ({ onGetStarted, onSignIn }) => {
       {/* Footer Navigation & Legal */}
       <View style={styles.footerNav}>
         <View style={styles.linksRow}>
-          <TouchableOpacity onPress={() => showToast('Terms of service page is coming soon.')} activeOpacity={0.7}>
+          <TouchableOpacity onPress={() => router.push('/terms' as any)} activeOpacity={0.7}>
             <Text style={styles.linkText}>{t('landing.footer.terms')}</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => showToast('Privacy policy page is coming soon.')} activeOpacity={0.7}>
+          <TouchableOpacity onPress={() => router.push('/privacy' as any)} activeOpacity={0.7}>
             <Text style={styles.linkText}>{t('landing.footer.privacy')}</Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => router.push('/mina' as any)} activeOpacity={0.7}>
             <Text style={styles.linkText}>{t('landing.footer.help')}</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => showToast('Contact page is coming soon. Ask Mina in the app for help meanwhile.')} activeOpacity={0.7}>
+          <TouchableOpacity onPress={() => Linking.openURL('mailto:ecosmartai.ng@gmail.com')} activeOpacity={0.7}>
             <Text style={styles.linkText}>{t('landing.footer.contact')}</Text>
           </TouchableOpacity>
         </View>

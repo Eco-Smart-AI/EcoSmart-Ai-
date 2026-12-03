@@ -65,6 +65,13 @@ export default function RecyclerHomeScreen() {
   // ---------- Real account ----------
   const live = !SHOW_DEMO_TOOLS;
   const { profile } = useProfile();
+  // Google accounts that haven't added a phone number yet finish setting up first.
+  useEffect(() => {
+    if (!SHOW_DEMO_TOOLS && profile && !profile.phone && profile.role !== 'admin') {
+      router.replace('/complete-profile' as any);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile]);
   const biz = useLive(fetchMyRecyclerProfile, 30000, live);
   const mine = useLive(fetchMyPickups, 10000, live);
   const approved = biz.data?.verification_status === 'approved';

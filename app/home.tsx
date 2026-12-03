@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -65,6 +65,13 @@ function activeTitle(p: MyPickup): string {
 }
 export default function HomeScreen() {
   const { profile } = useProfile();
+  // Google accounts that haven't added a phone number yet finish setting up first.
+  useEffect(() => {
+    if (!SHOW_DEMO_TOOLS && profile && !profile.phone && profile.role !== 'admin') {
+      router.replace('/complete-profile' as any);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile]);
   const name = firstName(profile);
   const router = useRouter();
   const { t } = useTranslation();
