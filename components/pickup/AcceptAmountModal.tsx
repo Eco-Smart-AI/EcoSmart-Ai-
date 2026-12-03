@@ -11,6 +11,8 @@ import { ShieldCheck, Check, ArrowLeft, AlertCircle } from 'lucide-react-native'
 import { colors, fonts } from '@/theme';
 
 interface Props {
+  /** Replaces the default '4-digit code' note (real pickups don't use codes yet). */
+  note?: string;
   visible: boolean;
   amount: number;
   weightKg: number;
@@ -21,6 +23,7 @@ interface Props {
 }
 
 export const AcceptAmountModal: React.FC<Props> = ({
+  note,
   visible,
   amount,
   weightKg,
@@ -50,10 +53,14 @@ export const AcceptAmountModal: React.FC<Props> = ({
 
           {/* Caution Explainer */}
           <View style={styles.explainerBox}>
-            <Text style={styles.explainerText}>
-              Next, you'll see your <Text style={{ fontFamily: fonts.interSemiBold }}>4-digit code</Text>.
-              Only give it when you hand over your bottles.
-            </Text>
+            {note ? (
+              <Text style={styles.explainerText}>{note}</Text>
+            ) : (
+              <Text style={styles.explainerText}>
+                Next, you'll see your <Text style={{ fontFamily: fonts.interSemiBold }}>4-digit code</Text>.
+                Only give it when you hand over your bottles.
+              </Text>
+            )}
           </View>
 
           {/* Amount Breakdown Tile */}

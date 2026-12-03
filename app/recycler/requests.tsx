@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -26,6 +26,8 @@ import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
 import { colors, fonts, shadows } from '@/theme';
 
 import { SHOW_DEMO_TOOLS } from '@/utils/demo';
+import { fetchMyPickups, fetchOpenPickups, isSignedIn, materialText, myRecyclerApproval, naira, STATUS_LABEL, useLive } from '@/utils/pickups';
+import { showToast } from '@/utils/toast';
 type RequestTab = 'new' | 'active' | 'done';
 
 export default function RecyclerRequestsScreen() {
@@ -33,6 +35,28 @@ export default function RecyclerRequestsScreen() {
   const [activeTab, setActiveTab] = useState<RequestTab>('new');
   const [declineModalVisible, setDeclineModalVisible] = useState(false);
   const [selectedRequestName, setSelectedRequestName] = useState('Musa A.');
+
+  // Signed in (and not demo mode): real requests from Supabase
+  const [live, setLive] = useState(false);
+  const [approval, setApproval] = useState<string | null>(null);
+  const [dismissed, setDismissed] = useState<string[]>([]);
+  useEffect(() => {
+    if (SHOW_DEMO_TOOLS) return;
+    isSignedIn().then(async (yes) => {
+      setLive(yes);
+      if (yes) setApproval(await myRecyclerApproval());
+    });
+  }, []);
+  const openFeed = useLive(fetchOpenPickups, 8000, live);
+  const mineFeed = useLive(fetchMyPickups, 8000, live);
+  const openList = (openFeed.data || []).filter((p) => !dismissed.includes(p.id));
+  const mine = (mineFeed.data || []).filter((p) => p.i_am === 'recycler');
+  const activeList = mine.filter((p) => ['accepted', 'en_route', 'weighed', 'disputed'].includes(p.status));
+  const doneList = mine.filter((p) => ['completed', 'cancelled'].includes(p.status));
+  const ago = (iso: string) => {
+    const m = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+    return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`;
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -64,7 +88,7 @@ export default function RecyclerRequestsScreen() {
           </Text>
           <View style={[styles.badgePill, activeTab === 'new' && styles.badgePillActive]}>
             <Text style={[styles.badgePillText, activeTab === 'new' && styles.badgePillTextActive]}>
-              2
+              {live ? openList.length : 2}
             </Text>
           </View>
         </TouchableOpacity>
@@ -78,7 +102,7 @@ export default function RecyclerRequestsScreen() {
           </Text>
           <View style={[styles.badgePill, activeTab === 'active' && styles.badgePillActive]}>
             <Text style={[styles.badgePillText, activeTab === 'active' && styles.badgePillTextActive]}>
-              1
+              {live ? activeList.length : 1}
             </Text>
           </View>
         </TouchableOpacity>
@@ -104,7 +128,131 @@ export default function RecyclerRequestsScreen() {
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* ================= TAB 1: NEW REQUESTS ================= */}
-        {activeTab === 'new' && (
+        {live && (
+          <View style={styles.tabContent}>
+            {activeTab === 'new' && approval !== null && approval !== 'approved' && (
+              <View style={styles.requestCard}>
+                <Text style={styles.cardUserName}>Waiting for EcoSmart approval</Text>
+                <Text style={[styles.cardLocation, { marginTop: 6 }]}>
+                  New requests show here once EcoSmart has checked your details. Finish your business setup and verification if you haven’t.
+                </Text>
+                <TouchableOpacity
+                  style={[styles.viewRequestBtn, { marginTop: 14 }]}
+                  onPress={() => router.push('/recycler/verification' as any)}
+                >
+                  <Text style={styles.viewRequestBtnText}>Check my verification</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+
+            {activeTab === 'new' &&
+              approval === 'approved' &&
+              (openList.length === 0 ? (
+                <View style={styles.requestCard}>
+                  <Text style={styles.cardUserName}>No new requests right now</Text>
+                  <Text style={[styles.cardLocation, { marginTop: 6 }]}>
+                    We’ll show requests from households near you here. This page updates by itself.
+                  </Text>
+                </View>
+              ) : (
+                openList.map((p) => (
+                  <View key={p.id} style={styles.requestCard}>
+                    <View style={styles.cardTopRow}>
+                      <View style={styles.avatarCircle}>
+                        <Text style={styles.avatarText}>{p.sent_to_me ? '★' : 'H'}</Text>
+                      </View>
+                      <View style={{ flex: 1, marginLeft: 12 }}>
+                        <Text style={styles.cardUserName}>
+                          {p.sent_to_me ? 'Sent to you' : 'Household near you'}
+                        </Text>
+                        <Text style={styles.cardLocation}>
+                          {p.area}
+                          {p.scheduled_window ? ` · ${p.scheduled_window}` : ''}
+                        </Text>
+                      </View>
+                      <Text style={styles.timeAgo}>{ago(p.created_at)}</Text>
+                    </View>
+                    <View style={styles.cardDetailsRow}>
+                      <View style={styles.materialBadge}>
+                        <Text style={styles.materialBadgeText}>{materialText(p)}</Text>
+                      </View>
+                      <Text style={styles.priceEstimateText}>{naira(p.estimated_payout_naira)}</Text>
+                    </View>
+                    <View style={styles.cardButtonsRow}>
+                      <TouchableOpacity
+                        style={styles.viewRequestBtn}
+                        onPress={() => router.push(`/recycler/pickup?id=${p.id}` as any)}
+                      >
+                        <Text style={styles.viewRequestBtnText}>View request</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={styles.cardDeclineBtn}
+                        onPress={() => {
+                          setDismissed((d) => [...d, p.id]);
+                          showToast('Hidden. Other recyclers can still take it.');
+                        }}
+                      >
+                        <Text style={styles.cardDeclineBtnText}>Not for me</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                ))
+              ))}
+
+            {activeTab !== 'new' &&
+              ((activeTab === 'active' ? activeList : doneList).length === 0 ? (
+                <View style={styles.requestCard}>
+                  <Text style={styles.cardUserName}>
+                    {activeTab === 'active' ? 'No pickups in progress' : 'Nothing finished yet'}
+                  </Text>
+                  <Text style={[styles.cardLocation, { marginTop: 6 }]}>
+                    {activeTab === 'active'
+                      ? 'Pickups you accept show here until they’re done.'
+                      : 'Completed pickups show here.'}
+                  </Text>
+                </View>
+              ) : (
+                (activeTab === 'active' ? activeList : doneList).map((p) => (
+                  <View key={p.id} style={styles.requestCard}>
+                    <View style={styles.cardTopRow}>
+                      <View style={styles.avatarCircle}>
+                        <Text style={styles.avatarText}>
+                          {(p.other_party_name || 'H').slice(0, 1).toUpperCase()}
+                        </Text>
+                      </View>
+                      <View style={{ flex: 1, marginLeft: 12 }}>
+                        <Text style={styles.cardUserName}>{p.other_party_name || 'Household'}</Text>
+                        <Text style={styles.cardLocation}>
+                          {p.area} · {materialText(p)}
+                        </Text>
+                      </View>
+                      <Text style={styles.timeAgo}>{p.scheduled_window || ago(p.created_at)}</Text>
+                    </View>
+                    <View style={styles.cardDetailsRow}>
+                      <View style={styles.statusOnWayBadge}>
+                        <Text style={styles.statusOnWayText}>{STATUS_LABEL[p.status]}</Text>
+                      </View>
+                      <Text style={styles.priceEstimateText}>
+                        {p.status === 'completed'
+                          ? `${naira(p.final_payout_naira)} paid`
+                          : `${naira(p.estimated_payout_naira)} set aside`}
+                      </Text>
+                    </View>
+                    <TouchableOpacity
+                      style={[styles.viewRequestBtn, { marginTop: 14 }]}
+                      onPress={() => router.push(`/recycler/pickup?id=${p.id}` as any)}
+                    >
+                      <Text style={styles.viewRequestBtnText}>
+                        {activeTab === 'active' ? 'Continue pickup' : 'View'}
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                ))
+              ))}
+          </View>
+        )}
+
+        {!live && activeTab === 'new' && (
           <View style={styles.tabContent}>
             {/* Request Card 1: Musa A. */}
             <View style={styles.requestCard}>
@@ -197,7 +345,7 @@ export default function RecyclerRequestsScreen() {
         )}
 
         {/* ================= TAB 2: ACTIVE REQUESTS ================= */}
-        {activeTab === 'active' && (
+        {!live && activeTab === 'active' && (
           <View style={styles.tabContent}>
             {/* Active Card 1: Musa A. - Pickup */}
             <View style={styles.requestCard}>
@@ -265,7 +413,7 @@ export default function RecyclerRequestsScreen() {
         )}
 
         {/* ================= TAB 3: DONE REQUESTS ================= */}
-        {activeTab === 'done' && (
+        {!live && activeTab === 'done' && (
           <View style={styles.tabContent}>
             {/* Done Card 1: Musa A. */}
             <View style={styles.requestCard}>

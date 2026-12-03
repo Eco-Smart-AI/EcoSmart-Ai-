@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -24,6 +24,7 @@ import { colors, fonts, shadows } from '@/theme';
 import { MinaFab } from '@/components/common/MinaFab';
 
 import { SHOW_DEMO_TOOLS } from '@/utils/demo';
+import { fetchMyPickups, isSignedIn, materialText, naira, STATUS_LABEL, useLive } from '@/utils/pickups';
 type RequestsDemoMode =
   | '12.1_active'
   | '4.04_completed'
@@ -39,12 +40,27 @@ export default function RequestsScreen() {
 
   const [mode, setMode] = useState<RequestsDemoMode>('12.1_active');
 
+  // Signed in (and not demo mode): show the person's real requests.
+  const [live, setLive] = useState(false);
+  useEffect(() => {
+    if (!SHOW_DEMO_TOOLS) isSignedIn().then(setLive);
+  }, []);
+  const feed = useLive(fetchMyPickups, 8000, live);
+
   const activeTabFilter: 'active' | 'completed' | 'closed' =
     mode === '4.04_completed' || mode === '6.06_completed_empty'
       ? 'completed'
       : mode === '4.04_closed' || mode === '6.07_closed_empty'
       ? 'closed'
       : 'active';
+
+  const realItems = (feed.data || []).filter((p) =>
+    activeTabFilter === 'completed'
+      ? p.status === 'completed'
+      : activeTabFilter === 'closed'
+      ? p.status === 'cancelled'
+      : !['completed', 'cancelled'].includes(p.status)
+  );
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -302,7 +318,7 @@ export default function RequestsScreen() {
             </View>
 
             {/* 12.1 Active Requests List */}
-            {mode === '12.1_active' && (
+            {!live && mode === '12.1_active' && (
               <View style={{ gap: 12 }}>
                 <TouchableOpacity
                   style={styles.requestCard}
@@ -349,7 +365,7 @@ export default function RequestsScreen() {
             )}
 
             {/* 4.04 Completed List */}
-            {mode === '4.04_completed' && (
+            {!live && mode === '4.04_completed' && (
               <View style={styles.detailRequestCard}>
                 <View style={styles.completedPill}>
                   <Text style={styles.completedPillText}>Completed · Paid</Text>
@@ -402,7 +418,7 @@ export default function RequestsScreen() {
             )}
 
             {/* 4.04 Closed List */}
-            {mode === '4.04_closed' && (
+            {!live && mode === '4.04_closed' && (
               <View style={{ gap: 14 }}>
                 <View style={styles.detailRequestCard}>
                   <View style={styles.closedNeutralPill}>
@@ -475,7 +491,84 @@ export default function RequestsScreen() {
             )}
 
             {/* 6.05, 6.06, 6.07 Empty States */}
-            {(mode === '6.05_active_empty' ||
+            {/* Real requests (signed in): saved pickups from Supabase */}
+            {live && (
+              <View style={{ gap: 12 }}>
+                {feed.loading && !feed.data ? (
+                  <Text style={styles.requestMetaText}>Loading your requests…</Text>
+                ) : realItems.length === 0 ? (
+                  <View style={styles.emptyCard}>
+                    <View style={styles.emptyIconCircle}>
+                      <Inbox size={26} color={colors.action} />
+                    </View>
+                    <Text style={styles.emptyTitle}>
+                      {activeTabFilter === 'active'
+                        ? 'No active requests'
+                        : activeTabFilter === 'completed'
+                        ? 'No completed sales yet'
+                        : 'No closed requests'}
+                    </Text>
+                    <Text style={styles.emptyDesc}>
+                      {activeTabFilter === 'active'
+                        ? 'Scan an item to find verified recyclers near you. Your active pickups will appear here.'
+                        : activeTabFilter === 'completed'
+                        ? 'Your completed recycling sales will appear here after handover.'
+                        : 'Cancelled requests will appear here.'}
+                    </Text>
+                    <TouchableOpacity
+                      style={[styles.primaryGreenBtn, { width: '100%' }]}
+                      onPress={() => router.push('/scan')}
+                    >
+                      <Text style={styles.primaryGreenBtnText}>Scan an item</Text>
+                    </TouchableOpacity>
+                  </View>
+                ) : (
+                  realItems.map((p) => {
+                    const good = p.status === 'accepted' || p.status === 'en_route' || p.status === 'completed';
+                    return (
+                      <TouchableOpacity
+                        key={p.id}
+                        style={styles.requestCard}
+                        activeOpacity={0.8}
+                        disabled={p.status === 'cancelled'}
+                        onPress={() =>
+                          router.push(
+                            (p.status === 'completed' ? `/pickup/receipt?id=${p.id}` : `/pickup/${p.id}`) as any
+                          )
+                        }
+                      >
+                        <View style={styles.requestCardRow}>
+                          <View style={{ flex: 1 }}>
+                            <Text style={styles.requestRecyclerName}>
+                              {p.other_party_name || 'Finding a recycler…'}
+                            </Text>
+                            <Text style={styles.requestMetaText}>
+                              {materialText(p)}
+                              {p.scheduled_window ? ` · ${p.scheduled_window}` : ''}
+                              {p.status === 'completed' ? ` · ${naira(p.final_payout_naira)}` : ''}
+                            </Text>
+                          </View>
+                          <View style={good ? styles.acceptedBadge : styles.waitingBadge}>
+                            {good ? (
+                              <Check size={12} color={colors.action} strokeWidth={2.8} />
+                            ) : (
+                              <Clock size={12} color={colors.pendingText} />
+                            )}
+                            <Text style={good ? styles.acceptedBadgeText : styles.waitingBadgeText}>
+                              {STATUS_LABEL[p.status]}
+                            </Text>
+                          </View>
+                          {p.status !== 'cancelled' && <Text style={styles.chevron}>›</Text>}
+                        </View>
+                      </TouchableOpacity>
+                    );
+                  })
+                )}
+              </View>
+            )}
+
+            {/* 6.05, 6.06, 6.07 Empty States */}
+            {!live && (mode === '6.05_active_empty' ||
               mode === '6.06_completed_empty' ||
               mode === '6.07_closed_empty') && (
               <View style={styles.emptyCard}>

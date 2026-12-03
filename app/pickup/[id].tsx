@@ -43,6 +43,7 @@ import { colors, fonts, shadows } from '@/theme';
 
 import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 import { showToast } from '@/utils/toast';
+import { fetchMyPickups, isUuid, openDispute, updatePickup, useLive } from '@/utils/pickups';
 type PickupDemoStep =
   | 'g_p01'
   | 'g_p02'
@@ -77,13 +78,41 @@ export default function PickupDetailScreen() {
     "The scale wasn't set to zero before weighing."
   );
 
-  // Data
-  const recyclerName = 'Kubwa Green Hub';
+  // Real pickup (an id from Supabase, signed in, not demo mode)
+  const live = !SHOW_DEMO_TOOLS && isUuid(requestId);
+  const pickupFeed = useLive(
+    async () => {
+      const r = await fetchMyPickups();
+      return r.ok ? { ok: true as const, data: r.data.find((x) => x.id === requestId) || null } : r;
+    },
+    5000,
+    live
+  );
+  const realPickup = pickupFeed.data;
+
+  // Data (sample values in demo mode)
+  const recyclerName = live ? realPickup?.other_party_name || 'Your recycler' : 'Kubwa Green Hub';
   const recyclerRating = 4.8;
-  const actualWeightKg = 3.2;
-  const agreedRate = 120;
-  const finalPayout = Math.round(actualWeightKg * agreedRate); // ₦384
+  const actualWeightKg = live && realPickup?.verified_scale_weight_kg ? Number(realPickup.verified_scale_weight_kg) : 3.2;
+  const finalPayout =
+    live && realPickup?.final_payout_naira != null ? realPickup.final_payout_naira : Math.round(3.2 * 120); // ₦384
+  const agreedRate = actualWeightKg > 0 ? Math.round(finalPayout / actualWeightKg) : 120;
   const verificationCode = '4 8 2 7';
+
+  // Follow the real status: accepted/on the way -> on the way; weighed -> check the amount;
+  // completed -> paid; disputed -> on hold.
+  useEffect(() => {
+    if (!live || !realPickup) return;
+    const s = realPickup.status;
+    if (s === 'cancelled') {
+      showToast('This request was cancelled.');
+      router.replace('/requests' as any);
+      return;
+    }
+    const target: PickupDemoStep =
+      s === 'weighed' ? 'g_p03' : s === 'completed' ? '3.09_paying_you' : s === 'disputed' ? '3.08_on_hold' : 'g_p01';
+    setCurrentStep((cur) => (cur === target || (target === 'g_p03' && (cur === '3.04_scale_photo' || cur === '3.06_somethings_wrong')) ? cur : target));
+  }, [live, realPickup?.status]);
 
   // Map step to stepper stage
   const getStepperStage = (): PickupStage => {
@@ -107,15 +136,23 @@ export default function PickupDetailScreen() {
     }
   };
 
-  const handleConfirmAcceptance = () => {
+  const handleConfirmAcceptance = async () => {
     setAcceptModalVisible(false);
+    if (live) {
+      // Household accepts the weighed amount: the pickup is done.
+      const r = await updatePickup(requestId, { status: 'completed' });
+      if (!r.ok) return showToast(r.message);
+      setCurrentStep('3.09_paying_you');
+      pickupFeed.refresh();
+      return;
+    }
     setCurrentStep('g_p05');
   };
 
   // Until live driver updates are wired, the pickup moves on by itself for real
   // users (demo mode keeps the manual buttons instead).
   useEffect(() => {
-    if (SHOW_DEMO_TOOLS) return;
+    if (SHOW_DEMO_TOOLS || live) return;
     const next: Partial<Record<PickupDemoStep, [PickupDemoStep, number]>> = {
       g_p01: ['g_p02', 8000],
       g_p02: ['g_p03', 8000],
@@ -125,7 +162,7 @@ export default function PickupDetailScreen() {
     if (!n) return;
     const t = setTimeout(() => setCurrentStep(n[0]), n[1]);
     return () => clearTimeout(t);
-  }, [currentStep]);
+  }, [currentStep, live]);
 
   const handleSimulatePayment = () => {
     setCurrentStep('3.09_paying_you');
@@ -228,7 +265,9 @@ export default function PickupDetailScreen() {
             </View>
             <Text style={styles.payingHeadline}>Paying you</Text>
             <Text style={styles.payingSub}>
-              Code confirmed. Kubwa Green Hub's money is moving to your wallet.
+              {live
+                ? `Sale complete. ${recyclerName} pays you this amount as agreed.`
+                : "Code confirmed. Kubwa Green Hub's money is moving to your wallet."}
             </Text>
             <Text style={styles.payingBigAmount}>₦{finalPayout}</Text>
             <Text style={styles.payingRedirectHint}>Taking you to your receipt...</Text>
@@ -236,7 +275,7 @@ export default function PickupDetailScreen() {
 
             <TouchableOpacity
               style={styles.openReceiptNowBtn}
-              onPress={() => router.push('/pickup/receipt' as any)}
+              onPress={() => router.push((live ? `/pickup/receipt?id=${requestId}` : '/pickup/receipt') as any)}
               activeOpacity={0.85}
             >
               <Text style={styles.openReceiptNowText}>Open receipt now →</Text>
@@ -259,7 +298,7 @@ export default function PickupDetailScreen() {
                 currentStep === '3.08_on_hold' ||
                 currentStep === '3.07_code_offline'
                   ? 'Handover'
-                  : `Your pickup ${requestId}`}
+                  : `Your pickup ${live ? realPickup?.request_code || '' : requestId}`}
               </Text>
             </View>
 
@@ -288,7 +327,11 @@ export default function PickupDetailScreen() {
                       <Truck size={30} color={colors.action} />
                     </View>
                     <Text style={[styles.mainHeadline, { textAlign: 'center' }]}>
-                      {recyclerName} is on the way
+                      {live && realPickup?.status === 'pending'
+                        ? 'Waiting for a recycler to accept'
+                        : live && realPickup?.status === 'accepted'
+                        ? `${recyclerName} accepted your request`
+                        : `${recyclerName} is on the way`}
                     </Text>
                     <Text style={[styles.subHeadline, { textAlign: 'center' }]}>
                       About 8 minutes. Get your bottles ready by the gate.
@@ -453,7 +496,9 @@ export default function PickupDetailScreen() {
                   <View style={styles.escrowSafeBox}>
                     <ShieldCheck size={16} color={colors.action} />
                     <Text style={styles.escrowSafeText}>
-                      ₦450 is safe with EcoSmart. You'll see your code after you accept.
+                      {live
+                        ? `${recyclerName} offered ₦${(realPickup?.estimated_payout_naira || 0).toLocaleString('en-NG')} when they accepted. Accept only if the weight is right.`
+                        : "₦450 is safe with EcoSmart. You'll see your code after you accept."}
                     </Text>
                   </View>
 
@@ -684,7 +729,17 @@ export default function PickupDetailScreen() {
 
                   <TouchableOpacity
                     style={styles.sendToEcosmartBtn}
-                    onPress={() => setCurrentStep('3.08_on_hold')}
+                    onPress={async () => {
+                      if (live) {
+                        const reason =
+                          (disputeReason === 'weight' ? 'Weight looks wrong' : disputeReason === 'rate' ? 'Rate changed' : 'Other') +
+                          (disputeNote.trim() ? `: ${disputeNote.trim()}` : '');
+                        const d = await openDispute(requestId, reason);
+                        if (!d.ok) return showToast(d.message);
+                        pickupFeed.refresh();
+                      }
+                      setCurrentStep('3.08_on_hold');
+                    }}
                     activeOpacity={0.85}
                   >
                     <Text style={styles.sendToEcosmartBtnText}>Send to EcoSmart</Text>
@@ -869,6 +924,7 @@ export default function PickupDetailScreen() {
         itemType="PET"
         ratePerKg={agreedRate}
         onAccept={handleConfirmAcceptance}
+        note={live ? `Only accept once ${recyclerName} has weighed your waste in front of you.` : undefined}
         onGoBack={() => setAcceptModalVisible(false)}
       />
 
