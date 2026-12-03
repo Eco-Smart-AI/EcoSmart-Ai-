@@ -35,12 +35,16 @@ import {
   Download,
   RotateCcw,
   ArrowLeft,
+  Truck,
 } from 'lucide-react-native';
 import { colors, fonts } from '@/theme';
 
 import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 import { showToast } from '@/utils/toast';
 import { signIn, signOut, fetchMyProfile, firstName, type Profile } from '@/utils/auth';
+import LiveAdmin, { LIVE_SECTIONS, NotConnected, type LiveSection } from '@/components/admin/LiveAdmin';
+import { fetchCounts } from '@/utils/admin';
+import { useLive } from '@/utils/pickups';
 export type AdminSection =
   | 'sign_in'
   | 'two_factor'
@@ -96,6 +100,10 @@ export default function EcoSmartAdminPortal() {
       }
     });
   }, []);
+
+  // Signed-in admin outside demo mode: real data in every connected section.
+  const liveMode = !SHOW_DEMO_TOOLS && !!admin;
+  const liveCounts = useLive(fetchCounts, 20000, liveMode);
 
   const [staffEmail, setStaffEmail] = useState(SHOW_DEMO_TOOLS ? 'ifeoma@ecosmart.ng' : '');
   const [staffPassword, setStaffPassword] = useState(SHOW_DEMO_TOOLS ? 'password1234' : '');
@@ -402,10 +410,19 @@ export default function EcoSmartAdminPortal() {
     { id: 'content', label: 'Content', Icon: FileText },
     { id: 'audit_log', label: 'Audit log', Icon: History },
   ];
+  if (liveMode) {
+    // Real counts instead of sample badges; add Pickups (lookup) after Disputes.
+    const c = liveCounts.data;
+    for (const it of sidebarItems) {
+      it.badge =
+        it.id === 'verifications' ? c?.pendingRecyclers || undefined : it.id === 'disputes' ? c?.openDisputes || undefined : undefined;
+    }
+    sidebarItems.splice(3, 0, { id: 'pickup_detail', label: 'Pickups', Icon: Truck });
+  }
 
   // Map sub-detail views to their parent sidebar item highlight
   const activeSidebarId: AdminSection =
-    section === 'pickup_detail' || section === 'failed_payout'
+    !liveMode && (section === 'pickup_detail' || section === 'failed_payout')
       ? 'payments'
       : section;
 
@@ -483,6 +500,29 @@ export default function EcoSmartAdminPortal() {
           contentContainerStyle={styles.mainContent}
           showsVerticalScrollIndicator={false}
         >
+          {liveMode ? (
+            LIVE_SECTIONS.includes(section) ? (
+              <LiveAdmin
+                section={section as LiveSection}
+                adminName={firstName(admin)}
+                go={(x) => setSection(x as AdminSection)}
+              />
+            ) : (
+              <NotConnected
+                title={
+                  ({
+                    approvals: 'Approvals',
+                    payments: 'Payments',
+                    failed_payout: 'Failed payout',
+                    support: 'Support',
+                    reports: 'Reports',
+                    content: 'Content',
+                  } as Record<string, string>)[section] || 'This section'
+                }
+              />
+            )
+          ) : (
+          <>
           {/* -------------------------------------------------------------- */}
           {/* 01.1 OVERVIEW                                                  */}
           {/* -------------------------------------------------------------- */}
@@ -2490,6 +2530,8 @@ export default function EcoSmartAdminPortal() {
                 </View>
               </View>
             </View>
+          )}
+          </>
           )}
         </ScrollView>
       </View>
