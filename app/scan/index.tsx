@@ -8,6 +8,7 @@ import {
   Image,
   ActivityIndicator,
   ScrollView,
+  Platform,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
@@ -26,19 +27,49 @@ import { BottomNavBar } from '../../components/common/BottomNavBar';
 import { colors, fonts } from '@/theme';
 
 import { SHOW_DEMO_TOOLS } from '@/utils/demo';
+import { MaterialPickerSheet } from '../../components/sheets/MaterialPickerSheet';
+import { getSelection, setSelection } from '@/utils/materials';
+
+/** Open the phone camera (or photo picker) from the browser. */
+function pickPhoto(useCamera: boolean): Promise<string | null> {
+  return new Promise((resolve) => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return resolve(null);
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    if (useCamera) input.setAttribute('capture', 'environment');
+    input.onchange = () => {
+      const f = input.files?.[0];
+      resolve(f ? URL.createObjectURL(f) : null);
+    };
+    input.click();
+  });
+}
 type ScanDemoStep = 'permission' | 'aiming' | 'locked' | 'analyzing';
 
 export default function ScanScreen() {
   const router = useRouter();
 
   // Demo step switcher matching Content.png, Content-1.png, and Content-2.png
+  const live = !SHOW_DEMO_TOOLS;
   const [step, setStep] = useState<ScanDemoStep>('aiming');
   const [flashOn, setFlashOn] = useState(false);
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [pickerVisible, setPickerVisible] = useState(false);
+  const sel = getSelection();
+
+  const takeOrUpload = async (useCamera: boolean) => {
+    const url = await pickPhoto(useCamera);
+    if (url) {
+      setPhoto(url);
+      setPickerVisible(true);
+    }
+  };
 
   // Simulated detection: after a moment of aiming, the item is "in frame" and
   // Take photo turns on (so the button never looks stuck for real users).
   useEffect(() => {
-    if (step !== 'aiming') return;
+    if (live || step !== 'aiming') return;
     const t = setTimeout(() => setStep('locked'), 2500);
     return () => clearTimeout(t);
   }, [step]);
@@ -95,6 +126,76 @@ export default function ScanScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
+        {live ? (
+          <>
+            <View style={styles.titleSection}>
+              <Text style={styles.mainTitle}>What are you recycling?</Text>
+              <Text style={styles.subTitle}>
+                Take a photo, then tell us what it is. We'll show recyclers who buy it.
+              </Text>
+            </View>
+
+            <View style={styles.cameraCard}>
+              {photo ? (
+                <Image source={{ uri: photo }} style={styles.cameraBackdropImage} resizeMode="cover" />
+              ) : (
+                <View style={styles.darkCameraBackground} />
+              )}
+              {!photo && (
+                <View style={styles.aimingCenter}>
+                  <View style={styles.targetIconWrap}>
+                    <Camera size={34} color={colors.onAction} strokeWidth={2.2} />
+                  </View>
+                  <Text style={styles.targetTitle}>One type of waste per photo</Text>
+                  <Text style={styles.targetSub}>Bottles, cans, cartons, paper…</Text>
+                </View>
+              )}
+              {photo && (
+                <View style={styles.lockedPillWrap}>
+                  <View style={styles.lockedPill}>
+                    <Check size={14} color={colors.onAction} strokeWidth={3} />
+                    <Text style={styles.lockedPillText}>Photo taken · now pick what it is</Text>
+                  </View>
+                </View>
+              )}
+            </View>
+
+            <View style={styles.actionsRow}>
+              <TouchableOpacity
+                style={styles.uploadBtn}
+                onPress={() => takeOrUpload(false)}
+                activeOpacity={0.75}
+              >
+                <Text style={styles.uploadBtnText}>Upload photo</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.primaryActionBtn}
+                onPress={() => takeOrUpload(true)}
+                activeOpacity={0.85}
+              >
+                <Text style={styles.primaryActionBtnText}>{photo ? 'Retake' : 'Take photo'}</Text>
+              </TouchableOpacity>
+            </View>
+
+            <TouchableOpacity
+              onPress={() => setPickerVisible(true)}
+              activeOpacity={0.7}
+              style={{ alignItems: 'center', paddingVertical: 14 }}
+            >
+              <Text style={[styles.uploadBtnText, { color: colors.action }]}>
+                {photo ? 'Pick what it is →' : 'No camera? Choose from a list →'}
+              </Text>
+            </TouchableOpacity>
+
+            <View style={styles.privacyRow}>
+              <Lock size={13} color={colors.inkMuted} />
+              <Text style={styles.privacyText}>
+                Your photo stays on your phone. Automatic recognition is coming soon.
+              </Text>
+            </View>
+          </>
+        ) : (
+        <>
         {/* Screen Header Titles */}
         <View style={styles.titleSection}>
           <Text style={styles.mainTitle}>Scan your waste</Text>
@@ -284,7 +385,23 @@ export default function ScanScreen() {
             </View>
           </View>
         )}
+        </>
+        )}
       </ScrollView>
+
+      <MaterialPickerSheet
+        visible={pickerVisible}
+        materialId={sel.materialId}
+        kg={sel.kg}
+        title="What is it?"
+        doneLabel="Find recyclers"
+        onClose={() => setPickerVisible(false)}
+        onDone={(materialId, kg) => {
+          setSelection({ materialId, kg });
+          setPickerVisible(false);
+          router.push({ pathname: '/recyclers', params: { material: materialId, kg: String(kg) } } as any);
+        }}
+      />
 
       <BottomNavBar activeTab="scan" />
     </SafeAreaView>
