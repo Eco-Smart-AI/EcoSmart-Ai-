@@ -40,7 +40,6 @@ import { BottomNavBar } from '../../components/common/BottomNavBar';
 import { AcceptAmountModal } from '../../components/pickup/AcceptAmountModal';
 import { DisputeSheet } from '../../components/pickup/DisputeSheet';
 import { colors, fonts, shadows } from '@/theme';
-import { TopGreenWave } from '@/components/common/TopGreenWave';
 
 import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 import { showToast } from '@/utils/toast';
@@ -170,9 +169,6 @@ export default function PickupDetailScreen() {
               </TouchableOpacity>
             </View>
 
-            <View style={styles.waveStrip} pointerEvents="none">
-              <TopGreenWave />
-            </View>
           </>
         )}
 
@@ -1012,10 +1008,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: colors.brandTint,
+    backgroundColor: colors.surface,
     paddingHorizontal: 16,
     paddingVertical: 12,
     zIndex: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
   },
   logoRow: {
     flexDirection: 'row',

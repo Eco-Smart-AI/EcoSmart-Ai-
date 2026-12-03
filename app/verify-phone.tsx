@@ -130,6 +130,7 @@ export default function VerifyPhoneScreen() {
     <SafeAreaView style={styles.safeArea}>
       {/* Header */}
       <AppHeader
+        showWave={false}
         showBack={false}
         onOpenLanguage={() => setLangSheetVisible(true)}
       />

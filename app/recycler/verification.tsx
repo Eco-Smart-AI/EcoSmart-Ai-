@@ -67,6 +67,7 @@ export default function RecyclerVerificationScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <AppHeader
+        showWave={false}
         showBack={true}
         rightAction="bell"
         onPressBell={() => router.push('/recycler/notifications' as any)}

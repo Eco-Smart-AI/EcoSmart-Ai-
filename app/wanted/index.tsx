@@ -122,7 +122,8 @@ export default function WantedListScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <AppHeader showBack={false} rightAction="bell" />
+      <AppHeader
+        showWave={false} showBack={false} rightAction="bell" />
 
       {/* Demo Switcher */}
       {SHOW_DEMO_TOOLS && (

@@ -85,6 +85,7 @@ export default function AskMinaScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <AppHeader
+        showWave={false}
         showBack={false}
         rightAction="bell"
         onPressBell={() => router.push('/profile')}

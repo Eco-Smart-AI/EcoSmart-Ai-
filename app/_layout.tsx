@@ -29,6 +29,8 @@ if (Platform.OS === 'web' && typeof document !== 'undefined' && !document.getEle
     '* { -webkit-tap-highlight-color: transparent; }',
     // Icons beside text inputs must keep their size (they were being squashed).
     'svg { flex-shrink: 0; }',
+    // Let text boxes shrink so icons beside them stay inside the field.
+    'input, textarea { min-width: 0; }',
   ].join('\n');
   document.head.appendChild(style);
 }

@@ -127,6 +127,7 @@ export default function RecyclerSetupScreen() {
     >
       {step !== 'live' && (
         <AppHeader
+        showWave={false}
           showBack={true}
           rightAction="bell"
           onPressBell={() => router.push('/recycler/notifications' as any)}

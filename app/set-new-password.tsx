@@ -51,6 +51,7 @@ export default function SetNewPasswordScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <AppHeader
+        showWave={false}
         showBack={false}
         onOpenLanguage={() => setLangSheetVisible(true)}
       />

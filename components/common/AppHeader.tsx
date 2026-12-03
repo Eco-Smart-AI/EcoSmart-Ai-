@@ -14,6 +14,7 @@ interface Props {
   showBack?: boolean;
   title?: string;
   onBack?: () => void;
+  /** Brand wave header (entry + main tab pages). Defaults to off on inner pages with a back title. */
   showWave?: boolean;
   rightAction?: 'lang' | 'bell' | 'none';
   onPressBell?: () => void;
@@ -24,7 +25,7 @@ export const AppHeader: React.FC<Props> = ({
   showBack = false,
   title,
   onBack,
-  showWave = true,
+  showWave,
   rightAction = 'lang',
   onPressBell,
 }) => {
@@ -37,11 +38,14 @@ export const AppHeader: React.FC<Props> = ({
   // Inner pages put the back arrow and page title in the header itself (one row),
   // instead of a second white row under the wave.
   const isSubPage = showBack && !!title;
+  // Rule: entry and main tab pages get the tinted brand header with the wave;
+  // inner task pages (scan, chat, forms, steps) get a plain, slim header.
+  const brand = showWave ?? !isSubPage;
 
   return (
     <View style={styles.headerWrapper}>
       {/* One tinted header block; the wave is its soft bottom edge into the page. */}
-      <View style={styles.navBar}>
+      <View style={[styles.navBar, !brand && styles.navBarPlain]}>
         {isSubPage ? (
           <View style={styles.subTitleRow}>
             <TouchableOpacity
@@ -86,7 +90,7 @@ export const AppHeader: React.FC<Props> = ({
           </TouchableOpacity>
         ) : rightAction === 'lang' && onOpenLanguage ? (
           <TouchableOpacity
-            style={styles.langPill}
+            style={[styles.langPill, !brand && styles.langPillPlain]}
             onPress={onOpenLanguage}
             activeOpacity={0.7}
             accessibilityRole="button"
@@ -99,7 +103,7 @@ export const AppHeader: React.FC<Props> = ({
         ) : null}
       </View>
 
-      {showWave && (
+      {brand && (
         <View style={styles.waveContainer} pointerEvents="none">
           <TopGreenWave height={WAVE_HEIGHT} />
         </View>
@@ -123,6 +127,11 @@ const styles = StyleSheet.create({
     paddingLeft: 16,
     paddingRight: 6,
     backgroundColor: colors.brandTint,
+  },
+  navBarPlain: {
+    backgroundColor: colors.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
   },
   subTitleRow: {
     flex: 1,
@@ -163,6 +172,9 @@ const styles = StyleSheet.create({
     marginRight: 10,
     borderRadius: 999,
     backgroundColor: 'rgba(255,255,255,0.7)',
+  },
+  langPillPlain: {
+    backgroundColor: colors.surfaceSunken,
   },
   langPillText: {
     fontSize: 13,

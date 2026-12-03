@@ -244,7 +244,8 @@ export default function CallScreen() {
         /* 2.11 CALL · ENDED & 2.12 CALL · MISSED (White Screens)          */
         /* ============================================================== */
         <View style={styles.whiteContainer}>
-          <AppHeader showBack={false} rightAction="bell" />
+          <AppHeader
+        showWave={false} showBack={false} rightAction="bell" />
 
           <ScrollView
             contentContainerStyle={styles.whiteScroll}

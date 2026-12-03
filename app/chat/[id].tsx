@@ -27,7 +27,6 @@ import {
 } from 'lucide-react-native';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
 import { colors, fonts, shadows } from '@/theme';
-import { TopGreenWave } from '@/components/common/TopGreenWave';
 
 import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 import { showToast as showAppToast } from '@/utils/toast';
@@ -112,10 +111,6 @@ export default function ChatScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* Small Green Wave Strip */}
-      <View style={styles.waveContainer} pointerEvents="none">
-        <TopGreenWave />
-      </View>
 
       {/* Demo State Switcher */}
       {SHOW_DEMO_TOOLS && (
@@ -649,7 +644,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: colors.brandTint,
+    backgroundColor: colors.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
   },
   headerLeft: {
     flexDirection: 'row',

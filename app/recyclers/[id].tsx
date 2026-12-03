@@ -30,7 +30,6 @@ import { LanguageBottomSheet } from '../../components/sheets/LanguageBottomSheet
 import { MOCK_RECYCLERS } from '../../data/mockRecyclers';
 import { Recycler } from '../../types/recycler';
 import { colors, fonts, shadows } from '@/theme';
-import { TopGreenWave } from '@/components/common/TopGreenWave';
 
 import { showToast } from '@/utils/toast';
 export default function RecyclerDetailsScreen() {
@@ -99,10 +98,6 @@ export default function RecyclerDetailsScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* 2. Small Green Tint Wave Strip directly under the white nav */}
-        <View style={styles.waveStrip} pointerEvents="none">
-          <TopGreenWave />
-        </View>
 
         {/* 3. Sub-header Bar: ← Recycler details */}
         <View style={styles.subHeaderBar}>
@@ -414,10 +409,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: colors.brandTint,
+    backgroundColor: colors.surface,
     paddingHorizontal: 16,
     paddingVertical: 12,
     zIndex: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
   },
   logoRow: {
     flexDirection: 'row',

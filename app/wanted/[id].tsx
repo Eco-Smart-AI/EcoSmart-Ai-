@@ -78,7 +78,8 @@ export default function WantedDetailScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <AppHeader showBack={false} rightAction="bell" />
+      <AppHeader
+        showWave={false} showBack={false} rightAction="bell" />
 
       {/* Demo Switcher for all 6 states in Screens · 05 */}
       {SHOW_DEMO_TOOLS && (

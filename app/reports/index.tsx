@@ -97,6 +97,7 @@ export default function ReportsAndSupportScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <AppHeader
+        showWave={false}
         showBack={false}
         rightAction="bell"
         onPressBell={() => router.push('/profile')}

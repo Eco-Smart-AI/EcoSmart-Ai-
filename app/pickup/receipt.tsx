@@ -70,7 +70,8 @@ export default function PaidReceiptReviewScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <AppHeader showBack={false} rightAction="bell" />
+      <AppHeader
+        showWave={false} showBack={false} rightAction="bell" />
 
       {/* Demo Bar for all 5 screens in Screens · 10 */}
       {SHOW_DEMO_TOOLS && (
