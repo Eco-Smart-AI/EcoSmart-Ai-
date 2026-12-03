@@ -24,10 +24,13 @@ jobs:
             echo "RENDER_DEPLOY_HOOK_URL secret is not set yet - skipping."
             exit 0
           fi
-          status=$(curl -s -o /tmp/render.json -w "%{http_code}" -X POST "$DEPLOY_HOOK?ref=${GITHUB_SHA}")
+          # The hook already has "?key=…", so add the commit with "&" (not a second "?").
+          DEPLOY_HOOK=$(echo "$DEPLOY_HOOK" | tr -d '[:space:]')
+          case "$DEPLOY_HOOK" in *\?*) SEP="&" ;; *) SEP="?" ;; esac
+          status=$(curl -s -o /tmp/render.json -w "%{http_code}" -X POST "${DEPLOY_HOOK}${SEP}ref=${GITHUB_SHA}")
           echo "Render answered HTTP $status"
           if [ "$status" -ge 300 ]; then
-            echo "Render did not start the deploy."
+            echo "Render did not start the deploy. Check the RENDER_DEPLOY_HOOK_URL secret (copy the whole link)."
             exit 1
           fi
           echo "Deploy started for commit ${GITHUB_SHA::7}."
