@@ -28,6 +28,8 @@ import { LanguageBottomSheet } from '../../components/sheets/LanguageBottomSheet
 import { colors, fonts, shadows } from '@/theme';
 
 import { SHOW_DEMO_TOOLS } from '@/utils/demo';
+import { showToast } from '@/utils/toast';
+import { createPickup, fetchMyPickups, isSignedIn, isUuid, updatePickup, useLive } from '@/utils/pickups';
 type RequestStep = 'form' | 'send_failed' | 'waiting' | 'match_sent' | 'no_response' | 'accepted';
 
 export default function RequestPickupScreen() {
@@ -45,19 +47,87 @@ export default function RequestPickupScreen() {
   const [timeSlot, setTimeSlot] = useState<'morning' | 'afternoon' | 'evening'>('morning');
   const [step, setStep] = useState<RequestStep>('form');
 
-  // Until the real backend is wired, a waiting request is "accepted" after a few
-  // seconds so the flow keeps moving for real users (demo mode keeps the manual button).
-  useEffect(() => {
-    if (SHOW_DEMO_TOOLS) return;
-    if (step !== 'waiting' && step !== 'match_sent') return;
-    const t = setTimeout(() => setStep('accepted'), 6000);
-    return () => clearTimeout(t);
-  }, [step]);
   const [cancelSheetVisible, setCancelSheetVisible] = useState(false);
   const [langSheetVisible, setLangSheetVisible] = useState(false);
 
-  const handleSendRequest = () => {
-    setStep('waiting');
+  // Real requests (signed in, not demo mode) are saved in Supabase.
+  const [live, setLive] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [pickupId, setPickupId] = useState<string | null>(null);
+  const [requestCode, setRequestCode] = useState('REQ-001');
+  const [acceptedBy, setAcceptedBy] = useState<string | null>(null);
+  useEffect(() => {
+    if (!SHOW_DEMO_TOOLS) isSignedIn().then(setLive);
+  }, []);
+
+  // A request sent to "verified recyclers near you" rather than one named recycler.
+  const isOpenRequest = live && !isUuid(params.id);
+  const shownName = acceptedBy || (isOpenRequest ? 'a verified recycler' : recyclerName);
+  const ShownName = shownName.charAt(0).toUpperCase() + shownName.slice(1);
+
+  // While waiting, watch for a recycler to accept.
+  const watch = useLive(
+    async () => {
+      const r = await fetchMyPickups();
+      return r.ok ? { ok: true as const, data: r.data.find((x) => x.id === pickupId) || null } : r;
+    },
+    5000,
+    live && !!pickupId && (step === 'waiting' || step === 'match_sent')
+  );
+  useEffect(() => {
+    const p = watch.data;
+    if (!p) return;
+    if (p.status !== 'pending' && p.status !== 'cancelled') {
+      setAcceptedBy(p.other_party_name || null);
+      setStep('accepted');
+    }
+  }, [watch.data]);
+
+  const handleSendRequest = async () => {
+    if (SHOW_DEMO_TOOLS) {
+      setStep('waiting');
+      return;
+    }
+    if (!live) {
+      showToast('Please sign in to request a pickup.');
+      router.push('/sign-in' as any);
+      return;
+    }
+    if (!address.trim()) {
+      showToast('Enter your address so the recycler can find you.');
+      return;
+    }
+    setSending(true);
+    const slotLabel = timeSlot === 'morning' ? 'Morning' : timeSlot === 'afternoon' ? 'Afternoon' : 'Evening';
+    const res = await createPickup({
+      recyclerId: params.id as string,
+      materialLabel: (params.material as string) || 'PET bottles',
+      weightKg,
+      payoutNaira: estimatedPayout,
+      address,
+      scheduledWindow: `${day === 'today' ? 'Today' : 'Tomorrow'}, ${slotLabel}`,
+      notes: landmark,
+    });
+    setSending(false);
+    if (!res.ok) {
+      setStep('send_failed');
+      showToast(res.message);
+      return;
+    }
+    setPickupId(res.data.id);
+    setRequestCode(res.data.request_code);
+    setStep(isOpenRequest ? 'match_sent' : 'waiting');
+  };
+
+  const cancelRequest = async () => {
+    setCancelSheetVisible(false);
+    if (live && pickupId) {
+      const r = await updatePickup(pickupId, { status: 'cancelled' });
+      if (!r.ok) return showToast(r.message);
+      showToast('Request cancelled.');
+      setPickupId(null);
+    }
+    setStep('form');
   };
 
   return (
@@ -147,7 +217,9 @@ export default function RequestPickupScreen() {
               )}
 
               <Text style={styles.screenTitle}>Request pickup</Text>
-              <Text style={styles.recyclerSub}>{recyclerName}</Text>
+              <Text style={styles.recyclerSub}>
+                {isOpenRequest ? 'Sent to verified recyclers near you' : recyclerName}
+              </Text>
 
               {/* Material Pill */}
               <View style={styles.materialCard}>
@@ -296,7 +368,7 @@ export default function RequestPickupScreen() {
                 activeOpacity={0.85}
               >
                 <Text style={styles.submitBtnText}>
-                  {step === 'send_failed' ? 'Try sending again' : 'Send request'}
+                  {sending ? 'Sending…' : step === 'send_failed' ? 'Try sending again' : 'Send request'}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -308,7 +380,7 @@ export default function RequestPickupScreen() {
           {step === 'waiting' && (
             <View>
               <View style={styles.trackingHeader}>
-                <Text style={styles.requestIdText}>Your request REQ-001</Text>
+                <Text style={styles.requestIdText}>Your request {requestCode}</Text>
                 <View style={styles.statusBadgeWaiting}>
                   <Clock size={13} color={colors.pendingText} />
                   <Text style={styles.statusBadgeWaitingText}>Waiting for response</Text>
@@ -316,7 +388,7 @@ export default function RequestPickupScreen() {
               </View>
 
               <Text style={styles.trackingTitle}>
-                Waiting for {recyclerName}
+                Waiting for {shownName}
               </Text>
               <Text style={styles.trackingSub}>
                 They usually reply in about 15 minutes. We'll send you an SMS.
@@ -433,7 +505,7 @@ export default function RequestPickupScreen() {
                   marginBottom: 16,
                 }}
               >
-                We sent your request to 4 recyclers near you who pick up about {weightKg} kg. The first to accept takes it.
+                {live ? `We sent your request to verified recyclers near you. The first to accept takes it.` : `We sent your request to 4 recyclers near you who pick up about ${weightKg} kg. The first to accept takes it.`}
               </Text>
               <Text
                 style={{
@@ -484,7 +556,7 @@ export default function RequestPickupScreen() {
           {step === 'no_response' && (
             <View>
               <View style={styles.trackingHeader}>
-                <Text style={styles.requestIdText}>Your request REQ-001</Text>
+                <Text style={styles.requestIdText}>Your request {requestCode}</Text>
                 <View style={styles.statusBadgeWaiting}>
                   <AlertCircle size={13} color={colors.pendingText} />
                   <Text style={styles.statusBadgeWaitingText}>No response yet</Text>
@@ -492,7 +564,7 @@ export default function RequestPickupScreen() {
               </View>
 
               <Text style={styles.trackingTitle}>
-                No reply from {recyclerName}
+                No reply from {shownName}
               </Text>
               <Text style={styles.trackingSub}>
                 It's been over an hour. You can let EcoSmart match you with the first available recycler near Kubwa.
@@ -545,7 +617,7 @@ export default function RequestPickupScreen() {
           {step === 'accepted' && (
             <View>
               <View style={styles.trackingHeader}>
-                <Text style={styles.requestIdText}>Your request REQ-001</Text>
+                <Text style={styles.requestIdText}>Your request {requestCode}</Text>
                 <View style={styles.statusBadgeAccepted}>
                   <CheckCircle2 size={13} color={colors.action} />
                   <Text style={styles.statusBadgeAcceptedText}>Accepted</Text>
@@ -572,26 +644,28 @@ export default function RequestPickupScreen() {
               </View>
 
               <Text style={styles.trackingTitle}>
-                {recyclerName} accepted!
+                {ShownName} accepted!
               </Text>
               <Text style={styles.trackingSub}>
-                Estimated arrival: Today between 9:00 AM – 11:30 AM
+                {live ? `Pickup time: ${watch.data?.scheduled_window || (day === 'today' ? 'Today' : 'Tomorrow')}` : 'Estimated arrival: Today between 9:00 AM – 11:30 AM'}
               </Text>
 
               {/* Escrow Guarantee Card */}
               <View style={styles.escrowCard}>
                 <ShieldCheck size={20} color={colors.action} />
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.escrowTitle}>₦{estimatedPayout} reserved</Text>
+                  <Text style={styles.escrowTitle}>{live ? `About ₦${estimatedPayout} for your waste` : `₦${estimatedPayout} reserved`}</Text>
                   <Text style={styles.escrowSub}>
-                    Locked in EcoSmart Escrow until pickup verification
+                    {live
+                      ? 'The final amount is set when they weigh it in front of you.'
+                      : 'Locked in EcoSmart Escrow until pickup verification'}
                   </Text>
                 </View>
               </View>
 
               <TouchableOpacity
                 style={styles.submitBtn}
-                onPress={() => router.push('/pickup/REQ-001' as any)}
+                onPress={() => router.push(`/pickup/${pickupId || 'REQ-001'}` as any)}
                 activeOpacity={0.85}
               >
                 <Text style={styles.submitBtnText}>Track pickup & Handover →</Text>
@@ -625,15 +699,12 @@ export default function RequestPickupScreen() {
             <View style={styles.sheetHandle} />
             <Text style={styles.cancelSheetTitle}>Cancel this pickup request?</Text>
             <Text style={styles.cancelSheetDesc}>
-              {recyclerName} hasn't accepted yet, so there is no fee to cancel. Your scanned waste items will stay saved.
+              {ShownName} hasn't accepted yet, so there is no fee to cancel. Your scanned waste items will stay saved.
             </Text>
 
             <TouchableOpacity
               style={styles.confirmCancelRedBtn}
-              onPress={() => {
-                setCancelSheetVisible(false);
-                setStep('form');
-              }}
+              onPress={cancelRequest}
               activeOpacity={0.85}
             >
               <Text style={styles.confirmCancelRedBtnText}>Yes, cancel request</Text>

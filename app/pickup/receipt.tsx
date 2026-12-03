@@ -9,7 +9,7 @@ import {
   SafeAreaView,
   Image,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   ArrowLeft,
   Check,
@@ -23,6 +23,8 @@ import { PickupStepper } from '../../components/pickup/PickupStepper';
 import { colors, fonts, shadows } from '@/theme';
 
 import { SHOW_DEMO_TOOLS } from '@/utils/demo';
+import { fetchMyPickups, isUuid, leaveReview, naira, useLive } from '@/utils/pickups';
+import { showToast } from '@/utils/toast';
 type ReceiptDemoMode =
   | '10.1_paid'
   | '3.12_review'
@@ -32,6 +34,24 @@ type ReceiptDemoMode =
 
 export default function PaidReceiptReviewScreen() {
   const router = useRouter();
+
+  const params = useLocalSearchParams();
+  const pickupId = typeof params.id === 'string' ? params.id : '';
+  // Real pickup (signed in, not demo mode)
+  const live = !SHOW_DEMO_TOOLS && isUuid(pickupId);
+  const feed = useLive(
+    async () => {
+      const r = await fetchMyPickups();
+      return r.ok ? { ok: true as const, data: r.data.find((x) => x.id === pickupId) || null } : r;
+    },
+    60000,
+    live
+  );
+  const rp = feed.data;
+  const recyclerName = live ? rp?.other_party_name || 'your recycler' : 'Kubwa Green Hub';
+  const amountText = live ? naira(rp?.final_payout_naira) : '₦384';
+  const weightText = live ? `${Number(rp?.verified_scale_weight_kg || 0)} kg` : '3.2 kg';
+  const [savingReview, setSavingReview] = useState(false);
 
   const [mode, setMode] = useState<ReceiptDemoMode>('10.1_paid');
   const [rating, setRating] = useState<number>(5);
@@ -44,7 +64,9 @@ export default function PaidReceiptReviewScreen() {
   ]);
   const [couldBeBetter, setCouldBeBetter] = useState<string[]>([]);
   const [comment, setComment] = useState<string>(
-    'Ibrahim arrived on time, showed me the weight clearly, and the payment reached my wallet quickly.'
+    SHOW_DEMO_TOOLS
+      ? 'Ibrahim arrived on time, showed me the weight clearly, and the payment reached my wallet quickly.'
+      : ''
   );
   const [photosAdded, setPhotosAdded] = useState<number>(0);
 
@@ -126,7 +148,7 @@ export default function PaidReceiptReviewScreen() {
                 <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
                 <Text style={styles.backTitle}>Your pickup</Text>
               </TouchableOpacity>
-              <Text style={styles.reqIdText}>REQ-001</Text>
+              <Text style={styles.reqIdText}>{live ? rp?.request_code || '' : 'REQ-001'}</Text>
             </View>
 
             <PickupStepper currentStage="paid" />
@@ -136,26 +158,30 @@ export default function PaidReceiptReviewScreen() {
               <View style={styles.greenCheckCircle}>
                 <Check size={30} color={colors.action} strokeWidth={2.6} />
               </View>
-              <Text style={styles.paidHeroTitle}>₦384 is in your wallet</Text>
+              <Text style={styles.paidHeroTitle}>
+                {live ? `Sale complete · ${amountText}` : '₦384 is in your wallet'}
+              </Text>
               <Text style={styles.paidHeroMeta}>
-                3.2 kg PET · Kubwa Green Hub · Today, 14:15
+                {live
+                  ? `${weightText} · ${recyclerName}${rp?.request_code ? ` · ${rp.request_code}` : ''}`
+                  : '3.2 kg PET · Kubwa Green Hub · Today, 14:15'}
               </Text>
 
               <View style={styles.statsBoxesRow}>
                 <View style={styles.statGreyBox}>
-                  <Text style={styles.statBoxLabel}>Wallet now</Text>
-                  <Text style={styles.statBoxVal}>₦1,624</Text>
+                  <Text style={styles.statBoxLabel}>{live ? 'Amount' : 'Wallet now'}</Text>
+                  <Text style={styles.statBoxVal}>{live ? amountText : '₦1,624'}</Text>
                 </View>
                 <View style={styles.statGreyBox}>
-                  <Text style={styles.statBoxLabel}>Recycled so far</Text>
-                  <Text style={styles.statBoxVal}>9.6 kg</Text>
+                  <Text style={styles.statBoxLabel}>{live ? 'Weighed' : 'Recycled so far'}</Text>
+                  <Text style={styles.statBoxVal}>{live ? weightText : '9.6 kg'}</Text>
                 </View>
               </View>
             </View>
 
             {/* Quick Inline Rating Card */}
             <View style={styles.quickRateCard}>
-              <Text style={styles.quickRateTitle}>How was Kubwa Green Hub?</Text>
+              <Text style={styles.quickRateTitle}>How was {recyclerName}?</Text>
 
               <View style={styles.starsRow}>
                 {[1, 2, 3, 4, 5].map((star) => (
@@ -217,13 +243,15 @@ export default function PaidReceiptReviewScreen() {
 
             {/* Bottom CTAs */}
             <View style={{ marginTop: 18 }}>
-              <TouchableOpacity
-                style={styles.primaryGreenBtn}
-                onPress={() => router.push('/wallet')}
-                activeOpacity={0.85}
-              >
-                <Text style={styles.primaryGreenBtnText}>Cash out to my bank</Text>
-              </TouchableOpacity>
+              {!live && (
+                <TouchableOpacity
+                  style={styles.primaryGreenBtn}
+                  onPress={() => router.push('/wallet')}
+                  activeOpacity={0.85}
+                >
+                  <Text style={styles.primaryGreenBtnText}>Cash out to my bank</Text>
+                </TouchableOpacity>
+              )}
 
               <TouchableOpacity
                 style={styles.secondaryTextBtn}
@@ -252,7 +280,7 @@ export default function PaidReceiptReviewScreen() {
 
             <Text style={styles.pageTitle}>How was your handover?</Text>
             <Text style={styles.pageSubtitle}>
-              Share your experience with Kubwa Green Hub.
+              Share your experience with {recyclerName}.
             </Text>
 
             {/* Recycler Info Card */}
@@ -262,12 +290,12 @@ export default function PaidReceiptReviewScreen() {
                 style={styles.recyclerThumb}
               />
               <View style={{ flex: 1 }}>
-                <Text style={styles.recyclerName}>Kubwa Green Hub</Text>
+                <Text style={styles.recyclerName}>{recyclerName}</Text>
                 <Text style={styles.recyclerPartnerText}>
                   Verified Eco Partner · Kubwa, Abuja
                 </Text>
                 <Text style={styles.recyclerMetaText}>
-                  3.2 kg PET · Paid ₦384 · Sat 9 Nov, 14:15
+                  {live ? `${weightText} · ${amountText}` : '3.2 kg PET · Paid ₦384 · Sat 9 Nov, 14:15'}
                 </Text>
               </View>
             </View>
@@ -386,10 +414,26 @@ export default function PaidReceiptReviewScreen() {
             {/* Submit Review CTA */}
             <TouchableOpacity
               style={styles.primaryGreenBtn}
-              onPress={() => setMode('3.13_saved')}
+              disabled={savingReview}
+              onPress={async () => {
+                if (live) {
+                  setSavingReview(true);
+                  const text = [
+                    wentWell.length ? `Went well: ${wentWell.join(', ')}.` : '',
+                    couldBeBetter.length ? `Could be better: ${couldBeBetter.join(', ')}.` : '',
+                    comment.trim(),
+                  ]
+                    .filter(Boolean)
+                    .join(' ');
+                  const r = await leaveReview(pickupId, rating, text);
+                  setSavingReview(false);
+                  if (!r.ok) return showToast(r.message);
+                }
+                setMode('3.13_saved');
+              }}
               activeOpacity={0.85}
             >
-              <Text style={styles.primaryGreenBtnText}>Submit review</Text>
+              <Text style={styles.primaryGreenBtnText}>{savingReview ? 'Sending…' : 'Submit review'}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
