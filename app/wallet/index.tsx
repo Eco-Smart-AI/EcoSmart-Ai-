@@ -53,9 +53,11 @@ export default function WalletScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <AppHeader
+        // Wave only on the main page of this tab; inner pages get the plain header.
+        showWave={mode === '11.1_wallet'}
         showBack={false}
         rightAction="bell"
-        onPressBell={() => router.push('/profile?tab=notifications' as any)}
+        onPressBell={() => router.push('/profile?view=notifications' as any)}
       />
 
       {/* Demo Switcher for all 8 screens in Screens · 11 */}

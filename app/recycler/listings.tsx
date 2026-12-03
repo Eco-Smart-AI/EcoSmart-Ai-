@@ -262,6 +262,8 @@ export default function RecyclerListingsScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <AppHeader
+        // Wave only on the main page of this tab; inner pages get the plain header.
+        showWave={viewMode === 'list'}
         showBack={true}
         rightAction="bell"
         onPressBell={() => router.push('/recycler/notifications' as any)}
