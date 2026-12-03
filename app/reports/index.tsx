@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { LiveReports } from '@/components/live/LiveReports';
+import { useProfile } from '@/utils/auth';
 import {
   View,
   Text,
@@ -38,7 +40,7 @@ type ReportsDemoMode =
   | '5.08_refunded'
   | '5.09_help';
 
-export default function ReportsAndSupportScreen() {
+function ReportsAndSupportScreen() {
   const router = useRouter();
 
   const [mode, setMode] = useState<ReportsDemoMode>('5.06_report_form');
@@ -1234,3 +1236,10 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
 });
+
+/** Real accounts get the live version; demo mode (?demo=1) keeps the designed samples. */
+export default function ReportsAndSupportScreenRoute() {
+  const { profile } = useProfile();
+  if (SHOW_DEMO_TOOLS) return <ReportsAndSupportScreen />;
+  return <LiveReports role={profile?.role === 'recycler' ? 'recycler' : 'household'} />;
+}

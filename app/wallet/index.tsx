@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { LiveWallet } from '@/components/live/LiveWallet';
 import {
   View,
   Text,
@@ -39,7 +40,7 @@ type WalletDemoMode =
   | '6.16_failed'
   | '6.09_empty';
 
-export default function WalletScreen() {
+function WalletScreen() {
   const router = useRouter();
 
   const [mode, setMode] = useState<WalletDemoMode>('11.1_wallet');
@@ -1269,3 +1270,8 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
 });
+
+/** Real accounts get the live version; demo mode (?demo=1) keeps the designed samples. */
+export default function WalletScreenRoute() {
+  return SHOW_DEMO_TOOLS ? <WalletScreen /> : <LiveWallet role="household" />;
+}

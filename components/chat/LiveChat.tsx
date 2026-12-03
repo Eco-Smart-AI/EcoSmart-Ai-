@@ -13,7 +13,7 @@ import {
 import { useRouter } from 'expo-router';
 import { ArrowLeft, Phone, Send, Lock, ChevronRight } from 'lucide-react-native';
 import { colors, fonts, shadows } from '@/theme';
-import { useLive, fetchMyPickups, STATUS_LABEL, materialText } from '@/utils/pickups';
+import { useLive, fetchMyPickups, statusFor, materialText } from '@/utils/pickups';
 import { fetchMessages, sendMessage, callAbout, chatTime, type ChatMessage } from '@/utils/chat';
 import { showToast } from '@/utils/toast';
 
@@ -76,7 +76,7 @@ export function LiveChat({ pickupId, pickupHref }: Props) {
               {pickup?.other_party_name || (pickups.loading ? 'Loading…' : 'Chat')}
             </Text>
             <Text style={styles.headerSubtitle} numberOfLines={1}>
-              {pickup ? `${pickup.request_code} · ${STATUS_LABEL[pickup.status]}` : ' '}
+              {pickup ? `${pickup.request_code} · ${statusFor(pickup.status, pickup.i_am)}` : ' '}
             </Text>
           </View>
         </View>

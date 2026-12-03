@@ -26,7 +26,8 @@ import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
 import { colors, fonts, shadows } from '@/theme';
 
 import { SHOW_DEMO_TOOLS } from '@/utils/demo';
-import { fetchMyPickups, fetchOpenPickups, isSignedIn, materialText, myRecyclerApproval, naira, STATUS_LABEL, useLive } from '@/utils/pickups';
+import { fetchMyPickups, fetchOpenPickups, isSignedIn, materialText, myRecyclerApproval, naira, STATUS_LABEL,
+  RECYCLER_STATUS_LABEL, useLive } from '@/utils/pickups';
 import { showToast } from '@/utils/toast';
 type RequestTab = 'new' | 'active' | 'done';
 
@@ -231,7 +232,7 @@ export default function RecyclerRequestsScreen() {
                     </View>
                     <View style={styles.cardDetailsRow}>
                       <View style={styles.statusOnWayBadge}>
-                        <Text style={styles.statusOnWayText}>{STATUS_LABEL[p.status]}</Text>
+                        <Text style={styles.statusOnWayText}>{RECYCLER_STATUS_LABEL[p.status]}</Text>
                       </View>
                       <Text style={styles.priceEstimateText}>
                         {p.status === 'completed'

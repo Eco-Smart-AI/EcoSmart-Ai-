@@ -204,6 +204,21 @@ export const STATUS_LABEL: Record<PickupStatus, string> = {
   cancelled: 'Cancelled',
 };
 
+/** The same steps, worded for the recycler. */
+export const RECYCLER_STATUS_LABEL: Record<PickupStatus, string> = {
+  pending: 'New request',
+  accepted: 'Accepted',
+  en_route: 'On the way',
+  weighed: 'Waiting for them to accept',
+  completed: 'Done',
+  disputed: 'EcoSmart is checking',
+  cancelled: 'Cancelled',
+};
+
+/** Label for whoever is looking. */
+export const statusFor = (status: PickupStatus, iAm: 'household' | 'recycler' | string) =>
+  (iAm === 'recycler' ? RECYCLER_STATUS_LABEL : STATUS_LABEL)[status] || status;
+
 export const naira = (n: number | null | undefined) =>
   n == null ? '—' : '₦' + Math.round(n).toLocaleString('en-NG');
 

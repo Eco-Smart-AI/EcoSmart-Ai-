@@ -36,6 +36,7 @@ import {
   materialText,
   naira,
   STATUS_LABEL,
+  RECYCLER_STATUS_LABEL,
   type MyPickup,
 } from '@/utils/pickups';
 import {
@@ -369,7 +370,7 @@ export default function RecyclerHomeScreen() {
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.happeningTitle}>
-                      {STATUS_LABEL[current.status]} · {current.other_party_name || 'Household'}
+                      {RECYCLER_STATUS_LABEL[current.status]} · {current.other_party_name || 'Household'}
                     </Text>
                     <Text style={styles.happeningSub} numberOfLines={2}>
                       {materialText(current)} ·{' '}

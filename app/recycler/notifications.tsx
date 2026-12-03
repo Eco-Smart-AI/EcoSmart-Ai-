@@ -1,4 +1,6 @@
 import React from 'react';
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
+import { LiveRecyclerNotifications } from '@/components/live/LiveRecyclerNotifications';
 import {
   View,
   Text,
@@ -20,7 +22,7 @@ import { AppHeader } from '../../components/common/AppHeader';
 import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
 import { colors, fonts, shadows } from '@/theme';
 
-export default function RecyclerNotificationsScreen() {
+function RecyclerNotificationsScreen() {
   const router = useRouter();
 
   return (
@@ -218,3 +220,8 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
 });
+
+/** Real accounts get the live version; demo mode (?demo=1) keeps the designed samples. */
+export default function RecyclerNotificationsScreenRoute() {
+  return SHOW_DEMO_TOOLS ? <RecyclerNotificationsScreen /> : <LiveRecyclerNotifications />;
+}

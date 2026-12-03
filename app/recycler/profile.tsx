@@ -324,6 +324,7 @@ export default function RecyclerProfileScreen() {
       {/* APP SECTION */}
       <Text style={styles.groupHeader}>APP</Text>
       <View style={styles.menuCard}>
+        {!live && (
         <TouchableOpacity
           style={styles.menuRow}
           onPress={() => setView('settings')}
@@ -332,10 +333,11 @@ export default function RecyclerProfileScreen() {
           <Text style={styles.menuRowTitle}>Settings</Text>
           <ChevronRight size={18} color={colors.disabled} />
         </TouchableOpacity>
+        )}
 
         <TouchableOpacity
           style={styles.menuRow}
-          onPress={() => setView('help')}
+          onPress={() => (live ? router.push('/reports' as any) : setView('help'))}
         >
           <HelpCircle size={18} color={colors.neutralText} />
           <Text style={styles.menuRowTitle}>Help and support</Text>

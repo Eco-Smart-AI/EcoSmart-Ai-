@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from 'rea
 import { useRouter } from 'expo-router';
 import { MessageSquare, Lock } from 'lucide-react-native';
 import { colors, fonts } from '@/theme';
-import { useLive, STATUS_LABEL, type PickupStatus } from '@/utils/pickups';
+import { useLive, statusFor, type PickupStatus } from '@/utils/pickups';
 import { fetchConversations, chatTime } from '@/utils/chat';
 
 interface Props {
@@ -76,7 +76,7 @@ export function LiveInbox({ chatHref, emptyText }: Props) {
                   )}
                 </View>
                 <Text style={styles.status}>
-                  {c.request_code} · {STATUS_LABEL[c.status as PickupStatus] || c.status}
+                  {c.request_code} · {statusFor(c.status as PickupStatus, c.i_am)}
                 </Text>
               </View>
             </TouchableOpacity>
