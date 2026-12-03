@@ -8,8 +8,9 @@ import {
   TextInput,
   SafeAreaView,
   Modal,
+  Platform,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import {
   Home,
   CheckCircle2,
@@ -37,6 +38,8 @@ import {
 } from 'lucide-react-native';
 import { colors, fonts } from '@/theme';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
+import { showToast } from '@/utils/toast';
 export type AdminSection =
   | 'sign_in'
   | 'two_factor'
@@ -64,12 +67,16 @@ export default function EcoSmartAdminPortal() {
   const router = useRouter();
 
   // Current active view across all 15 frames of Copy 9
-  const [section, setSection] = useState<AdminSection>('overview');
+  // ?section=disputes etc. opens a section directly (handy for review and links).
+  const { section: sectionParam } = useLocalSearchParams<{ section?: string }>();
+  const [section, setSection] = useState<AdminSection>(
+    typeof sectionParam === 'string' && sectionParam ? (sectionParam as AdminSection) : SHOW_DEMO_TOOLS ? 'overview' : 'sign_in'
+  );
   const [popupModal, setPopupModal] = useState<AdminPopupModal>(null);
 
   // Auth state (Screen 00)
-  const [staffEmail, setStaffEmail] = useState('ifeoma@ecosmart.ng');
-  const [staffPassword, setStaffPassword] = useState('••••••••••••');
+  const [staffEmail, setStaffEmail] = useState(SHOW_DEMO_TOOLS ? 'ifeoma@ecosmart.ng' : '');
+  const [staffPassword, setStaffPassword] = useState(SHOW_DEMO_TOOLS ? 'password1234' : '');
   const [otpDigits, setOtpDigits] = useState(['4', '8', '2', '0', '3', '']);
 
   // Verifications state (Screen 01 Frame 2)
@@ -118,7 +125,7 @@ export default function EcoSmartAdminPortal() {
   const [suspendReason, setSuspendReason] = useState('Asked a recycler to pay outside the app');
 
   // Market rates state (Screen 03 Frame 2)
-  const [minRate, setMinRate] = useState('80');
+  const [minRate, setMinRate] = useState('50');
   const [maxRate, setMaxRate] = useState('150');
   const [rateChangeReason, setRateChangeReason] = useState("Recyclers' average went up to ₦118");
 
@@ -241,7 +248,7 @@ export default function EcoSmartAdminPortal() {
   if (section === 'sign_in' || section === 'two_factor') {
     return (
       <SafeAreaView style={styles.authPage}>
-        {renderTopSwitcher()}
+        {SHOW_DEMO_TOOLS && renderTopSwitcher()}
         <View style={styles.authCenterWrap}>
           <Text style={styles.authBrandTitle}>EcoSmart AI</Text>
           <Text style={styles.authBrandSub}>Admin · Abuja pilot</Text>
@@ -267,7 +274,13 @@ export default function EcoSmartAdminPortal() {
 
               <TouchableOpacity
                 style={styles.authGreenBtn}
-                onPress={() => setSection('two_factor')}
+                onPress={() => {
+                  if (!staffEmail.includes('@') || staffPassword.length === 0) {
+                    showToast('Enter your work email and password.');
+                    return;
+                  }
+                  setSection('two_factor');
+                }}
               >
                 <Text style={styles.authGreenBtnText}>Sign in</Text>
               </TouchableOpacity>
@@ -355,7 +368,7 @@ export default function EcoSmartAdminPortal() {
 
   return (
     <SafeAreaView style={styles.desktopRoot}>
-      {renderTopSwitcher()}
+      {SHOW_DEMO_TOOLS && renderTopSwitcher()}
 
       <View style={styles.workspaceRow}>
         {/* ================= LEFT SIDEBAR ================= */}
@@ -376,9 +389,9 @@ export default function EcoSmartAdminPortal() {
                   onPress={() => setSection(item.id)}
                 >
                   <IconComp
-                    size={16}
-                    color={isSelected ? colors.action : colors.inkMuted}
-                    strokeWidth={isSelected ? 2.3 : 1.9}
+                    size={20}
+                    color={isSelected ? colors.action : colors.ink}
+                    strokeWidth={isSelected ? 2.2 : 1.8}
                   />
                   <Text style={[styles.navLabel, isSelected && styles.navLabelActive]}>
                     {item.label}
@@ -492,10 +505,10 @@ export default function EcoSmartAdminPortal() {
                   </View>
 
                   <View style={styles.tableHeaderRow}>
-                    <Text style={[styles.thText, { flex: 2.1 }]}>Item</Text>
-                    <Text style={[styles.thText, { flex: 1.5 }]}>Who</Text>
-                    <Text style={[styles.thText, { flex: 0.7 }]}>Waiting</Text>
-                    <Text style={[styles.thText, { flex: 1 }]}>Status</Text>
+                    <Text style={[styles.thText, { flex: 1 }]}>Item</Text>
+                    <Text style={[styles.thText, { width: 190 }]}>Who</Text>
+                    <Text style={[styles.thText, { width: 70, textAlign: 'right' }]}>Waiting</Text>
+                    <Text style={[styles.thText, { width: 110 }]}>Status</Text>
                   </View>
 
                   {[
@@ -545,10 +558,10 @@ export default function EcoSmartAdminPortal() {
                       style={styles.tableDataRow}
                       onPress={() => setSection(row.target)}
                     >
-                      <Text style={[styles.tdBold, { flex: 2.1 }]}>{row.item}</Text>
-                      <Text style={[styles.tdNormal, { flex: 1.5 }]}>{row.who}</Text>
-                      <Text style={[styles.tdNormal, { flex: 0.7 }]}>{row.waiting}</Text>
-                      <View style={{ flex: 1, alignItems: 'flex-start' }}>
+                      <Text style={[styles.tdBold, { flex: 1 }]}>{row.item}</Text>
+                      <Text style={[styles.tdNormal, { width: 190 }]} numberOfLines={1}>{row.who}</Text>
+                      <Text style={[styles.tdNormal, { width: 70, textAlign: 'right' }]}>{row.waiting}</Text>
+                      <View style={{ width: 110, alignItems: 'flex-start' }}>
                         <View
                           style={[
                             styles.statusBadge,
@@ -563,7 +576,7 @@ export default function EcoSmartAdminPortal() {
                                 : styles.badgeAmberText,
                             ]}
                           >
-                            {row.tone === 'red' ? '❗ ' : '🕒 '}
+                            {row.tone === 'red' ? '! ' : '◷ '}
                             {row.status}
                           </Text>
                         </View>
@@ -685,7 +698,7 @@ export default function EcoSmartAdminPortal() {
                     </View>
                     <View style={[styles.statusBadge, styles.badgeAmber]}>
                       <Text style={[styles.statusBadgeText, styles.badgeAmberText]}>
-                        🕒 In review
+                        ◷ In review
                       </Text>
                     </View>
                   </View>
@@ -811,7 +824,7 @@ export default function EcoSmartAdminPortal() {
                   {/* Footer Decision Bar */}
                   <View style={styles.verifFooterBar}>
                     <Text style={styles.verifFooterWarning}>
-                      ❗ 1 item marked Fix — only the licence photo is sent back.
+                      ! 1 item marked Fix — only the licence photo is sent back.
                     </Text>
                     <View style={{ flexDirection: 'row', gap: 10 }}>
                       <TouchableOpacity
@@ -843,7 +856,7 @@ export default function EcoSmartAdminPortal() {
                   <Text style={styles.pageTitle}>Dispute · REQ-0412</Text>
                   <View style={[styles.statusBadge, styles.badgeRed]}>
                     <Text style={[styles.statusBadgeText, styles.badgeRedText]}>
-                      ❗ Money frozen
+                      ! Money frozen
                     </Text>
                   </View>
                 </View>
@@ -908,7 +921,7 @@ export default function EcoSmartAdminPortal() {
                             ev.err && { color: colors.errorText, fontFamily: fonts.interSemiBold },
                           ]}
                         >
-                          {ev.err ? '❗ ' : '✓ '}
+                          {ev.err ? '! ' : '✓ '}
                           {ev.text}
                         </Text>
                       </View>
@@ -1076,7 +1089,7 @@ export default function EcoSmartAdminPortal() {
                     </View>
                     <View style={[styles.statusBadge, styles.badgeAmber]}>
                       <Text style={[styles.statusBadgeText, styles.badgeAmberText]}>
-                        🕒 Needs you
+                        ◷ Needs you
                       </Text>
                     </View>
                   </View>
@@ -1322,7 +1335,7 @@ export default function EcoSmartAdminPortal() {
                               : styles.badgeGrayText,
                           ]}
                         >
-                          {p.tone === 'green' ? '✓ ' : p.tone === 'red' ? '❗ ' : '• '}
+                          {p.tone === 'green' ? '✓ ' : p.tone === 'red' ? '! ' : '• '}
                           {p.status}
                         </Text>
                       </View>
@@ -1332,7 +1345,7 @@ export default function EcoSmartAdminPortal() {
 
                 <View style={styles.tableFooterRow}>
                   <Text style={styles.cardMutedCount}>Showing 6 of 214 today</Text>
-                  <TouchableOpacity style={styles.outlineActionBtn}>
+                  <TouchableOpacity onPress={() => showToast('CSV export is coming soon.')} style={styles.outlineActionBtn}>
                     <Text style={styles.outlineActionBtnText}>Export CSV</Text>
                   </TouchableOpacity>
                 </View>
@@ -1504,7 +1517,7 @@ export default function EcoSmartAdminPortal() {
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                   <Text style={styles.pageTitle}>Failed payout · PAY-0871</Text>
                   <View style={[styles.statusBadge, styles.badgeRed]}>
-                    <Text style={[styles.statusBadgeText, styles.badgeRedText]}>❗ Failed</Text>
+                    <Text style={[styles.statusBadgeText, styles.badgeRedText]}>! Failed</Text>
                   </View>
                 </View>
                 <Text style={styles.pageSubtitle}>
@@ -1575,7 +1588,7 @@ export default function EcoSmartAdminPortal() {
                               h.ok ? styles.badgeGreenText : styles.badgeRedText,
                             ]}
                           >
-                            {h.ok ? '✓ Done' : '❗ Failed'}
+                            {h.ok ? '✓ Done' : '! Failed'}
                           </Text>
                         </View>
                       </View>
@@ -1716,7 +1729,7 @@ export default function EcoSmartAdminPortal() {
                           Household · Kubwa · started 2 min ago
                         </Text>
                       </View>
-                      <TouchableOpacity style={styles.outlineActionBtn}>
+                      <TouchableOpacity onPress={() => showToast('Chat with Musa A. marked as done.')} style={styles.outlineActionBtn}>
                         <Text style={styles.outlineActionBtnText}>Mark as done</Text>
                       </TouchableOpacity>
                     </View>
@@ -1900,7 +1913,7 @@ export default function EcoSmartAdminPortal() {
                                 : styles.badgeRedText,
                             ]}
                           >
-                            {u.tone === 'green' ? '✓ ' : u.tone === 'amber' ? '🕒 ' : '❗ '}
+                            {u.tone === 'green' ? '✓ ' : u.tone === 'amber' ? '◷ ' : '! '}
                             {u.status}
                           </Text>
                         </View>
@@ -1998,9 +2011,9 @@ export default function EcoSmartAdminPortal() {
                   </View>
 
                   {[
-                    { mat: 'PET bottles', range: '₦80–₦150', avg: '₦118', changed: 'Today', live: true, selected: true },
-                    { mat: 'HDPE bottles', range: '₦90–₦140', avg: '₦105', changed: '3 Nov', live: true, selected: false },
-                    { mat: 'Aluminium cans', range: '₦500–₦800', avg: '₦760', changed: '3 Nov', live: true, selected: false },
+                    { mat: 'PET bottles', range: '₦50–₦150', avg: '₦118', changed: 'Today', live: true, selected: true },
+                    { mat: 'HDPE bottles', range: '₦60–₦140', avg: '₦105', changed: '3 Nov', live: true, selected: false },
+                    { mat: 'Aluminium cans', range: '₦600–₦900', avg: '₦760', changed: '3 Nov', live: true, selected: false },
                     { mat: 'Cardboard', range: '₦40–₦80', avg: '₦58', changed: '28 Oct', live: true, selected: false },
                     { mat: 'Glass bottles', range: '₦20–₦40', avg: '₦30', changed: '28 Oct', live: true, selected: false },
                     { mat: 'E-waste', range: '—', avg: '—', changed: '—', live: false, selected: false },
@@ -2158,7 +2171,7 @@ export default function EcoSmartAdminPortal() {
                               r.tone === 'red' ? styles.badgeRedText : styles.badgeAmberText,
                             ]}
                           >
-                            {r.tone === 'red' ? '❗ ' : '🕒 '}
+                            {r.tone === 'red' ? '! ' : '◷ '}
                             {r.status}
                           </Text>
                         </View>
@@ -2174,7 +2187,7 @@ export default function EcoSmartAdminPortal() {
                       <Text style={styles.inspectSub}>Today, 09:10 · REQ-0401</Text>
                     </View>
                     <View style={[styles.statusBadge, styles.badgeRed]}>
-                      <Text style={[styles.statusBadgeText, styles.badgeRedText]}>❗ New</Text>
+                      <Text style={[styles.statusBadgeText, styles.badgeRedText]}>! New</Text>
                     </View>
                   </View>
 
@@ -2198,7 +2211,7 @@ export default function EcoSmartAdminPortal() {
                     </Text>
                   </View>
 
-                  <TouchableOpacity style={styles.authGreenBtn}>
+                  <TouchableOpacity onPress={() => showToast('Warning sent to Dutse Circular. Saved to the audit log.')} style={styles.authGreenBtn}>
                     <Text style={styles.authGreenBtnText}>Warn recycler</Text>
                   </TouchableOpacity>
 
@@ -2209,7 +2222,7 @@ export default function EcoSmartAdminPortal() {
                     <Text style={styles.redOutlineFullBtnText}>Suspend recycler</Text>
                   </TouchableOpacity>
 
-                  <TouchableOpacity style={styles.outlineFullBtn}>
+                  <TouchableOpacity onPress={() => showToast('Report closed. Both sides can still see their own messages.')} style={styles.outlineFullBtn}>
                     <Text style={styles.outlineFullBtnText}>Close report</Text>
                   </TouchableOpacity>
                 </View>
@@ -2289,7 +2302,7 @@ export default function EcoSmartAdminPortal() {
                               c.live ? styles.badgeGreenText : styles.badgeAmberText,
                             ]}
                           >
-                            {c.live ? '✓ Live' : '🕒 Draft'}
+                            {c.live ? '✓ Live' : '◷ Draft'}
                           </Text>
                         </View>
                       </View>
@@ -2340,7 +2353,7 @@ export default function EcoSmartAdminPortal() {
                     <Text style={styles.authGreenBtnText}>Publish</Text>
                   </TouchableOpacity>
 
-                  <TouchableOpacity style={styles.outlineFullBtn}>
+                  <TouchableOpacity onPress={() => showToast('Draft saved. It isn’t shown in the app until you publish.')} style={styles.outlineFullBtn}>
                     <Text style={styles.outlineFullBtnText}>Save draft</Text>
                   </TouchableOpacity>
                 </View>
@@ -2360,7 +2373,7 @@ export default function EcoSmartAdminPortal() {
                     Every admin action, with who did it and when. Nobody can edit this list.
                   </Text>
                 </View>
-                <TouchableOpacity style={styles.outlineActionBtn}>
+                <TouchableOpacity onPress={() => showToast('CSV export is coming soon.')} style={styles.outlineActionBtn}>
                   <Text style={styles.outlineActionBtnText}>Export CSV</Text>
                 </TouchableOpacity>
               </View>
@@ -2397,7 +2410,7 @@ export default function EcoSmartAdminPortal() {
                 </View>
 
                 {[
-                  { time: 'Today, 10:42', admin: 'Ifeoma', action: 'Changed PET guide range', on: 'Market rates', details: '₦80–₦140 → ₦80–₦150' },
+                  { time: 'Today, 10:42', admin: 'Ifeoma', action: 'Changed PET guide range', on: 'Market rates', details: '₦40–₦140 → ₦50–₦150' },
                   { time: 'Today, 10:05', admin: 'Ifeoma', action: 'Approved recycler', on: 'Musa Waste', details: 'Licence AEPB/RC/2025/0412' },
                   { time: 'Today, 09:51', admin: 'Tunde', action: 'Decided dispute · adjusted', on: 'REQ-0412', details: '₦600 to household' },
                   { time: 'Today, 09:40', admin: 'Tunde', action: 'Retried failed payout', on: 'PAY-0871', details: '₦12,500 to Bwari Renew' },
@@ -2416,10 +2429,10 @@ export default function EcoSmartAdminPortal() {
                 <View style={styles.tableFooterRow}>
                   <Text style={styles.cardMutedCount}>Showing 6 of 1,208 actions</Text>
                   <View style={{ flexDirection: 'row', gap: 8 }}>
-                    <TouchableOpacity style={styles.outlineActionBtn}>
+                    <TouchableOpacity onPress={() => showToast('You’re already on the newest page.')} style={styles.outlineActionBtn}>
                       <Text style={styles.outlineActionBtnText}>Previous</Text>
                     </TouchableOpacity>
-                    <TouchableOpacity style={styles.outlineActionBtn}>
+                    <TouchableOpacity onPress={() => showToast('Older entries are coming soon.')} style={styles.outlineActionBtn}>
                       <Text style={styles.outlineActionBtnText}>Next</Text>
                     </TouchableOpacity>
                   </View>
@@ -2594,7 +2607,7 @@ const styles = StyleSheet.create({
     marginRight: 6,
   },
   backToAppText: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: fonts.interSemiBold,
     color: colors.action,
   },
@@ -2611,7 +2624,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.pendingText,
   },
   switchPillText: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: fonts.interSemiBold,
     color: colors.border,
   },
@@ -2636,7 +2649,7 @@ const styles = StyleSheet.create({
     color: colors.action,
   },
   authBrandSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -2658,7 +2671,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   auth2faSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     lineHeight: 18,
@@ -2666,7 +2679,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   authFieldLabel: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interSemiBold,
     color: colors.neutralText,
     marginBottom: 6,
@@ -2678,25 +2691,25 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 9,
-    fontSize: 13,
+    fontSize: 14,
     fontFamily: fonts.interRegular,
     color: colors.ink,
   },
   authGreenBtn: {
     backgroundColor: colors.action,
     borderRadius: 8,
-    paddingVertical: 11,
+    height: 40,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 16,
   },
   authGreenBtnText: {
-    fontSize: 13,
+    fontSize: 14,
     fontFamily: fonts.interSemiBold,
     color: colors.onAction,
   },
   authForgotHint: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     textAlign: 'center',
@@ -2728,7 +2741,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   backupCodeLink: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interSemiBold,
     color: colors.action,
   },
@@ -2739,7 +2752,7 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   authStaffNoticeText: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: fonts.interRegular,
     color: colors.disabled,
   },
@@ -2749,67 +2762,73 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   sidebar: {
-    width: 215,
+    width: 248,
     backgroundColor: colors.surface,
     borderRightWidth: 1,
     borderRightColor: colors.border,
-    paddingVertical: 16,
-    paddingHorizontal: 10,
+    paddingVertical: 20,
+    paddingHorizontal: 16,
+    gap: 4,
   },
   sidebarBrandBox: {
-    paddingHorizontal: 10,
-    marginBottom: 16,
+    paddingLeft: 12,
+    paddingBottom: 20,
+    gap: 2,
   },
   sidebarBrandName: {
-    fontSize: 16,
+    fontSize: 18,
+    lineHeight: 24,
     fontFamily: fonts.manropeBold,
-    color: colors.action,
+    color: colors.brandDeep,
   },
   sidebarBrandSub: {
-    fontSize: 11,
+    fontSize: 13,
+    lineHeight: 18,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
-    marginTop: 1,
   },
   navRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 10,
-    paddingVertical: 9,
-    borderRadius: 8,
-    marginBottom: 2,
-    gap: 10,
+    height: 44,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    gap: 12,
   },
   navRowActive: {
     backgroundColor: colors.brandTint,
   },
   navLabel: {
     flex: 1,
-    fontSize: 13,
-    fontFamily: fonts.interSemiBold,
-    color: colors.neutralText,
+    fontSize: 15,
+    lineHeight: 22,
+    fontFamily: fonts.interRegular,
+    color: colors.ink,
   },
   navLabelActive: {
     color: colors.action,
     fontFamily: fonts.interSemiBold,
   },
   navBadge: {
-    paddingHorizontal: 7,
+    paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 12,
+    borderRadius: 999,
+    backgroundColor: colors.pendingBg,
   },
   navBadgeActive: {
-    backgroundColor: colors.action,
+    backgroundColor: colors.pendingBg,
   },
   navBadgeAmber: {
     backgroundColor: colors.pendingBg,
   },
   navBadgeText: {
-    fontSize: 11,
+    fontSize: 12,
+    lineHeight: 16,
     fontFamily: fonts.interSemiBold,
+    color: colors.pendingText,
   },
   navBadgeTextActive: {
-    color: colors.onAction,
+    color: colors.pendingText,
   },
   navBadgeTextAmber: {
     color: colors.pendingText,
@@ -2821,7 +2840,7 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
   },
   sidebarSignOutText: {
-    fontSize: 11,
+    fontSize: 13,
     color: colors.inkMuted,
     fontFamily: fonts.interSemiBold,
   },
@@ -2829,23 +2848,26 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   mainContent: {
-    padding: 24,
-    paddingBottom: 60,
+    paddingHorizontal: 32,
+    paddingTop: 28,
+    paddingBottom: 32,
+    gap: 24,
   },
   pageHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     flexWrap: 'wrap',
-    gap: 12,
+    gap: 24,
   },
   pageTitle: {
-    fontSize: 22,
+    fontSize: 24,
+    lineHeight: 32,
     fontFamily: fonts.manropeBold,
     color: colors.ink,
   },
   pageSubtitle: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -2864,37 +2886,38 @@ const styles = StyleSheet.create({
   },
   topSearchInput: {
     flex: 1,
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.ink,
   },
   kpiRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 12,
+    gap: 16,
   },
   kpiCard: {
     flex: 1,
     minWidth: 170,
+    gap: 6,
     backgroundColor: colors.surface,
     borderRadius: 12,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: 16,
+    padding: 20,
   },
   kpiLabel: {
-    fontSize: 11,
+    fontSize: 13,
     color: colors.inkMuted,
-    fontFamily: fonts.interSemiBold,
+    fontFamily: fonts.interMedium,
   },
   kpiNumber: {
-    fontSize: 24,
+    fontSize: 28,
+    lineHeight: 34,
     fontFamily: fonts.manropeBold,
     color: colors.ink,
-    marginVertical: 6,
   },
   kpiSub: {
-    fontSize: 11,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -2922,28 +2945,33 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   cardMutedCount: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: fonts.interRegular,
     color: colors.disabled,
   },
   tableHeaderRow: {
     flexDirection: 'row',
-    paddingVertical: 8,
+    alignItems: 'center',
+    height: 40,
+    gap: 24,
+    paddingHorizontal: 20,
+    backgroundColor: colors.surfaceSunken,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
   thText: {
-    fontSize: 11,
-    fontFamily: fonts.interSemiBold,
+    fontSize: 12,
+    fontFamily: fonts.interMedium,
     color: colors.inkMuted,
   },
   tableDataRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 11,
+    gap: 24,
+    minHeight: 56,
+    paddingHorizontal: 20,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
-    paddingHorizontal: 6,
   },
   rowHighlightGreen: {
     backgroundColor: colors.brandWash,
@@ -2951,25 +2979,31 @@ const styles = StyleSheet.create({
     borderLeftColor: colors.action,
   },
   tdBold: {
-    fontSize: 12,
-    fontFamily: fonts.interSemiBold,
+    fontSize: 14,
+    fontFamily: fonts.interMedium,
     color: colors.ink,
   },
   tdNormal: {
-    fontSize: 12,
+    fontSize: 14,
     fontFamily: fonts.interRegular,
-    color: colors.inkMuted,
+    color: colors.ink,
   },
   tdSub: {
-    fontSize: 11,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
   },
   statusBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    alignSelf: 'flex-start',
+    paddingLeft: 8,
+    paddingRight: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+    flexShrink: 0,
   },
   badgeAmber: {
     backgroundColor: colors.pendingBg,
@@ -2996,23 +3030,25 @@ const styles = StyleSheet.create({
     color: colors.inkMuted,
   },
   statusBadgeText: {
-    fontSize: 11,
+    fontSize: 12,
+    lineHeight: 16,
     fontFamily: fonts.interSemiBold,
+    // keep badges on one line
+    ...(Platform.OS === 'web' ? ({ whiteSpace: 'nowrap' } as any) : null),
   },
   todayMetricRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    alignItems: 'center',
+    paddingVertical: 8,
   },
   todayMetricLabel: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
   todayMetricVal: {
-    fontSize: 13,
+    fontSize: 14,
     fontFamily: fonts.interSemiBold,
     color: colors.ink,
   },
@@ -3032,7 +3068,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.brandTint,
   },
   subTabText: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: fonts.interSemiBold,
     color: colors.inkMuted,
   },
@@ -3054,18 +3090,18 @@ const styles = StyleSheet.create({
     borderLeftColor: colors.action,
   },
   queueItemName: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interSemiBold,
     color: colors.ink,
   },
   queueItemSub: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 1,
   },
   queueItemWait: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -3075,7 +3111,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   inspectSub: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
@@ -3088,12 +3124,12 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   innerCardTitle: {
-    fontSize: 13,
+    fontSize: 14,
     fontFamily: fonts.interSemiBold,
     color: colors.ink,
   },
   autoCheckLine: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.neutralText,
   },
@@ -3112,7 +3148,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   photoPlaceholderLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -3126,12 +3162,12 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
   },
   checkControlTitle: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interSemiBold,
     color: colors.ink,
   },
   checkControlSub: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -3151,7 +3187,7 @@ const styles = StyleSheet.create({
     borderColor: colors.action,
   },
   okBtnText: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: fonts.interSemiBold,
     color: colors.inkMuted,
   },
@@ -3170,7 +3206,7 @@ const styles = StyleSheet.create({
     borderColor: colors.errorText,
   },
   fixBtnText: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: fonts.interSemiBold,
     color: colors.inkMuted,
   },
@@ -3187,12 +3223,12 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
   },
   metaKey: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
   metaVal: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interSemiBold,
     color: colors.ink,
   },
@@ -3205,42 +3241,48 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
   },
   verifFooterWarning: {
-    fontSize: 12,
+    fontSize: 13,
     color: colors.errorText,
     fontFamily: fonts.interSemiBold,
   },
   outlineActionBtn: {
     paddingHorizontal: 14,
-    paddingVertical: 8,
+    height: 40,
     borderRadius: 8,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   outlineActionBtnText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interSemiBold,
     color: colors.ink,
   },
   solidGreenActionBtn: {
     paddingHorizontal: 14,
-    paddingVertical: 8,
+    height: 40,
     borderRadius: 8,
     backgroundColor: colors.action,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   solidGreenActionBtnText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interSemiBold,
     color: colors.onAction,
   },
   solidRedActionBtn: {
     paddingHorizontal: 14,
-    paddingVertical: 8,
+    height: 40,
     borderRadius: 8,
     backgroundColor: colors.errorText,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   solidRedActionBtnText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interSemiBold,
     color: colors.onAction,
   },
@@ -3251,12 +3293,12 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   quoteLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
   quoteBody: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.ink,
     marginTop: 2,
@@ -3268,13 +3310,13 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
   },
   timelineTime: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     width: 42,
   },
   timelineText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.ink,
     flex: 1,
@@ -3311,18 +3353,18 @@ const styles = StyleSheet.create({
     backgroundColor: colors.action,
   },
   decisionOptTitle: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interSemiBold,
     color: colors.ink,
   },
   decisionOptSub: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 2,
   },
   smallHelperText: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
   },
@@ -3332,7 +3374,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   auditHintText: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     flex: 1,
@@ -3341,13 +3383,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 8,
-    paddingVertical: 9,
+    height: 40,
     alignItems: 'center',
     backgroundColor: colors.surface,
     marginTop: 4,
+    justifyContent: 'center',
   },
   outlineFullBtnText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interSemiBold,
     color: colors.ink,
   },
@@ -3355,13 +3398,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#FECACA',
     borderRadius: 8,
-    paddingVertical: 9,
+    height: 40,
     alignItems: 'center',
     backgroundColor: colors.surface,
     marginTop: 4,
+    justifyContent: 'center',
   },
   redOutlineFullBtnText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interSemiBold,
     color: colors.errorText,
   },
@@ -3381,12 +3425,12 @@ const styles = StyleSheet.create({
     padding: 14,
   },
   redAlertTitle: {
-    fontSize: 13,
+    fontSize: 14,
     fontFamily: fonts.interSemiBold,
     color: colors.errorText,
   },
   redAlertBody: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.errorText,
     marginTop: 2,
@@ -3439,13 +3483,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.brandTint,
   },
   supportBubbleText: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.ink,
     lineHeight: 17,
   },
   supportBubbleTime: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 4,
@@ -3465,7 +3509,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 7,
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
   },
   recentPickupChip: {
@@ -3516,7 +3560,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   confirmModalSub: {
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: fonts.interRegular,
     color: colors.inkMuted,
     marginTop: 6,

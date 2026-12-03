@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   adminWebBackground: {
-    backgroundColor: colors.surfaceSunken,
+    backgroundColor: '#F6F7F9' /* Figma admin canvas */,
     alignItems: 'stretch',
   },
   phoneContainer: {
@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
           borderLeftWidth: 0,
           borderRightWidth: 0,
           shadowOpacity: 0,
-          backgroundColor: colors.surfaceSunken,
+          backgroundColor: '#F6F7F9',
         }
       : {}),
   },
