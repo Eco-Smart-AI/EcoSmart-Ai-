@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -40,6 +40,7 @@ import { colors, fonts } from '@/theme';
 
 import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 import { showToast } from '@/utils/toast';
+import { signIn, signOut, fetchMyProfile, firstName, type Profile } from '@/utils/auth';
 export type AdminSection =
   | 'sign_in'
   | 'two_factor'
@@ -69,12 +70,33 @@ export default function EcoSmartAdminPortal() {
   // Current active view across all 15 frames of Copy 9
   // ?section=disputes etc. opens a section directly (handy for review and links).
   const { section: sectionParam } = useLocalSearchParams<{ section?: string }>();
+  const linkedSection =
+    typeof sectionParam === 'string' && sectionParam && sectionParam !== 'sign_in' && sectionParam !== 'two_factor'
+      ? (sectionParam as AdminSection)
+      : null;
+  // Real admins always start on sign-in until their account is checked.
   const [section, setSection] = useState<AdminSection>(
-    typeof sectionParam === 'string' && sectionParam ? (sectionParam as AdminSection) : SHOW_DEMO_TOOLS ? 'overview' : 'sign_in'
+    SHOW_DEMO_TOOLS ? linkedSection ?? 'overview' : 'sign_in'
   );
   const [popupModal, setPopupModal] = useState<AdminPopupModal>(null);
 
   // Auth state (Screen 00)
+  const [admin, setAdmin] = useState<Profile | null>(null);
+  const [signingIn, setSigningIn] = useState(false);
+
+  // Real admins: stay signed in across visits; anyone else sees the sign-in page.
+  useEffect(() => {
+    if (SHOW_DEMO_TOOLS) return;
+    fetchMyProfile().then((p) => {
+      if (p?.role === 'admin' && p.status === 'active') {
+        setAdmin(p);
+        setSection(linkedSection ?? 'overview');
+      } else {
+        setSection('sign_in');
+      }
+    });
+  }, []);
+
   const [staffEmail, setStaffEmail] = useState(SHOW_DEMO_TOOLS ? 'ifeoma@ecosmart.ng' : '');
   const [staffPassword, setStaffPassword] = useState(SHOW_DEMO_TOOLS ? 'password1234' : '');
   const [otpDigits, setOtpDigits] = useState(['4', '8', '2', '0', '3', '']);
@@ -274,15 +296,36 @@ export default function EcoSmartAdminPortal() {
 
               <TouchableOpacity
                 style={styles.authGreenBtn}
-                onPress={() => {
+                disabled={signingIn}
+                onPress={async () => {
                   if (!staffEmail.includes('@') || staffPassword.length === 0) {
                     showToast('Enter your work email and password.');
                     return;
                   }
-                  setSection('two_factor');
+                  if (SHOW_DEMO_TOOLS) {
+                    setSection('two_factor');
+                    return;
+                  }
+                  // Real admin sign-in (Supabase). Only accounts with role 'admin' get in.
+                  setSigningIn(true);
+                  const res = await signIn(staffEmail, staffPassword);
+                  setSigningIn(false);
+                  if (!res.ok) {
+                    showToast(res.message === 'Enter a valid Nigerian phone number.' ? 'Enter your work email.' : res.message);
+                    return;
+                  }
+                  if (res.profile.role !== 'admin') {
+                    await signOut();
+                    showToast('This account isn’t an EcoSmart admin.');
+                    return;
+                  }
+                  setAdmin(res.profile);
+                  setStaffPassword('');
+                  // 2-step codes (A-00b) come later; go straight in for now.
+                  setSection('overview');
                 }}
               >
-                <Text style={styles.authGreenBtnText}>Sign in</Text>
+                <Text style={styles.authGreenBtnText}>{signingIn ? 'Signing in…' : 'Sign in'}</Text>
               </TouchableOpacity>
 
               <Text style={styles.authForgotHint}>
@@ -422,9 +465,15 @@ export default function EcoSmartAdminPortal() {
 
           <TouchableOpacity
             style={styles.sidebarSignOut}
-            onPress={() => setSection('sign_in')}
+            onPress={async () => {
+              if (!SHOW_DEMO_TOOLS) await signOut();
+              setAdmin(null);
+              setSection('sign_in');
+            }}
           >
-            <Text style={styles.sidebarSignOutText}>Ifeoma A. · Sign out</Text>
+            <Text style={styles.sidebarSignOutText}>
+              {(admin?.full_name?.trim() || (SHOW_DEMO_TOOLS ? 'Ifeoma A.' : 'Admin')) + ' · Sign out'}
+            </Text>
           </TouchableOpacity>
         </View>
 
@@ -441,7 +490,9 @@ export default function EcoSmartAdminPortal() {
             <View style={{ gap: 18 }}>
               <View style={styles.pageHeaderRow}>
                 <View>
-                  <Text style={styles.pageTitle}>Good morning, Ifeoma</Text>
+                  <Text style={styles.pageTitle}>
+                    {'Good morning, ' + (firstName(admin) || (SHOW_DEMO_TOOLS ? 'Ifeoma' : 'admin'))}
+                  </Text>
                   <Text style={styles.pageSubtitle}>Thursday 12 Nov · Abuja pilot</Text>
                 </View>
                 <View style={styles.topSearchBox}>

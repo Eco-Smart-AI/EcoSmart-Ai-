@@ -27,6 +27,8 @@ import { LanguageBottomSheet } from '../components/sheets/LanguageBottomSheet';
 import { colors, fonts } from '@/theme';
 
 import { showToast } from '@/utils/toast';
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
+import { signUpWithPhone } from '@/utils/auth';
 export default function SignUpScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
@@ -52,8 +54,33 @@ export default function SignUpScreen() {
     password === confirmPassword &&
     agreedToTerms;
 
-  const handleCreateAccount = () => {
-    // Navigate to phone verification (S-06)
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleCreateAccount = async () => {
+    if (submitting) return;
+    if (!fullName.trim()) return showToast('Enter your full name.');
+    if (phone.replace(/\D/g, '').length < 10) return showToast('Enter your phone number.');
+    if (password.length < 6) return showToast('Use at least 6 characters for your password.');
+    if (password !== confirmPassword) return showToast('The two passwords don’t match.');
+    if (!agreedToTerms) return showToast('Please agree to the Terms and Privacy Policy.');
+
+    if (!SHOW_DEMO_TOOLS) {
+      // Real account in Supabase (phone + password; SMS codes come later).
+      setSubmitting(true);
+      const res = await signUpWithPhone({
+        phone,
+        password,
+        fullName: fullName.trim(),
+        role: isHousehold ? 'household' : 'recycler',
+        email: email.trim() || undefined,
+      });
+      setSubmitting(false);
+      if (!res.ok) return showToast(res.message);
+      router.replace({ pathname: '/account-verified' as any, params: { role } });
+      return;
+    }
+
+    // Demo mode: the designed flow with the phone-code screen (S-06)
     router.push({
       pathname: '/verify-phone' as any,
       params: { phone: `+234${phone.replace(/^0+/, '')}`, role },
@@ -246,9 +273,11 @@ export default function SignUpScreen() {
             style={[styles.createBtn, isFormValid && styles.createBtnActive]}
             onPress={handleCreateAccount}
             activeOpacity={0.85}
+            disabled={submitting}
+            accessibilityState={{ busy: submitting }}
           >
             <Text style={[styles.createBtnText, isFormValid && styles.createBtnTextActive]}>
-              {t('signUp.createAccount')}
+              {submitting ? 'Creating your account…' : t('signUp.createAccount')}
             </Text>
           </TouchableOpacity>
         </View>

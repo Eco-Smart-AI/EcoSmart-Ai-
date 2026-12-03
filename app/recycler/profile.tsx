@@ -41,6 +41,7 @@ import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
 import { colors, fonts, shadows } from '@/theme';
 
 import { SHOW_DEMO_TOOLS } from '@/utils/demo';
+import { signOut } from '@/utils/auth';
 type ProfileView =
   | 'overview'
   | 'reviews'
@@ -722,9 +723,10 @@ export default function RecyclerProfileScreen() {
 
             <TouchableOpacity
               style={styles.logoutRedLinkBtn}
-              onPress={() => {
+              onPress={async () => {
+                await signOut();
                 setView('overview');
-                router.push('/sign-in' as any);
+                router.replace('/sign-in' as any);
               }}
             >
               <Text style={styles.logoutRedLinkText}>Log out</Text>
