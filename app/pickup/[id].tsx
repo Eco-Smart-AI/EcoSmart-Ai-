@@ -11,6 +11,7 @@ import {
   Modal,
   TextInput,
   ActivityIndicator,
+  Linking,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
@@ -90,6 +91,8 @@ export default function PickupDetailScreen() {
     live
   );
   const realPickup = pickupFeed.data;
+  const isYard = live && realPickup?.pickup_type === 'yard_dropoff';
+  const [onMyWaySending, setOnMyWaySending] = useState(false);
 
   // Data (sample values in demo mode)
   const recyclerName = live ? realPickup?.other_party_name || 'Your recycler' : 'Kubwa Green Hub';
@@ -333,6 +336,10 @@ export default function PickupDetailScreen() {
                     <Text style={[styles.mainHeadline, { textAlign: 'center' }]}>
                       {live && realPickup?.status === 'pending'
                         ? 'Waiting for a recycler to accept'
+                        : live && isYard && realPickup?.status === 'accepted'
+                        ? `${recyclerName} is expecting you`
+                        : live && isYard
+                        ? `You're on your way to ${recyclerName}`
                         : live && realPickup?.status === 'accepted'
                         ? `${recyclerName} accepted your request`
                         : `${recyclerName} is on the way`}
@@ -342,6 +349,10 @@ export default function PickupDetailScreen() {
                         ? 'About 8 minutes. Get your bottles ready by the gate.'
                         : realPickup?.status === 'pending'
                         ? 'We’ll show it here as soon as a recycler accepts.'
+                        : isYard && realPickup?.status === 'accepted'
+                        ? `Bring it to their yard${realPickup?.scheduled_window ? ` · ${realPickup.scheduled_window}` : ''}. Tap “I’m on my way” when you leave.`
+                        : isYard
+                        ? 'They’ll weigh it in front of you at the yard, then send you the amount to check.'
                         : realPickup?.status === 'accepted'
                         ? `Pickup time: ${realPickup?.scheduled_window || 'to be agreed'}. Chat with them if anything changes.`
                         : 'Get your waste ready by the gate. They’ll weigh it in front of you.'}
@@ -356,6 +367,22 @@ export default function PickupDetailScreen() {
                       <Text style={[styles.p01MapText, { textAlign: 'center', paddingHorizontal: 16 }]}>
                         {realPickup?.address || ''}
                       </Text>
+                      {isYard && !!realPickup?.address && (
+                        <TouchableOpacity
+                          onPress={() =>
+                            Linking.openURL(
+                              'https://www.google.com/maps/search/?api=1&query=' +
+                                encodeURIComponent(realPickup.address + ', Abuja')
+                            )
+                          }
+                          activeOpacity={0.7}
+                          style={{ marginTop: 8 }}
+                        >
+                          <Text style={[styles.p01MapText, { color: colors.action, textDecorationLine: 'underline' }]}>
+                            Open in Maps
+                          </Text>
+                        </TouchableOpacity>
+                      )}
                     </View>
                   ) : (
                   <View style={styles.p01Map}>
@@ -364,6 +391,26 @@ export default function PickupDetailScreen() {
                     </View>
                     <Text style={styles.p01MapText}>0.6 km away</Text>
                   </View>
+                  )}
+
+                  {live && isYard && realPickup?.status === 'accepted' && (
+                    <TouchableOpacity
+                      style={[styles.nextStageBtn, { backgroundColor: colors.action }, onMyWaySending && { opacity: 0.6 }]}
+                      disabled={onMyWaySending}
+                      onPress={async () => {
+                        setOnMyWaySending(true);
+                        const r = await updatePickup(requestId, { status: 'en_route' });
+                        setOnMyWaySending(false);
+                        if (!r.ok) return showToast(r.message);
+                        showToast(`${recyclerName} can see you're on your way.`);
+                        pickupFeed.refresh();
+                      }}
+                      activeOpacity={0.85}
+                    >
+                      <Text style={styles.nextStageBtnText}>
+                        {onMyWaySending ? 'Sending…' : 'I’m on my way'}
+                      </Text>
+                    </TouchableOpacity>
                   )}
 
                   {(!live || realPickup?.status !== 'pending') && (

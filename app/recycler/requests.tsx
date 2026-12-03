@@ -167,6 +167,7 @@ export default function RecyclerRequestsScreen() {
                         </Text>
                         <Text style={styles.cardLocation}>
                           {p.area}
+                          {p.pickup_type === 'yard_dropoff' ? ' · brings it to your yard' : ' · home pickup'}
                           {p.scheduled_window ? ` · ${p.scheduled_window}` : ''}
                         </Text>
                       </View>
@@ -223,7 +224,7 @@ export default function RecyclerRequestsScreen() {
                       <View style={{ flex: 1, marginLeft: 12 }}>
                         <Text style={styles.cardUserName}>{p.other_party_name || 'Household'}</Text>
                         <Text style={styles.cardLocation}>
-                          {p.area} · {materialText(p)}
+                          {p.area} · {p.pickup_type === 'yard_dropoff' ? 'Drop-off' : 'Pickup'} · {materialText(p)}
                         </Text>
                       </View>
                       <Text style={styles.timeAgo}>{p.scheduled_window || ago(p.created_at)}</Text>
@@ -235,7 +236,7 @@ export default function RecyclerRequestsScreen() {
                       <Text style={styles.priceEstimateText}>
                         {p.status === 'completed'
                           ? `${naira(p.final_payout_naira)} paid`
-                          : `${naira(p.estimated_payout_naira)} set aside`}
+                          : `~${naira(p.estimated_payout_naira)} offered`}
                       </Text>
                     </View>
                     <TouchableOpacity
