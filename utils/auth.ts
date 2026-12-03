@@ -1,0 +1,164 @@
+import { useEffect, useState } from 'react';
+import type { Session } from '@supabase/supabase-js';
+import { supabase } from '@/lib/supabase';
+
+export type Role = 'household' | 'recycler' | 'admin';
+
+export interface Profile {
+  id: string;
+  role: Role;
+  full_name: string;
+  phone: string | null;
+  email: string | null;
+  area: string | null;
+  address: string | null;
+  status: 'active' | 'suspended';
+}
+
+/**
+ * Nigerian numbers: 0803…, 803…, +234803…, 234803… -> '2348031234567', or null.
+ * Must match the 'signup' server function.
+ */
+export function normalisePhone(input: string): string | null {
+  let d = input.replace(/\D/g, '');
+  if (d.startsWith('234')) d = d.slice(3);
+  if (d.startsWith('0')) d = d.slice(1);
+  if (!/^[789][01]\d{8}$/.test(d)) return null;
+  return '234' + d;
+}
+
+/** Phone accounts sign in with an internal address built from the number (no SMS yet). */
+export const phoneLoginId = (phone234: string) => `${phone234}@phone.ecosmart.invalid`;
+
+/** Friendly message for anything that goes wrong talking to the server. */
+export function friendlyError(e: unknown): string {
+  const msg = String((e as any)?.message || e || '').toLowerCase();
+  if (msg.includes('invalid login') || msg.includes('invalid_credentials')) {
+    return 'Wrong phone number or password.';
+  }
+  if (msg.includes('network') || msg.includes('fetch')) {
+    return 'No connection. Check your internet and try again.';
+  }
+  return 'Something went wrong. Please try again.';
+}
+
+/** Create an account (phone + password) and sign straight in. */
+export async function signUpWithPhone(input: {
+  phone: string;
+  password: string;
+  fullName: string;
+  role: 'household' | 'recycler';
+  email?: string;
+}): Promise<{ ok: true } | { ok: false; message: string }> {
+  const phone = normalisePhone(input.phone);
+  if (!phone) return { ok: false, message: 'Enter a valid Nigerian phone number.' };
+  const { data, error } = await supabase.functions.invoke('signup', {
+    body: {
+      phone,
+      password: input.password,
+      full_name: input.fullName,
+      role: input.role,
+      email: input.email || undefined,
+    },
+  });
+  if (error) {
+    // Server sends a readable message in the body for 4xx answers.
+    let message = 'We couldn’t create your account. Please try again.';
+    try {
+      const body = await (error as any).context?.json?.();
+      if (body?.message) message = body.message;
+    } catch {}
+    return { ok: false, message };
+  }
+  if (!data?.ok) return { ok: false, message: 'We couldn’t create your account. Please try again.' };
+  const signIn = await supabase.auth.signInWithPassword({
+    email: phoneLoginId(phone),
+    password: input.password,
+  });
+  if (signIn.error) return { ok: false, message: friendlyError(signIn.error) };
+  return { ok: true };
+}
+
+/** Sign in with a phone number (households, recyclers) or an email (admins). */
+export async function signIn(
+  identifier: string,
+  password: string
+): Promise<{ ok: true; profile: Profile } | { ok: false; message: string }> {
+  const id = identifier.trim();
+  let email: string;
+  if (id.includes('@')) {
+    email = id.toLowerCase();
+  } else {
+    const phone = normalisePhone(id);
+    if (!phone) return { ok: false, message: 'Enter a valid Nigerian phone number.' };
+    email = phoneLoginId(phone);
+  }
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) return { ok: false, message: friendlyError(error) };
+  const profile = await fetchMyProfile();
+  if (!profile) {
+    await supabase.auth.signOut();
+    return { ok: false, message: 'We couldn’t load your account. Please try again.' };
+  }
+  if (profile.status === 'suspended') {
+    await supabase.auth.signOut();
+    return { ok: false, message: 'This account is suspended. Contact EcoSmart support.' };
+  }
+  return { ok: true, profile };
+}
+
+export async function signOut() {
+  await supabase.auth.signOut();
+}
+
+export async function fetchMyProfile(): Promise<Profile | null> {
+  const { data: userData } = await supabase.auth.getUser();
+  const uid = userData.user?.id;
+  if (!uid) return null;
+  const { data } = await supabase
+    .from('profiles')
+    .select('id, role, full_name, phone, email, area, address, status')
+    .eq('id', uid)
+    .maybeSingle();
+  return (data as Profile) ?? null;
+}
+
+/** Where each kind of account lands after signing in. */
+export const homeFor = (role: Role) =>
+  role === 'admin' ? '/admin' : role === 'recycler' ? '/recycler/home' : '/home';
+
+/** The signed-in person's profile (null while loading or when signed out). */
+export function useProfile() {
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    let alive = true;
+    const load = async (session: Session | null) => {
+      if (!session) {
+        if (alive) {
+          setProfile(null);
+          setLoading(false);
+        }
+        return;
+      }
+      const p = await fetchMyProfile();
+      if (alive) {
+        setProfile(p);
+        setLoading(false);
+      }
+    };
+    supabase.auth.getSession().then(({ data }) => load(data.session));
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
+      load(session);
+    });
+    return () => {
+      alive = false;
+      sub.subscription.unsubscribe();
+    };
+  }, []);
+  return { profile, loading };
+}
+
+/** First name for greetings ("Good morning, Amina"). */
+export const firstName = (p: Profile | null) =>
+  (p?.full_name || '').trim().split(/\s+/)[0] || '';

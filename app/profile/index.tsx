@@ -28,6 +28,7 @@ import { colors, fonts, shadows } from '@/theme';
 import { MinaFab } from '@/components/common/MinaFab';
 
 import { SHOW_DEMO_TOOLS } from '@/utils/demo';
+import { useProfile, signOut } from '@/utils/auth';
 type ProfileDemoMode =
   | '12.2_profile'
   | '5.10_notifications'
@@ -36,6 +37,9 @@ type ProfileDemoMode =
   | '6.18_session_expired';
 
 export default function ProfileScreen() {
+  const { profile } = useProfile();
+  const displayName = profile?.full_name?.trim() || 'Musa Abdullahi';
+  const initials = displayName.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || '').join('');
   const router = useRouter();
   const { i18n } = useTranslation();
 
@@ -123,11 +127,11 @@ export default function ProfileScreen() {
             {/* User Card */}
             <View style={styles.userCard}>
               <View style={styles.userAvatar}>
-                <Text style={styles.userAvatarText}>MA</Text>
+                <Text style={styles.userAvatarText}>{initials}</Text>
               </View>
               <View>
-                <Text style={styles.userName}>Musa Abdullahi</Text>
-                <Text style={styles.userMeta}>Household · Kubwa, Abuja</Text>
+                <Text style={styles.userName}>{displayName}</Text>
+                <Text style={styles.userMeta}>Household · {profile?.area || 'Kubwa'}, Abuja</Text>
               </View>
             </View>
 
@@ -221,7 +225,10 @@ export default function ProfileScreen() {
             {/* Log Out Button */}
             <TouchableOpacity
               style={styles.logoutCard}
-              onPress={() => setMode('6.18_session_expired')}
+              onPress={async () => {
+                await signOut();
+                setMode('6.18_session_expired');
+              }}
             >
               <LogOut size={18} color={colors.errorText} />
               <Text style={styles.logoutText}>Log out</Text>

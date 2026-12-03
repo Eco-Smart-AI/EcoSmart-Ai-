@@ -34,7 +34,10 @@ import { colors, fonts, shadows } from '@/theme';
 import { WalletCard } from '@/components/common/WalletCard';
 
 import { SHOW_DEMO_TOOLS } from '@/utils/demo';
+import { useProfile, firstName } from '@/utils/auth';
 export default function HomeScreen() {
+  const { profile } = useProfile();
+  const name = firstName(profile);
   const router = useRouter();
   const { t } = useTranslation();
 
@@ -88,11 +91,17 @@ export default function HomeScreen() {
         {/* User Greeting and Location */}
         <View style={styles.greetingSection}>
           <Text style={styles.greetingTitle}>
-            {isFirstVisit ? t('home.welcome') : t('home.goodMorning')}
+            {(() => {
+              const line = isFirstVisit ? t('home.welcome') : t('home.goodMorning');
+              // Translations say "…, Musa": use the signed-in person's first name.
+              return name ? line.replace('Musa', name) : line;
+            })()}
           </Text>
           <View style={styles.locationRow}>
             <MapPin size={14} color={colors.inkMuted} />
-            <Text style={styles.locationText}>{t('home.location')}</Text>
+            <Text style={styles.locationText}>
+              {profile?.area ? `${profile.area}, Abuja` : t('home.location')}
+            </Text>
           </View>
         </View>
 

@@ -18,6 +18,7 @@ import { LanguageBottomSheet } from '../components/sheets/LanguageBottomSheet';
 import { colors, fonts } from '@/theme';
 
 import { showToast } from '@/utils/toast';
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 export default function ForgotPasswordScreen() {
   const router = useRouter();
   const { t } = useTranslation();
@@ -29,6 +30,11 @@ export default function ForgotPasswordScreen() {
   const [langSheetVisible, setLangSheetVisible] = useState(false);
 
   const handleSendCode = () => {
+    if (!SHOW_DEMO_TOOLS) {
+      // Reset codes need SMS, which isn't set up yet.
+      showToast('Password reset by SMS is coming soon. Contact EcoSmart support to reset it for now.');
+      return;
+    }
     // For demo purposes: if input contains '0000' or 'notfound', trigger S-09c error state
     if (
       (activeTab === 'phone' && phoneNumber.includes('0000')) ||

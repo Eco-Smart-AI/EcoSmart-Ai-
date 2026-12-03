@@ -21,6 +21,7 @@ import { colors, fonts } from '@/theme';
 import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 import { getPreferredRole } from '@/utils/session';
 import { showToast } from '@/utils/toast';
+import { signIn, homeFor } from '@/utils/auth';
 export default function SignInScreen() {
   const router = useRouter();
   const { t } = useTranslation();
@@ -35,24 +36,43 @@ export default function SignInScreen() {
 
   const isIdentifierValid = identifier.trim().length >= 5;
 
-  const handleSignIn = () => {
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const handleSignIn = async () => {
+    if (submitting) return;
     if (!isIdentifierValid) {
-      showToast('Enter your phone number or email.');
+      showToast('Enter your phone number.');
       return;
     }
     if (password.length === 0) {
       showToast('Enter your password.');
       return;
     }
-    // For demo purposes: if password is 'wrong' or 'error', show S-08b error state
-    if (password.toLowerCase() === 'wrong' || password.toLowerCase() === 'error') {
-      setHasError(true);
+
+    if (SHOW_DEMO_TOOLS) {
+      // Demo mode: no real accounts. 'wrong' / 'error' shows the S-08b error state.
+      if (password.toLowerCase() === 'wrong' || password.toLowerCase() === 'error') {
+        setHasError(true);
+        return;
+      }
+      setHasError(false);
+      router.replace((loginRole === 'recycler' ? '/recycler/home' : '/home') as any);
       return;
     }
 
+    // Real sign-in (Supabase). The account decides where you land.
+    setSubmitting(true);
+    const res = await signIn(identifier, password);
+    setSubmitting(false);
+    if (!res.ok) {
+      setErrorMessage(res.message);
+      setHasError(true);
+      return;
+    }
     setHasError(false);
-    // Navigate to Household Home (/home) or Recycler Home (/recycler/home)
-    router.replace((loginRole === 'recycler' ? '/recycler/home' : '/home') as any);
+    setErrorMessage(null);
+    router.replace(homeFor(res.profile.role) as any);
   };
 
   return (
@@ -153,7 +173,7 @@ export default function SignInScreen() {
               <User size={18} color={colors.disabled} />
               <TextInput
                 style={styles.textInput}
-                placeholder="0803 000 0000 or email"
+                placeholder="0803 000 0000"
                 placeholderTextColor={colors.disabled}
                 value={identifier}
                 onChangeText={(val) => {
@@ -210,7 +230,7 @@ export default function SignInScreen() {
               <View style={styles.errorRow}>
                 <AlertCircle size={15} color={colors.errorText} />
                 <Text style={styles.errorText}>
-                  {t('signIn.wrongPasswordError')}
+                  {errorMessage || t('signIn.wrongPasswordError')}
                 </Text>
               </View>
             )}
@@ -221,8 +241,12 @@ export default function SignInScreen() {
             style={styles.signInBtn}
             onPress={handleSignIn}
             activeOpacity={0.85}
+            disabled={submitting}
+            accessibilityState={{ busy: submitting }}
           >
-            <Text style={styles.signInBtnText}>{t('signIn.signInBtn')}</Text>
+            <Text style={styles.signInBtnText}>
+              {submitting ? 'Signing in…' : t('signIn.signInBtn')}
+            </Text>
           </TouchableOpacity>
         </View>
 
