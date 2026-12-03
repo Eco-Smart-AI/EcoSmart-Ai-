@@ -8,19 +8,16 @@ interface Props {
 }
 
 /**
- * Figma: Design system → 03 · Navigation → "BrandWave" (480 × 26).
- * The path is copied from the Figma export so the curve matches exactly.
+ * Brand wave: the soft bottom edge of the tinted header.
+ * One long, gentle S-curve (instead of Figma's original six small bumps, which
+ * looked busy on phones). viewBox 480 x 12; drawn at 10px tall by default.
  */
-const BRAND_WAVE_PATH =
-  'M0 0H480V25.004C480 25.004 457.453 21.103 441.5 20.219C412.25 18.599 396.717 25.016 367 25.004' +
-  'C346.483 24.996 315 22.689 315 22.689C294.068 22.661 282.923 20.414 262 20.219' +
-  'C226.736 19.891 208.134 25.994 173 25.004C146.422 24.255 134.081 19.723 107.5 18.985' +
-  'C70.465 17.956 46.555 30.088 14 24.541C8.118 23.539 0 21.454 0 21.454V0Z';
+const BRAND_WAVE_PATH = 'M0 0H480V3C392 3 360 11 240 11C120 11 88 6 0 6V0Z';
 
-export const TopGreenWave: React.FC<Props> = ({ height = 16 }) => {
+export const TopGreenWave: React.FC<Props> = ({ height = 10 }) => {
   return (
     <View style={[styles.container, { height }]} pointerEvents="none">
-      <Svg width="100%" height={height} viewBox="0 0 480 26" preserveAspectRatio="none">
+      <Svg width="100%" height={height} viewBox="0 0 480 12" preserveAspectRatio="none">
         <Path d={BRAND_WAVE_PATH} fill={colors.brandTint} />
       </Svg>
     </View>

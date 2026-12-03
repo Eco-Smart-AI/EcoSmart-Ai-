@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
   },
   waveContainer: {
     width: '100%',
-    height: 16,
+    height: 10,
     backgroundColor: 'transparent',
   },
 });

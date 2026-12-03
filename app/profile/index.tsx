@@ -67,6 +67,8 @@ export default function ProfileScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <AppHeader
+        // Wave only on the main page of this tab; inner pages get the plain header.
+        showWave={mode === '12.2_profile'}
         showBack={false}
         rightAction="bell"
         onPressBell={() => setMode('5.10_notifications')}

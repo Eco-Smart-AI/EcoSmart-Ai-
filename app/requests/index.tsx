@@ -51,7 +51,7 @@ export default function RequestsScreen() {
       <AppHeader
         showBack={false}
         rightAction="bell"
-        onPressBell={() => router.push('/profile?tab=notifications' as any)}
+        onPressBell={() => router.push('/profile?view=notifications' as any)}
       />
 
       {/* Demo Switcher for all 8 Request states in Screens · 12 */}
