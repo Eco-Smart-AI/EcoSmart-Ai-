@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { LiveVerification } from '@/components/live/LiveVerification';
 import {
   View,
   Text,
@@ -46,7 +47,7 @@ type VerificationFrame =
   | 'licence_expiring'
   | 'account_paused';
 
-export default function RecyclerVerificationScreen() {
+function RecyclerVerificationScreen() {
   const router = useRouter();
 
   const [frame, setFrame] = useState<VerificationFrame>('before_you_start');
@@ -1549,3 +1550,8 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
 });
+
+/** Real accounts get the live version; demo mode (?demo=1) keeps the designed samples. */
+export default function RecyclerVerificationScreenRoute() {
+  return SHOW_DEMO_TOOLS ? <RecyclerVerificationScreen /> : <LiveVerification />;
+}
