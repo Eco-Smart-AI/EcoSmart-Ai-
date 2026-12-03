@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { LiveMina } from '@/components/live/LiveMina';
 import {
   View,
   Text,
@@ -39,7 +40,7 @@ type MinaFrame =
   | 'human_handoff'
   | 'offline';
 
-export default function RecyclerMinaScreen() {
+function RecyclerMinaScreen() {
   const router = useRouter();
   const [frame, setFrame] = useState<MinaFrame>('start');
   const [inputText, setInputText] = useState('');
@@ -884,3 +885,8 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
 });
+
+/** Real accounts get the live version; demo mode (?demo=1) keeps the designed samples. */
+export default function RecyclerMinaScreenRoute() {
+  return SHOW_DEMO_TOOLS ? <RecyclerMinaScreen /> : <LiveMina role="recycler" />;
+}

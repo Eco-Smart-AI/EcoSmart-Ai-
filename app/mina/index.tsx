@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { LiveMina } from '@/components/live/LiveMina';
 import {
   View,
   Text,
@@ -37,7 +38,7 @@ type MinaDemoMode =
 
 const MINA_LANGS = ['English', 'Pidgin', 'Hausa', 'Yoruba', 'Igbo'];
 
-export default function AskMinaScreen() {
+function AskMinaScreen() {
   const router = useRouter();
 
   const [mode, setMode] = useState<MinaDemoMode>('14.1_welcome');
@@ -989,3 +990,8 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
 });
+
+/** Real accounts get the live version; demo mode (?demo=1) keeps the designed samples. */
+export default function AskMinaScreenRoute() {
+  return SHOW_DEMO_TOOLS ? <AskMinaScreen /> : <LiveMina role="household" />;
+}

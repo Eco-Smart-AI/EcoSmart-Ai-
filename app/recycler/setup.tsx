@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -28,20 +28,15 @@ import { colors, fonts, shadows } from '@/theme';
 
 import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 import { showToast } from '@/utils/toast';
+import { MATERIALS, ABUJA_AREAS, useMarketRates } from '@/utils/materials';
+import { fetchMyRecyclerProfile, saveMyRecyclerProfile } from '@/utils/recyclers';
+import { useProfile } from '@/utils/auth';
 type SetupStep = 'step1' | 'step2' | 'step3' | 'step4' | 'live';
 type OperationSize = 'just_me' | 'small_team' | 'facility';
 
-const MATERIAL_OPTIONS = [
-  { id: 'plastic', title: 'Plastic', sub: 'PET, HDPE' },
-  { id: 'glass', title: 'Glass', sub: 'Bottles, jars' },
-  { id: 'paper', title: 'Paper', sub: 'Office, news' },
-  { id: 'cardboard', title: 'Cardboard', sub: 'Boxes' },
-  { id: 'aluminium', title: 'Aluminium', sub: 'Cans, foil' },
-  { id: 'steel', title: 'Steel', sub: 'Scrap metal' },
-  { id: 'electronics', title: 'Electronics', sub: 'E-waste' },
-  { id: 'batteries', title: 'Batteries', sub: 'All types' },
-  { id: 'textiles', title: 'Textiles', sub: 'Clothes' },
-];
+const MATERIAL_OPTIONS = SHOW_DEMO_TOOLS
+  ? MATERIALS.slice(0, 9)
+  : MATERIALS;
 
 export default function RecyclerSetupScreen() {
   const router = useRouter();
@@ -51,18 +46,14 @@ export default function RecyclerSetupScreen() {
   // Step 1 state
   const [photoAdded, setPhotoAdded] = useState(false);
   const [operationSize, setOperationSize] = useState<OperationSize>('just_me');
-  const [businessName, setBusinessName] = useState('Musa Waste Collection');
+  const [businessName, setBusinessName] = useState(SHOW_DEMO_TOOLS ? 'Musa Waste Collection' : '');
   const [description, setDescription] = useState(
-    'We buy PET, cardboard and cans across Kubwa. Mon–Sat.'
+    SHOW_DEMO_TOOLS ? 'We buy PET, cardboard and cans across Kubwa. Mon–Sat.' : ''
   );
 
   // Step 2 state
-  const [yardAddress, setYardAddress] = useState('12 Gado Nasko Road, Kubwa');
-  const [coveredAreas, setCoveredAreas] = useState<string[]>([
-    'Kubwa',
-    'Dutse',
-    'Byazhin',
-  ]);
+  const [yardAddress, setYardAddress] = useState(SHOW_DEMO_TOOLS ? '12 Gado Nasko Road, Kubwa' : '');
+  const [coveredAreas, setCoveredAreas] = useState<string[]>(SHOW_DEMO_TOOLS ? ['Kubwa', 'Dutse', 'Byazhin'] : []);
   const [workDays, setWorkDays] = useState<string[]>([
     'Mon',
     'Tue',
@@ -76,11 +67,7 @@ export default function RecyclerSetupScreen() {
   const [takingPickupsNow, setTakingPickupsNow] = useState(true);
 
   // Step 3 state
-  const [selectedMaterials, setSelectedMaterials] = useState<string[]>([
-    'plastic',
-    'cardboard',
-    'aluminium',
-  ]);
+  const [selectedMaterials, setSelectedMaterials] = useState<string[]>(SHOW_DEMO_TOOLS ? ['pet', 'carton', 'cans'] : []);
   const [homePickup, setHomePickup] = useState(true);
   const [yardDropoff, setYardDropoff] = useState(true);
   const [bulkCollection, setBulkCollection] = useState(false);
@@ -88,14 +75,134 @@ export default function RecyclerSetupScreen() {
   const [sameDayPickup, setSameDayPickup] = useState(false);
 
   // Step 4 state
-  const [petRate, setPetRate] = useState('120');
-  const [cardboardRate, setCardboardRate] = useState('60');
-  const [cansRate, setCansRate] = useState('600');
+  const [rates, setRates] = useState<Record<string, string>>(
+    SHOW_DEMO_TOOLS ? { pet: '120', carton: '60', cans: '600' } : {}
+  );
   const [agreeAtPickup, setAgreeAtPickup] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [verification, setVerification] = useState<string>('pending');
+  const market = useMarketRates();
+  const { profile } = useProfile();
+  const [loaded, setLoaded] = useState(SHOW_DEMO_TOOLS);
+
+  // Real accounts: start from what's already saved.
+  useEffect(() => {
+    if (SHOW_DEMO_TOOLS) return;
+    let alive = true;
+    fetchMyRecyclerProfile().then((r) => {
+      if (!alive) return;
+      setLoaded(true);
+      if (!r.ok || !r.data) return;
+      const p = r.data;
+      if (p.business_name) setBusinessName(p.business_name);
+      if (p.description) setDescription(p.description);
+      if (p.operation_size === 'just_me' || p.operation_size === 'small_team' || p.operation_size === 'facility')
+        setOperationSize(p.operation_size);
+      if (p.yard_address) setYardAddress(p.yard_address);
+      if (p.covered_areas?.length) setCoveredAreas(p.covered_areas);
+      if (p.work_days?.length) setWorkDays(p.work_days);
+      if (p.opens_at) setOpensAt(p.opens_at);
+      if (p.closes_at) setClosesAt(p.closes_at);
+      setTakingPickupsNow(p.taking_pickups_now !== false);
+      if (p.materials_bought?.length) setSelectedMaterials(p.materials_bought);
+      setHomePickup(p.home_pickup !== false);
+      setYardDropoff(p.yard_dropoff !== false);
+      setBulkCollection(!!p.bulk_collection);
+      if (p.min_pickup_kg != null) setMinPickupKg(String(p.min_pickup_kg));
+      setSameDayPickup(!!p.same_day_pickup);
+      const saved = p.rates_naira || {};
+      setRates(Object.fromEntries(Object.entries(saved).map(([k, v]) => [k, String(v)])));
+      if (p.materials_bought?.length && !Object.keys(saved).length) setAgreeAtPickup(true);
+      setVerification(p.verification_status || 'pending');
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // Use the name they signed up with if the business name is still empty.
+  useEffect(() => {
+    if (!SHOW_DEMO_TOOLS && loaded && !businessName && profile?.full_name) {
+      setBusinessName(profile.full_name);
+    }
+  }, [loaded, profile, businessName]);
+
+  const goNext = (from: SetupStep) => {
+    if (SHOW_DEMO_TOOLS) {
+      setStep(from === 'step1' ? 'step2' : from === 'step2' ? 'step3' : 'step4');
+      return;
+    }
+    if (from === 'step1') {
+      if (!businessName.trim()) return showToast('Add your business name.');
+      return setStep('step2');
+    }
+    if (from === 'step2') {
+      if (!coveredAreas.length) return showToast('Pick at least one area you cover.');
+      if (!workDays.length) return showToast('Pick the days you work.');
+      return setStep('step3');
+    }
+    if (!selectedMaterials.length) return showToast('Tap at least one material you buy.');
+    if (!homePickup && !yardDropoff) return showToast('Choose home pickup, yard drop-off or both.');
+    if (yardDropoff && !yardAddress.trim())
+      return showToast('Add your yard address in step 2 so people can find you.');
+    // Start each new price at the Abuja market average; they can change it.
+    setRates((prev) => {
+      const next = { ...prev };
+      for (const id of selectedMaterials) {
+        if (!next[id] && market[id]?.avg) next[id] = String(market[id].avg);
+      }
+      return next;
+    });
+    setStep('step4');
+  };
+
+  const publish = async () => {
+    if (SHOW_DEMO_TOOLS) {
+      setStep('live');
+      return;
+    }
+    const cleanRates: Record<string, number> = {};
+    if (!agreeAtPickup) {
+      for (const id of selectedMaterials) {
+        const n = Math.round(Number(String(rates[id] || '').replace(/[^0-9.]/g, '')));
+        if (!n || n <= 0) {
+          const m = MATERIALS.find((x) => x.id === id);
+          return showToast(`Add your price for ${m?.title || id}, or turn on “Agree prices at pickup”.`);
+        }
+        cleanRates[id] = n;
+      }
+    }
+    setSaving(true);
+    const res = await saveMyRecyclerProfile({
+      business_name: businessName.trim(),
+      description: description.trim() || null,
+      operation_size: operationSize,
+      yard_address: yardAddress.trim() || null,
+      covered_areas: coveredAreas,
+      work_days: workDays,
+      opens_at: opensAt.trim() || null,
+      closes_at: closesAt.trim() || null,
+      taking_pickups_now: takingPickupsNow,
+      materials_bought: selectedMaterials,
+      rates_naira: cleanRates,
+      home_pickup: homePickup,
+      yard_dropoff: yardDropoff,
+      bulk_collection: bulkCollection,
+      min_pickup_kg: Math.max(0, Number(minPickupKg) || 0),
+      same_day_pickup: sameDayPickup,
+    });
+    setSaving(false);
+    if (!res.ok) return showToast(res.message);
+    setStep('live');
+  };
 
   const toggleArea = (area: string) => {
     setCoveredAreas((prev) =>
-      prev.includes(area) ? prev.filter((a) => a !== area) : [...prev, area]
+      prev.includes(area)
+        ? prev.filter((a) => a !== area)
+        : prev.length >= 10
+        ? (showToast('You can pick up to 10 areas.'), prev)
+        : [...prev, area]
     );
   };
 
@@ -179,17 +286,29 @@ export default function RecyclerSetupScreen() {
           <View style={styles.liveIconCircle}>
             <Package size={30} color={colors.onAction} />
           </View>
-          <Text style={styles.liveHeadline}>Your profile is live</Text>
+          <Text style={styles.liveHeadline}>
+            {SHOW_DEMO_TOOLS || verification === 'approved' ? 'Your profile is live' : 'Your profile is saved'}
+          </Text>
           <Text style={styles.liveSub}>
-            Households near you can now find {businessName}.
+            {SHOW_DEMO_TOOLS || verification === 'approved'
+              ? `Households near you can now find ${businessName}.`
+              : `Households will find ${businessName} as soon as EcoSmart approves you. Get verified to speed it up.`}
           </Text>
 
           <TouchableOpacity
             style={styles.livePrimaryBtn}
-            onPress={() => router.push('/recycler/verification' as any)}
+            onPress={() =>
+              router.push(
+                (!SHOW_DEMO_TOOLS && verification === 'approved'
+                  ? '/recycler/requests'
+                  : '/recycler/verification') as any
+              )
+            }
             activeOpacity={0.85}
           >
-            <Text style={styles.livePrimaryBtnText}>Next: get verified</Text>
+            <Text style={styles.livePrimaryBtnText}>
+              {!SHOW_DEMO_TOOLS && verification === 'approved' ? 'Go to my requests' : 'Next: get verified'}
+            </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -197,7 +316,9 @@ export default function RecyclerSetupScreen() {
             onPress={() => router.push('/recycler/home' as any)}
             activeOpacity={0.75}
           >
-            <Text style={styles.liveSecondaryText}>Preview my profile</Text>
+            <Text style={styles.liveSecondaryText}>
+              {SHOW_DEMO_TOOLS ? 'Preview my profile' : 'Go to home'}
+            </Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -250,7 +371,8 @@ export default function RecyclerSetupScreen() {
                   Households see this when they look for a recycler.
                 </Text>
 
-                {/* Add Photo Row */}
+                {/* Add Photo Row (demo only until photo upload is wired) */}
+                {SHOW_DEMO_TOOLS && (
                 <TouchableOpacity
                   style={styles.photoUploadRow}
                   onPress={() => setPhotoAdded(!photoAdded)}
@@ -269,6 +391,7 @@ export default function RecyclerSetupScreen() {
                     </Text>
                   </View>
                 </TouchableOpacity>
+                )}
 
                 {/* How big is your operation? (3 frames in Screen 03: Just me / Small team / A facility) */}
                 <Text style={styles.fieldLabel}>How big is your operation?</Text>
@@ -319,6 +442,8 @@ export default function RecyclerSetupScreen() {
                   style={styles.textInput}
                   value={businessName}
                   onChangeText={setBusinessName}
+                  placeholder="e.g. Musa Waste Collection"
+                  placeholderTextColor={colors.inkMuted}
                 />
                 <Text style={styles.fieldHint}>
                   {operationSize === 'just_me'
@@ -336,6 +461,8 @@ export default function RecyclerSetupScreen() {
                   style={[styles.textInput, styles.textArea]}
                   value={description}
                   onChangeText={setDescription}
+                  placeholder="e.g. We buy PET bottles and cans across Kubwa. Mon–Sat."
+                  placeholderTextColor={colors.inkMuted}
                   multiline
                   maxLength={200}
                 />
@@ -354,7 +481,7 @@ export default function RecyclerSetupScreen() {
 
                 <TouchableOpacity
                   style={styles.primaryCtaBtn}
-                  onPress={() => setStep('step2')}
+                  onPress={() => goNext('step1')}
                   activeOpacity={0.85}
                 >
                   <Text style={styles.primaryCtaBtnText}>Next: where you work</Text>
@@ -379,12 +506,18 @@ export default function RecyclerSetupScreen() {
                     style={styles.inputInner}
                     value={yardAddress}
                     onChangeText={setYardAddress}
+                    placeholder="e.g. 12 Gado Nasko Road, Kubwa"
+                    placeholderTextColor={colors.inkMuted}
                   />
                 </View>
 
                 <TouchableOpacity
                   style={styles.useCurrentLocLink}
-                  onPress={() => setYardAddress('12 Gado Nasko Road, Kubwa')}
+                  onPress={() =>
+                    SHOW_DEMO_TOOLS
+                      ? setYardAddress('12 Gado Nasko Road, Kubwa')
+                      : showToast('Type your yard address, e.g. 12 Gado Nasko Road, Kubwa.')
+                  }
                   activeOpacity={0.7}
                 >
                   <Navigation size={13} color={colors.action} />
@@ -395,7 +528,7 @@ export default function RecyclerSetupScreen() {
                 <Text style={styles.fieldHint}>Pick up to 10.</Text>
 
                 <View style={styles.chipsWrap}>
-                  {['Kubwa', 'Dutse', 'Byazhin', 'Bwari', 'Gwagwalada'].map((area) => {
+                  {(SHOW_DEMO_TOOLS ? ['Kubwa', 'Dutse', 'Byazhin', 'Bwari', 'Gwagwalada'] : ABUJA_AREAS).map((area) => {
                     const active = coveredAreas.includes(area);
                     return (
                       <TouchableOpacity
@@ -415,12 +548,14 @@ export default function RecyclerSetupScreen() {
                       </TouchableOpacity>
                     );
                   })}
-                  <TouchableOpacity
-                    style={styles.areaChip}
-                    onPress={() => showToast('Adding your own area is coming soon.')}
-                  >
-                    <Text style={styles.areaChipText}>+ Add area</Text>
-                  </TouchableOpacity>
+                  {SHOW_DEMO_TOOLS && (
+                    <TouchableOpacity
+                      style={styles.areaChip}
+                      onPress={() => showToast('Adding your own area is coming soon.')}
+                    >
+                      <Text style={styles.areaChipText}>+ Add area</Text>
+                    </TouchableOpacity>
+                  )}
                 </View>
 
                 <Text style={[styles.fieldLabel, { marginTop: 14 }]}>Days you work</Text>
@@ -504,7 +639,7 @@ export default function RecyclerSetupScreen() {
 
                 <TouchableOpacity
                   style={styles.primaryCtaBtn}
-                  onPress={() => setStep('step3')}
+                  onPress={() => goNext('step2')}
                   activeOpacity={0.85}
                 >
                   <Text style={styles.primaryCtaBtnText}>Next: what you collect</Text>
@@ -661,7 +796,7 @@ export default function RecyclerSetupScreen() {
 
                 <TouchableOpacity
                   style={styles.primaryCtaBtn}
-                  onPress={() => setStep('step4')}
+                  onPress={() => goNext('step3')}
                   activeOpacity={0.85}
                 >
                   <Text style={styles.primaryCtaBtnText}>Next: your prices</Text>
@@ -679,54 +814,36 @@ export default function RecyclerSetupScreen() {
                   What you pay per kg. You can change prices any time.
                 </Text>
 
-                <View style={styles.priceItemCard}>
-                  <Text style={styles.priceItemTitle}>Plastic bottles (PET)</Text>
-                  <View style={styles.priceInputWrap}>
-                    <Text style={styles.nairaPrefix}>₦</Text>
-                    <TextInput
-                      style={styles.priceInputField}
-                      value={petRate}
-                      onChangeText={setPetRate}
-                      keyboardType="numeric"
-                    />
-                    <Text style={styles.unitSuffix}>per kg</Text>
-                  </View>
-                  <Text style={styles.marketHintText}>
-                    Market in Kubwa: ₦80–₦150
-                  </Text>
-                </View>
-
-                <View style={styles.priceItemCard}>
-                  <Text style={styles.priceItemTitle}>Cardboard</Text>
-                  <View style={styles.priceInputWrap}>
-                    <Text style={styles.nairaPrefix}>₦</Text>
-                    <TextInput
-                      style={styles.priceInputField}
-                      value={cardboardRate}
-                      onChangeText={setCardboardRate}
-                      keyboardType="numeric"
-                    />
-                    <Text style={styles.unitSuffix}>per kg</Text>
-                  </View>
-                  <Text style={styles.marketHintText}>Market in Kubwa: ₦40–₦70</Text>
-                </View>
-
-                <View style={styles.priceItemCard}>
-                  <Text style={styles.priceItemTitle}>Aluminium cans</Text>
-                  <View style={styles.priceInputWrap}>
-                    <Text style={styles.nairaPrefix}>₦</Text>
-                    <TextInput
-                      style={styles.priceInputField}
-                      value={cansRate}
-                      onChangeText={setCansRate}
-                      keyboardType="numeric"
-                    />
-                    <Text style={styles.unitSuffix}>per kg</Text>
-                  </View>
-                  <Text style={styles.marketHintText}>
-                    Market in Kubwa: ₦500–₦800
-                  </Text>
-                </View>
+                {!agreeAtPickup &&
+                  selectedMaterials.map((id) => {
+                    const m = MATERIALS.find((x) => x.id === id);
+                    if (!m) return null;
+                    const r = market[id];
+                    return (
+                      <View key={id} style={styles.priceItemCard}>
+                        <Text style={styles.priceItemTitle}>{m.title}</Text>
+                        <View style={styles.priceInputWrap}>
+                          <Text style={styles.nairaPrefix}>₦</Text>
+                          <TextInput
+                            style={styles.priceInputField}
+                            value={rates[id] || ''}
+                            onChangeText={(t) =>
+                              setRates((prev) => ({ ...prev, [id]: t.replace(/[^0-9]/g, '') }))
+                            }
+                            placeholder="0"
+                            placeholderTextColor={colors.disabled}
+                            keyboardType="numeric"
+                          />
+                          <Text style={styles.unitSuffix}>per kg</Text>
+                        </View>
+                        {r ? (
+                          <Text style={styles.marketHintText}>
+                            {`Market in Abuja: ₦${r.min}–₦${r.max}`}
+                          </Text>
+                        ) : null}
+                      </View>
+                    );
+                  })}
 
                 <TouchableOpacity
                   style={styles.toggleCard}
@@ -760,10 +877,14 @@ export default function RecyclerSetupScreen() {
                   <Wallet size={16} color={colors.action} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.walletInfoTitle}>
-                      Payments go through your EcoSmart wallet
+                      {SHOW_DEMO_TOOLS
+                        ? 'Payments go through your EcoSmart wallet'
+                        : 'You pay after weighing, in front of them'}
                     </Text>
                     <Text style={styles.walletInfoSub}>
-                      No cash. It keeps you and the household safe.
+                      {SHOW_DEMO_TOOLS
+                        ? 'No cash. It keeps you and the household safe.'
+                        : 'The household confirms the amount in the app, so every payment is on record.'}
                     </Text>
                   </View>
                 </View>
@@ -780,10 +901,13 @@ export default function RecyclerSetupScreen() {
 
                 <TouchableOpacity
                   style={styles.primaryCtaBtn}
-                  onPress={() => setStep('live')}
+                  onPress={publish}
+                  disabled={saving}
                   activeOpacity={0.85}
                 >
-                  <Text style={styles.primaryCtaBtnText}>Publish my profile</Text>
+                  <Text style={styles.primaryCtaBtnText}>
+                    {saving ? 'Saving…' : 'Publish my profile'}
+                  </Text>
                 </TouchableOpacity>
               </View>
             )}

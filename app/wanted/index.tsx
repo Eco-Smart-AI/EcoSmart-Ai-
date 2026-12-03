@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { LiveWanted } from '@/components/live/LiveWanted';
 import {
   View,
   Text,
@@ -97,7 +98,7 @@ export const WANTED_OFFERS: WantedOffer[] = [
   },
 ];
 
-export default function WantedListScreen() {
+function WantedListScreen() {
   const router = useRouter();
 
   // Demo mode: '5.01' (List) | '6.08' (Empty)
@@ -660,3 +661,8 @@ const styles = StyleSheet.create({
     color: colors.onAction,
   },
 });
+
+/** Real accounts get the live version; demo mode (?demo=1) keeps the designed samples. */
+export default function WantedListScreenRoute() {
+  return SHOW_DEMO_TOOLS ? <WantedListScreen /> : <LiveWanted />;
+}

@@ -41,6 +41,11 @@ export interface Recycler {
   serviceAreas: string[];
   image?: string;
   reviews: RecyclerReview[];
+  /** Live accounts only: ₦/kg per material id, and extra profile details. */
+  ratesById?: Record<string, number>;
+  materialsBought?: string[];
+  description?: string;
+  live?: boolean;
   reviewMetrics?: {
     fairWeighingPct: number;
     onTimePct: number;

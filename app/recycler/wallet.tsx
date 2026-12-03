@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { LiveWallet } from '@/components/live/LiveWallet';
 import {
   View,
   Text,
@@ -35,7 +36,7 @@ import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 import { showToast } from '@/utils/toast';
 type WalletViewState = 'overview' | 'top_up' | 'cash_out' | 'cash_out_done';
 
-export default function RecyclerWalletScreen() {
+function RecyclerWalletScreen() {
   const router = useRouter();
   const [viewState, setViewState] = useState<WalletViewState>('overview');
   const [cashOutAmount, setCashOutAmount] = useState('1,550');
@@ -936,3 +937,8 @@ const styles = StyleSheet.create({
     zIndex: 60,
   },
 });
+
+/** Real accounts get the live version; demo mode (?demo=1) keeps the designed samples. */
+export default function RecyclerWalletScreenRoute() {
+  return SHOW_DEMO_TOOLS ? <RecyclerWalletScreen /> : <LiveWallet role="recycler" />;
+}

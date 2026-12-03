@@ -1,0 +1,93 @@
+// Mina: EcoSmart's helper. Answers questions about recycling, prices and how the app works.
+// Uses Google Gemini when the GEMINI_API_KEY secret is set (MINA_MODEL optional).
+// Without a key, or if Gemini fails, it says so and the app shows built-in answers.
+import { createClient } from 'npm:@supabase/supabase-js@2';
+
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  if (req.method !== 'POST') return json({ error: 'Use POST.' }, 405);
+
+  const auth = req.headers.get('Authorization') || '';
+  const supa = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
+    global: { headers: { Authorization: auth } },
+  });
+  const { data: u } = await supa.auth.getUser();
+  if (!u?.user) return json({ error: 'Please sign in to chat with Mina.' }, 401);
+
+  let body: { messages?: { role: string; text: string }[]; language?: string };
+  try {
+    body = await req.json();
+  } catch {
+    return json({ error: 'Bad request.' }, 400);
+  }
+  const history = (body.messages || [])
+    .filter((m) => m && typeof m.text === 'string' && m.text.trim())
+    .slice(-10)
+    .map((m) => ({ role: m.role === 'mina' ? 'model' : 'user', text: m.text.trim().slice(0, 600) }));
+  if (!history.length || history[history.length - 1].role !== 'user') return json({ error: 'Ask a question.' }, 400);
+
+  const key = Deno.env.get('GEMINI_API_KEY');
+  if (!key) return json({ fallback: true, reason: 'not_configured' });
+
+  const { data: allowed } = await supa.rpc('mina_take', { p_limit: 40 });
+  if (allowed === false) {
+    return json({ reply: "You've asked a lot today 🙂 Mina will be back tomorrow. For urgent problems, use Report a problem." });
+  }
+
+  const [{ data: profile }, { data: rates }] = await Promise.all([
+    supa.from('profiles').select('role, full_name, area').eq('id', u.user.id).maybeSingle(),
+    supa.from('market_rates').select('material_name, local_examples, min_rate_naira, max_rate_naira'),
+  ]);
+  const role = profile?.role === 'recycler' ? 'recycler' : 'household';
+  const priceList = (rates || [])
+    .map((r: any) => `- ${r.material_name} (${r.local_examples}): ₦${r.min_rate_naira}–₦${r.max_rate_naira} per kg`)
+    .join('\n');
+  const lang = ({ pcm: 'Nigerian Pidgin', ha: 'Hausa', yo: 'Yoruba', ig: 'Igbo' } as Record<string, string>)[body.language || ''] || 'simple English';
+
+  const system = `You are Mina, the friendly helper inside the EcoSmart AI app in Abuja, Nigeria.
+EcoSmart connects households with verified local recyclers. You are talking to a ${role}${profile?.area ? ` in ${profile.area}` : ''}.
+How the app works today (pilot):
+- Households pick what they have (material and rough kg), see verified recyclers who buy it, and request a home pickup or a drop-off at the recycler's yard. Or they send one request to all recyclers.
+- A recycler accepts, they can chat and call in the app. The recycler weighs the waste in front of the household and enters the weight; the amount = agreed price per kg × real weight.
+- The household checks the amount in the app and taps Accept, then the recycler pays at handover (cash or transfer). If they disagree, they tap "Something's wrong" and EcoSmart checks.
+- Payments inside the app and cash-out are not available yet. Do not promise wallets, escrow, codes or bank payouts.
+- Recyclers must set up their business (materials, prices, areas) and be approved by EcoSmart before households see them.
+- Problems: use "Report a problem" in Profile.
+Abuja market prices per kg (guide only, recyclers set their own):
+${priceList}
+Rules: answer in ${lang}, short (max 120 words), practical, warm. Give tips on sorting, cleaning and storing waste.
+If you don't know, say so and suggest Report a problem. Never ask for or repeat NIN, bank details, passwords or exact home addresses.
+Never give medical, legal or financial investment advice. Stay on recycling, the environment and using EcoSmart.`;
+
+  const model = Deno.env.get('MINA_MODEL') || 'gemini-3.6-flash';
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents: history.map((m) => ({ role: m.role, parts: [{ text: m.text }] })),
+        generationConfig: { maxOutputTokens: 400, temperature: 0.4 },
+      }),
+    });
+    if (!r.ok) {
+      console.error('gemini', r.status, (await r.text()).slice(0, 300));
+      return json({ fallback: true, reason: 'ai_error' });
+    }
+    const out = await r.json();
+    const text = (out?.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || '').join('').trim();
+    if (!text) return json({ fallback: true, reason: 'empty' });
+    return json({ reply: text });
+  } catch (e) {
+    console.error('gemini fetch', String(e));
+    return json({ fallback: true, reason: 'ai_error' });
+  }
+});

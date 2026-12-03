@@ -8,6 +8,7 @@ import {
   Image,
   ActivityIndicator,
   ScrollView,
+  Platform,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
@@ -26,19 +27,91 @@ import { BottomNavBar } from '../../components/common/BottomNavBar';
 import { colors, fonts } from '@/theme';
 
 import { SHOW_DEMO_TOOLS } from '@/utils/demo';
+import { MaterialPickerSheet } from '../../components/sheets/MaterialPickerSheet';
+import { getSelection, setSelection, materialById, useMarketRates } from '@/utils/materials';
+import { pickPhoto, type PickedPhoto } from '@/utils/photo';
+import { supabase } from '@/lib/supabase';
+
 type ScanDemoStep = 'permission' | 'aiming' | 'locked' | 'analyzing';
+
+/** Turn the photo into base64 for the scan function. */
+function toBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result || ''));
+    r.onerror = reject;
+    r.readAsDataURL(blob);
+  });
+}
+
+interface ScanResult {
+  material: string;
+  confidence: 'high' | 'medium' | 'low';
+  kg: number;
+  count: number;
+  label: string;
+  tip: string;
+}
+
+/** Ask the scan function what's in the photo. null = pick from the list instead. */
+async function recognise(photo: PickedPhoto): Promise<ScanResult | null> {
+  try {
+    const image = await toBase64(photo.blob);
+    const { data, error } = await supabase.functions.invoke('scan', {
+      body: { image, mime: photo.type || 'image/jpeg' },
+    });
+    if (error || !data || data.fallback || !data.material || data.material === 'unknown') return null;
+    return data as ScanResult;
+  } catch {
+    return null;
+  }
+}
 
 export default function ScanScreen() {
   const router = useRouter();
 
   // Demo step switcher matching Content.png, Content-1.png, and Content-2.png
+  const live = !SHOW_DEMO_TOOLS;
   const [step, setStep] = useState<ScanDemoStep>('aiming');
   const [flashOn, setFlashOn] = useState(false);
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [pickerVisible, setPickerVisible] = useState(false);
+  const [identifying, setIdentifying] = useState(false);
+  const [result, setResult] = useState<ScanResult | null>(null);
+  const [unsure, setUnsure] = useState(false);
+  const market = useMarketRates();
+  const sel = getSelection();
+  const [pickMaterial, setPickMaterial] = useState(sel.materialId);
+  const [pickKg, setPickKg] = useState(sel.kg);
+
+  const takeOrUpload = async (useCamera: boolean) => {
+    const p = await pickPhoto(useCamera ? { camera: 'environment' } : {});
+    if (!p) return;
+    setPhoto(p.previewUrl);
+    setResult(null);
+    setUnsure(false);
+    setIdentifying(true);
+    const r = await recognise(p);
+    setIdentifying(false);
+    if (r) {
+      setResult(r);
+      setPickMaterial(r.material);
+      setPickKg(r.kg > 0 ? Math.max(0.5, r.kg) : sel.kg);
+    } else {
+      setUnsure(true);
+      setPickerVisible(true);
+    }
+  };
+
+  const findRecyclers = (materialId: string, kg: number) => {
+    setSelection({ materialId, kg });
+    router.push({ pathname: '/recyclers', params: { material: materialId, kg: String(kg) } } as any);
+  };
 
   // Simulated detection: after a moment of aiming, the item is "in frame" and
   // Take photo turns on (so the button never looks stuck for real users).
   useEffect(() => {
-    if (step !== 'aiming') return;
+    if (live || step !== 'aiming') return;
     const t = setTimeout(() => setStep('locked'), 2500);
     return () => clearTimeout(t);
   }, [step]);
@@ -95,6 +168,119 @@ export default function ScanScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
+        {live ? (
+          <>
+            <View style={styles.titleSection}>
+              <Text style={styles.mainTitle}>What are you recycling?</Text>
+              <Text style={styles.subTitle}>
+                Take a photo and we'll tell you what it is, about how much, and who buys it.
+              </Text>
+            </View>
+
+            <View style={styles.cameraCard}>
+              {photo ? (
+                <Image source={{ uri: photo }} style={styles.cameraBackdropImage} resizeMode="cover" />
+              ) : (
+                <View style={styles.darkCameraBackground} />
+              )}
+              {!photo && (
+                <View style={styles.aimingCenter}>
+                  <View style={styles.targetIconWrap}>
+                    <Camera size={34} color={colors.onAction} strokeWidth={2.2} />
+                  </View>
+                  <Text style={styles.targetTitle}>One type of waste per photo</Text>
+                  <Text style={styles.targetSub}>Bottles, cans, cartons, paper…</Text>
+                </View>
+              )}
+              {photo && !identifying && (result || unsure) && (
+                <View style={styles.lockedPillWrap}>
+                  <View style={styles.lockedPill}>
+                    <Check size={14} color={colors.onAction} strokeWidth={3} />
+                    <Text style={styles.lockedPillText}>
+                      {result ? 'Identified' : 'Photo taken · pick what it is'}
+                    </Text>
+                  </View>
+                </View>
+              )}
+              {identifying && (
+                <View style={styles.analyzingOverlay}>
+                  <ActivityIndicator size="large" color="#4ADE80" />
+                  <Text style={styles.analyzingText}>Identifying waste…</Text>
+                </View>
+              )}
+            </View>
+
+            {result && !identifying && (
+              <View style={styles.resultCard}>
+                <Text style={styles.resultSmall}>
+                  {result.confidence === 'high' ? 'Looks like' : 'We think this is'}
+                </Text>
+                <Text style={styles.resultTitle}>{materialById(result.material).title}</Text>
+                <Text style={styles.resultMeta}>
+                  {result.label ? `${result.label} · ` : ''}
+                  {result.kg > 0 ? `about ${result.kg} kg` : 'weight not clear'}
+                  {result.count ? ` (${result.count} items)` : ''}
+                </Text>
+                {!!market[result.material] && (
+                  <Text style={styles.resultMeta}>
+                    {`Worth about ₦${market[result.material].min}–₦${market[result.material].max} per kg`}
+                  </Text>
+                )}
+                {!!result.tip && <Text style={styles.resultTip}>💡 {result.tip}</Text>}
+                {result.confidence !== 'high' && (
+                  <Text style={styles.resultTip}>Not sure? Tap “Not right” to change it.</Text>
+                )}
+                <View style={styles.actionsRow}>
+                  <TouchableOpacity style={styles.uploadBtn} onPress={() => setPickerVisible(true)} activeOpacity={0.75}>
+                    <Text style={styles.uploadBtnText}>Not right</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.primaryActionBtn}
+                    onPress={() => findRecyclers(pickMaterial, pickKg)}
+                    activeOpacity={0.85}
+                  >
+                    <Text style={styles.primaryActionBtnText}>Find recyclers</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            )}
+
+            <View style={styles.actionsRow}>
+              <TouchableOpacity
+                style={styles.uploadBtn}
+                onPress={() => takeOrUpload(false)}
+                activeOpacity={0.75}
+              >
+                <Text style={styles.uploadBtnText}>Upload photo</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.primaryActionBtn}
+                onPress={() => takeOrUpload(true)}
+                activeOpacity={0.85}
+              >
+                <Text style={styles.primaryActionBtnText}>{photo ? 'Take another' : 'Take photo'}</Text>
+              </TouchableOpacity>
+            </View>
+
+            <TouchableOpacity
+              onPress={() => setPickerVisible(true)}
+              activeOpacity={0.7}
+              style={{ alignItems: 'center', paddingVertical: 14 }}
+            >
+              <Text style={[styles.uploadBtnText, { color: colors.action }]}>
+                {photo ? 'Pick what it is →' : 'No camera? Choose from a list →'}
+              </Text>
+            </TouchableOpacity>
+
+            <View style={styles.privacyRow}>
+              <Lock size={13} color={colors.inkMuted} />
+              <Text style={styles.privacyText}>
+                Your photo is only used to identify the waste. EcoSmart doesn't keep it.
+              </Text>
+            </View>
+          </>
+        ) : (
+        <>
         {/* Screen Header Titles */}
         <View style={styles.titleSection}>
           <Text style={styles.mainTitle}>Scan your waste</Text>
@@ -284,7 +470,22 @@ export default function ScanScreen() {
             </View>
           </View>
         )}
+        </>
+        )}
       </ScrollView>
+
+      <MaterialPickerSheet
+        visible={pickerVisible}
+        materialId={pickMaterial}
+        kg={pickKg}
+        title={unsure ? 'We couldn’t tell. What is it?' : 'What is it?'}
+        doneLabel="Find recyclers"
+        onClose={() => setPickerVisible(false)}
+        onDone={(materialId, kg) => {
+          setPickerVisible(false);
+          findRecyclers(materialId, kg);
+        }}
+      />
 
       <BottomNavBar activeTab="scan" />
     </SafeAreaView>
@@ -292,6 +493,18 @@ export default function ScanScreen() {
 }
 
 const styles = StyleSheet.create({
+  resultCard: {
+    backgroundColor: colors.surface,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 16,
+    marginTop: 14,
+  },
+  resultSmall: { fontSize: 12.5, fontFamily: fonts.interMedium, color: colors.inkMuted },
+  resultTitle: { fontSize: 22, fontFamily: fonts.manropeBold, color: colors.ink, marginTop: 2 },
+  resultMeta: { fontSize: 14, fontFamily: fonts.interRegular, color: colors.ink, marginTop: 4 },
+  resultTip: { fontSize: 13, fontFamily: fonts.interRegular, color: colors.inkMuted, marginTop: 8, lineHeight: 18 },
   safeArea: {
     flex: 1,
     backgroundColor: colors.canvas,

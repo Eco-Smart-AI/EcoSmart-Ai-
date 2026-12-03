@@ -8,6 +8,8 @@ interface Props {
   recycler: Recycler;
   isBestMatch?: boolean;
   userWeightKg?: number;
+  /** Market average ₦/kg, used when the recycler agrees prices at pickup. */
+  marketAvg?: number;
   onViewDetails: (recycler: Recycler) => void;
 }
 
@@ -15,9 +17,16 @@ export const RecyclerCard: React.FC<Props> = ({
   recycler,
   isBestMatch = false,
   userWeightKg = 3,
+  marketAvg = 0,
   onViewDetails,
 }) => {
-  const estimatedPayout = Math.round(recycler.rates.pet * userWeightKg);
+  const priceAtPickup = !!recycler.live && !recycler.rates.pet;
+  const estimatedPayout = Math.round((priceAtPickup ? marketAvg : recycler.rates.pet) * userWeightKg);
+  const whereText = recycler.live
+    ? recycler.distanceKm === 0
+      ? 'Covers your area'
+      : recycler.serviceAreas.slice(0, 2).join(', ') || 'Abuja'
+    : `${recycler.distanceKm} km`;
   const isBelowPickupMin = userWeightKg < recycler.minPickupKg;
 
   return (
@@ -51,16 +60,20 @@ export const RecyclerCard: React.FC<Props> = ({
                 <Text style={styles.reviewCount}>({recycler.reviewCount})</Text>
               </View>
               <Text style={styles.dot}>•</Text>
-              <Text style={styles.distanceText}>{recycler.distanceKm} km</Text>
+              <Text style={styles.distanceText}>{whereText}</Text>
             </View>
           </View>
 
           {/* Pricing Box */}
           <View style={styles.pricingBox}>
-            <Text style={styles.rateValue}>₦{recycler.rates.pet}/kg</Text>
-            <Text style={styles.totalEstimate}>
-              ~₦{estimatedPayout} for {userWeightKg} kg
+            <Text style={styles.rateValue}>
+              {priceAtPickup ? 'Price at pickup' : `₦${recycler.rates.pet}/kg`}
             </Text>
+            {estimatedPayout > 0 && (
+              <Text style={styles.totalEstimate}>
+                {priceAtPickup ? 'Market ' : ''}~₦{estimatedPayout.toLocaleString()} for {userWeightKg} kg
+              </Text>
+            )}
           </View>
         </View>
 
@@ -79,12 +92,14 @@ export const RecyclerCard: React.FC<Props> = ({
           {recycler.openToday ? (
             <View style={styles.openBadge}>
               <Clock size={11} color={colors.action} />
-              <Text style={styles.openBadgeText}>Available today</Text>
+              <Text style={styles.openBadgeText}>
+                {recycler.live ? 'Working today' : 'Available today'}
+              </Text>
             </View>
           ) : (
             <View style={styles.closedBadge}>
               <Text style={styles.closedBadgeText}>
-                {recycler.openingHours.split('\n')[0]}
+                {recycler.live ? 'Not working today' : recycler.openingHours.split('\n')[0]}
               </Text>
             </View>
           )}
@@ -92,13 +107,19 @@ export const RecyclerCard: React.FC<Props> = ({
 
         {/* Pickup minimum detail */}
         <Text style={styles.minDetailText}>
-          {recycler.pickupAvailable && `Picks up from ${recycler.minPickupKg} kg`}
+          {recycler.pickupAvailable &&
+            (recycler.minPickupKg > 0
+              ? `Picks up from ${recycler.minPickupKg} kg`
+              : 'Picks up any amount')}
           {recycler.pickupAvailable && recycler.dropoffAvailable && ' · '}
-          {recycler.dropoffAvailable && `Drop-off from ${recycler.minDropoffKg} kg`}
+          {recycler.dropoffAvailable &&
+            (recycler.minDropoffKg > 0
+              ? `Drop-off from ${recycler.minDropoffKg} kg`
+              : 'Drop-off any amount')}
         </Text>
 
         {/* Warning if below pickup min */}
-        {recycler.pickupAvailable && isBelowPickupMin && (
+        {recycler.pickupAvailable && isBelowPickupMin && recycler.dropoffAvailable && (
           <View style={styles.warningBox}>
             <Text style={styles.warningText}>
               Your ~{userWeightKg} kg is below their {recycler.minPickupKg} kg pickup

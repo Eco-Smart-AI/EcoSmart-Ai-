@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   SafeAreaView,
+  TextInput,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -28,9 +29,14 @@ import { colors, fonts, shadows } from '@/theme';
 import { MinaFab } from '@/components/common/MinaFab';
 
 import { SHOW_DEMO_TOOLS } from '@/utils/demo';
-import { useProfile, signOut } from '@/utils/auth';
+import { useProfile, signOut, updateMyProfile } from '@/utils/auth';
+import { useLive, fetchMyPickups, naira, STATUS_LABEL, materialText } from '@/utils/pickups';
+import { ABUJA_AREAS, setSelection } from '@/utils/materials';
+import { showToast } from '@/utils/toast';
+import { when } from '@/utils/admin';
 type ProfileDemoMode =
   | '12.2_profile'
+  | 'my_details'
   | '5.10_notifications'
   | '6.10_notif_empty'
   | '5.11_language'
@@ -38,7 +44,8 @@ type ProfileDemoMode =
 
 export default function ProfileScreen() {
   const { profile } = useProfile();
-  const displayName = profile?.full_name?.trim() || 'Musa Abdullahi';
+  const live = !SHOW_DEMO_TOOLS;
+  const displayName = profile?.full_name?.trim() || (live ? 'My account' : 'Musa Abdullahi');
   const initials = displayName.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || '').join('');
   const router = useRouter();
   const { i18n } = useTranslation();
@@ -54,6 +61,49 @@ export default function ProfileScreen() {
     else setMode('12.2_profile');
   };
   const [selectedLang, setSelectedLang] = useState<string>(i18n.language || 'en');
+
+  // ---------- Real account ----------
+  const mine = useLive(fetchMyPickups, 30000, live);
+  const earned = useMemo(
+    () =>
+      (mine.data || [])
+        .filter((p) => p.status === 'completed')
+        .reduce((n, p) => n + (p.final_payout_naira || 0), 0),
+    [mine.data]
+  );
+  const updates = useMemo(
+    () =>
+      [...(mine.data || [])]
+        .sort((a, b) => +new Date(b.updated_at) - +new Date(a.updated_at))
+        .slice(0, 15),
+    [mine.data]
+  );
+  const [nameDraft, setNameDraft] = useState('');
+  const [areaDraft, setAreaDraft] = useState('');
+  const [addressDraft, setAddressDraft] = useState('');
+  const [savingDetails, setSavingDetails] = useState(false);
+  useEffect(() => {
+    if (mode === 'my_details') {
+      setNameDraft(profile?.full_name || '');
+      setAreaDraft(profile?.area || '');
+      setAddressDraft(profile?.address || '');
+    }
+  }, [mode, profile]);
+  const saveDetails = async () => {
+    if (nameDraft.trim().length < 2) return showToast('Enter your name.');
+    setSavingDetails(true);
+    const r = await updateMyProfile({
+      full_name: nameDraft.trim(),
+      area: areaDraft || null,
+      address: addressDraft.trim() || null,
+    } as any);
+    setSavingDetails(false);
+    if (!r.ok) return showToast(r.message);
+    if (areaDraft) setSelection({ area: areaDraft });
+    showToast('Saved.');
+    // Reload the page data so the new name shows everywhere.
+    if (typeof window !== 'undefined') window.location.replace('/profile');
+  };
 
   const LANGUAGES = [
     { code: 'en', label: 'English' },
@@ -131,7 +181,13 @@ export default function ProfileScreen() {
               </View>
               <View>
                 <Text style={styles.userName}>{displayName}</Text>
-                <Text style={styles.userMeta}>Household · {profile?.area || 'Kubwa'}, Abuja</Text>
+                <Text style={styles.userMeta}>
+                  Household · {profile?.area || (live ? 'Abuja' : 'Kubwa')}
+                  {profile?.area || !live ? ', Abuja' : ''}
+                </Text>
+                {live && !!profile?.phone && (
+                  <Text style={styles.userMeta}>{profile.phone.replace(/^\+?234/, '0')}</Text>
+                )}
               </View>
             </View>
 
@@ -143,11 +199,13 @@ export default function ProfileScreen() {
                 onPress={() => router.push('/wallet')}
               >
                 <Wallet size={18} color={colors.action} />
-                <Text style={styles.menuLabel}>Wallet</Text>
-                <Text style={styles.menuValue}>₦1,624</Text>
+                <Text style={styles.menuLabel}>{live ? 'My earnings' : 'Wallet'}</Text>
+                <Text style={styles.menuValue}>{live ? naira(earned) : '₦1,624'}</Text>
                 <Text style={styles.chevron}>›</Text>
               </TouchableOpacity>
 
+              {!live && (
+                <>
               <View style={styles.menuDivider} />
 
               <TouchableOpacity
@@ -159,6 +217,8 @@ export default function ProfileScreen() {
                 <Text style={styles.menuValue}>OPay •••• 4421</Text>
                 <Text style={styles.chevron}>›</Text>
               </TouchableOpacity>
+                </>
+              )}
             </View>
 
             {/* APP Section */}
@@ -166,11 +226,13 @@ export default function ProfileScreen() {
             <View style={styles.menuCard}>
               <TouchableOpacity
                 style={styles.menuRow}
-                onPress={() => router.push('/recyclers')}
+                onPress={() => (live ? setMode('my_details') : router.push('/recyclers'))}
               >
                 <MapPin size={18} color={colors.inkMuted} />
-                <Text style={styles.menuLabel}>Saved addresses</Text>
-                <Text style={styles.menuValue}>Home</Text>
+                <Text style={styles.menuLabel}>{live ? 'My details and address' : 'Saved addresses'}</Text>
+                <Text style={styles.menuValue} numberOfLines={1}>
+                  {live ? (profile?.address ? 'Saved' : 'Add') : 'Home'}
+                </Text>
                 <Text style={styles.chevron}>›</Text>
               </TouchableOpacity>
 
@@ -249,11 +311,67 @@ export default function ProfileScreen() {
                 <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
                 <Text style={styles.backTitle}>Notifications</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => setMode('6.10_notif_empty')}>
-                <Text style={styles.markReadGreen}>Mark all read</Text>
-              </TouchableOpacity>
+              {!live && (
+                <TouchableOpacity onPress={() => setMode('6.10_notif_empty')}>
+                  <Text style={styles.markReadGreen}>Mark all read</Text>
+                </TouchableOpacity>
+              )}
             </View>
 
+            {live ? (
+              updates.length === 0 ? (
+                <View style={styles.emptyCard}>
+                  <View style={styles.emptyIconCircle}>
+                    <Bell size={24} color={colors.action} />
+                  </View>
+                  <Text style={styles.emptyTitle}>No updates yet</Text>
+                  <Text style={styles.emptyDesc}>
+                    When you request a pickup, every step shows here.
+                  </Text>
+                </View>
+              ) : (
+                <>
+                  <Text style={styles.sectionHeader}>YOUR PICKUPS</Text>
+                  <View style={styles.notifGroupCard}>
+                    {updates.map((p, idx) => (
+                      <React.Fragment key={p.id}>
+                        {idx > 0 && <View style={styles.menuDivider} />}
+                        <TouchableOpacity
+                          style={styles.notifRow}
+                          onPress={() =>
+                            router.push(
+                              (p.status === 'completed'
+                                ? `/pickup/receipt?id=${p.id}`
+                                : `/pickup/${p.id}`) as any
+                            )
+                          }
+                        >
+                          <View style={p.status === 'completed' ? styles.notifIconGreen : styles.notifIconAmber}>
+                            {p.status === 'completed' ? (
+                              <Check size={14} color={colors.action} strokeWidth={2.6} />
+                            ) : (
+                              <Bell size={14} color={colors.pendingText} />
+                            )}
+                          </View>
+                          <View style={{ flex: 1 }}>
+                            <Text style={styles.notifTitle}>
+                              {p.status === 'completed'
+                                ? `${naira(p.final_payout_naira)} from ${p.other_party_name || 'your recycler'}`
+                                : `${STATUS_LABEL[p.status]} · ${materialText(p)}`}
+                            </Text>
+                            <Text style={styles.notifTime}>
+                              {p.request_code} · {when(p.updated_at)}
+                            </Text>
+                          </View>
+                          <Text style={styles.chevron}>›</Text>
+                        </TouchableOpacity>
+                      </React.Fragment>
+                    ))}
+                  </View>
+                </>
+              )
+            ) : (
+            <>
             <Text style={styles.sectionHeader}>NEW</Text>
             <View style={styles.notifGroupCard}>
               {[
@@ -321,6 +439,75 @@ export default function ProfileScreen() {
                 </React.Fragment>
               ))}
             </View>
+            </>
+            )}
+          </View>
+        )}
+
+        {/* ===================================================== */}
+        {/* My details (live accounts)                            */}
+        {/* ===================================================== */}
+        {mode === 'my_details' && (
+          <View>
+            <TouchableOpacity style={[styles.backBtnRow, { marginBottom: 14 }]} onPress={leaveSubPage}>
+              <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
+              <Text style={styles.backTitle}>My details</Text>
+            </TouchableOpacity>
+
+            <Text style={styles.sectionHeader}>YOUR NAME</Text>
+            <TextInput
+              style={styles.detailInput}
+              value={nameDraft}
+              onChangeText={setNameDraft}
+              placeholder="Full name"
+              placeholderTextColor={colors.disabled}
+            />
+
+            <Text style={styles.sectionHeader}>YOUR AREA</Text>
+            <View style={styles.areaWrap}>
+              {ABUJA_AREAS.map((a) => {
+                const on = areaDraft === a;
+                return (
+                  <TouchableOpacity
+                    key={a}
+                    style={[styles.areaChip, on && styles.areaChipOn]}
+                    onPress={() => setAreaDraft(on ? '' : a)}
+                    activeOpacity={0.8}
+                  >
+                    <Text style={[styles.areaChipText, on && styles.areaChipTextOn]}>{a}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
+            <Text style={styles.sectionHeader}>PICKUP ADDRESS</Text>
+            <TextInput
+              style={styles.detailInput}
+              value={addressDraft}
+              onChangeText={setAddressDraft}
+              placeholder="House number, street, area"
+              placeholderTextColor={colors.disabled}
+            />
+            <Text style={styles.detailHint}>
+              Only shown to a recycler after they accept your request.
+            </Text>
+
+            {!!profile?.phone && (
+              <>
+                <Text style={styles.sectionHeader}>PHONE NUMBER</Text>
+                <Text style={styles.detailHint}>
+                  {profile.phone.replace(/^\+?234/, '0')} · you sign in with this number
+                </Text>
+              </>
+            )}
+
+            <TouchableOpacity
+              style={[styles.primaryGreenBtn, { marginTop: 20 }, savingDetails && { opacity: 0.6 }]}
+              onPress={saveDetails}
+              disabled={savingDetails}
+            >
+              <Text style={styles.primaryGreenBtnText}>{savingDetails ? 'Saving…' : 'Save'}</Text>
+            </TouchableOpacity>
           </View>
         )}
 
@@ -483,6 +670,35 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
+  detailInput: {
+    height: 48,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    fontSize: 15,
+    fontFamily: fonts.interRegular,
+    color: colors.ink,
+    backgroundColor: colors.surface,
+  },
+  detailHint: {
+    fontSize: 12.5,
+    fontFamily: fonts.interRegular,
+    color: colors.inkMuted,
+    marginTop: 6,
+  },
+  areaWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  areaChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  areaChipOn: { borderColor: colors.action, backgroundColor: colors.brandWash },
+  areaChipText: { fontSize: 13, fontFamily: fonts.interMedium, color: colors.ink },
+  areaChipTextOn: { color: colors.action, fontFamily: fonts.interSemiBold },
   safeArea: {
     flex: 1,
     backgroundColor: colors.canvas,

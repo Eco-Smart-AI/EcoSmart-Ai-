@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { LiveListings } from '@/components/live/LiveListings';
 import {
   View,
   Text,
@@ -42,7 +43,7 @@ type ListingsViewMode =
   | 'delete_modal'
   | 'published_toast';
 
-export default function RecyclerListingsScreen() {
+function RecyclerListingsScreen() {
   const router = useRouter();
   const [viewMode, setViewMode] = useState<ListingsViewMode>('list');
 
@@ -1264,3 +1265,8 @@ const styles = StyleSheet.create({
     color: colors.errorText,
   },
 });
+
+/** Real accounts get the live version; demo mode (?demo=1) keeps the designed samples. */
+export default function RecyclerListingsScreenRoute() {
+  return SHOW_DEMO_TOOLS ? <RecyclerListingsScreen /> : <LiveListings />;
+}

@@ -1,4 +1,6 @@
 import React from 'react';
+import { LiveInbox } from '@/components/chat/LiveInbox';
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 import {
   View,
   Text,
@@ -17,7 +19,7 @@ import { AppHeader } from '../../components/common/AppHeader';
 import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
 import { colors, fonts, shadows } from '@/theme';
 
-export default function RecyclerMessagesScreen() {
+function RecyclerMessagesScreen() {
   const router = useRouter();
 
   const conversations = [
@@ -217,3 +219,20 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
 });
+
+/** Real accounts get the live version; demo mode (?demo=1) keeps the designed samples. */
+export default function RecyclerMessagesScreenRoute() {
+  if (SHOW_DEMO_TOOLS) return <RecyclerMessagesScreen />;
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.canvas }}>
+      <AppHeader showWave={false} showBack title="Messages" />
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 120 }}>
+        <LiveInbox
+          chatHref={(pid) => `/recycler/chat?id=${pid}`}
+          emptyText="When you accept a request, you can chat with the household here."
+        />
+      </ScrollView>
+      <RecyclerBottomNavBar activeTab="requests" />
+    </SafeAreaView>
+  );
+}

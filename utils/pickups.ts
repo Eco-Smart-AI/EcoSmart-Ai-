@@ -48,7 +48,7 @@ export interface OpenPickup {
   created_at: string;
 }
 
-type Result<T> = { ok: true; data: T } | { ok: false; message: string };
+export type Result<T> = { ok: true; data: T } | { ok: false; message: string };
 
 const isUuid = (s: unknown) =>
   typeof s === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
@@ -63,6 +63,8 @@ export async function isSignedIn() {
 export async function createPickup(input: {
   recyclerId?: string | null;
   materialLabel: string;
+  materialId?: string;
+  pickupType?: 'home_pickup' | 'yard_dropoff';
   weightKg: number;
   payoutNaira: number;
   address: string;
@@ -77,8 +79,10 @@ export async function createPickup(input: {
     .insert({
       household_id: u.user.id,
       recycler_id: isUuid(input.recyclerId) ? input.recyclerId : null,
-      pickup_type: 'home_pickup',
-      materials: [{ label: input.materialLabel, kg: input.weightKg }],
+      pickup_type: input.pickupType || 'home_pickup',
+      materials: [
+        { ...(input.materialId ? { bucket: input.materialId } : {}), label: input.materialLabel, kg: input.weightKg },
+      ],
       estimated_weight_kg: input.weightKg,
       estimated_payout_naira: Math.round(input.payoutNaira),
       address: input.address.trim(),
@@ -199,6 +203,21 @@ export const STATUS_LABEL: Record<PickupStatus, string> = {
   disputed: 'Being checked',
   cancelled: 'Cancelled',
 };
+
+/** The same steps, worded for the recycler. */
+export const RECYCLER_STATUS_LABEL: Record<PickupStatus, string> = {
+  pending: 'New request',
+  accepted: 'Accepted',
+  en_route: 'On the way',
+  weighed: 'Waiting for them to accept',
+  completed: 'Done',
+  disputed: 'EcoSmart is checking',
+  cancelled: 'Cancelled',
+};
+
+/** Label for whoever is looking. */
+export const statusFor = (status: PickupStatus, iAm: 'household' | 'recycler' | string) =>
+  (iAm === 'recycler' ? RECYCLER_STATUS_LABEL : STATUS_LABEL)[status] || status;
 
 export const naira = (n: number | null | undefined) =>
   n == null ? '—' : '₦' + Math.round(n).toLocaleString('en-NG');

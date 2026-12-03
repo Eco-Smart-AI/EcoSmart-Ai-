@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
+import { LiveAnalytics } from '@/components/live/LiveAnalytics';
 import {
   View,
   Text,
@@ -21,7 +23,7 @@ import { colors, fonts, shadows } from '@/theme';
 
 type AnalyticsFilter = 'week' | 'month' | '3months';
 
-export default function RecyclerAnalyticsScreen() {
+function RecyclerAnalyticsScreen() {
   const router = useRouter();
   const [filter, setFilter] = useState<AnalyticsFilter>('month');
 
@@ -360,3 +362,8 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
 });
+
+/** Real accounts get the live version; demo mode (?demo=1) keeps the designed samples. */
+export default function RecyclerAnalyticsScreenRoute() {
+  return SHOW_DEMO_TOOLS ? <RecyclerAnalyticsScreen /> : <LiveAnalytics />;
+}

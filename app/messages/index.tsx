@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { LiveInbox } from '@/components/chat/LiveInbox';
 import {
   View,
   Text,
@@ -60,7 +61,7 @@ const THREADS: MessageThread[] = [
   },
 ];
 
-export default function MessagesScreen() {
+function MessagesScreen() {
   const router = useRouter();
   const [isEmptyMode, setIsEmptyMode] = useState(false);
 
@@ -416,3 +417,26 @@ const styles = StyleSheet.create({
     fontFamily: fonts.interSemiBold,
   },
 });
+
+/** Real accounts get the live version; demo mode (?demo=1) keeps the designed samples. */
+export default function MessagesScreenRoute() {
+  if (SHOW_DEMO_TOOLS) return <MessagesScreen />;
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.canvas }}>
+      <AppHeader showBack title="Messages" rightAction="bell" />
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 120 }}>
+        <Text style={{ fontSize: 24, fontFamily: fonts.manropeBold, color: colors.ink, marginBottom: 4 }}>
+          Messages
+        </Text>
+        <Text style={{ fontSize: 14, fontFamily: fonts.interRegular, color: colors.inkMuted, marginBottom: 16 }}>
+          Chat with your recycler about each pickup.
+        </Text>
+        <LiveInbox
+          chatHref={(pid) => `/chat/${pid}`}
+          emptyText="When a recycler accepts your request, you can chat with them here."
+        />
+      </ScrollView>
+      <BottomNavBar activeTab="requests" />
+    </SafeAreaView>
+  );
+}

@@ -1,4 +1,9 @@
 import React, { useState } from 'react';
+import { LiveChat } from '@/components/chat/LiveChat';
+import { isUuid } from '@/utils/pickups';
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
+import { useLocalSearchParams } from 'expo-router';
+import { RecyclerBottomNavBar } from '../../components/common/RecyclerBottomNavBar';
 import {
   View,
   Text,
@@ -23,7 +28,7 @@ import { AppHeader } from '../../components/common/AppHeader';
 import { colors, fonts } from '@/theme';
 
 import { showToast } from '@/utils/toast';
-export default function RecyclerChatScreen() {
+function RecyclerChatScreen() {
   const router = useRouter();
   const [inputText, setInputText] = useState('');
   const [messages, setMessages] = useState([
@@ -384,3 +389,15 @@ const styles = StyleSheet.create({
     color: colors.disabled,
   },
 });
+
+/** Real accounts get the live version; demo mode (?demo=1) keeps the designed samples. */
+export default function RecyclerChatScreenRoute() {
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  if (SHOW_DEMO_TOOLS || !isUuid(id)) return <RecyclerChatScreen />;
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.canvas }}>
+      <LiveChat pickupId={id as string} pickupHref={`/recycler/pickup?id=${id}`} />
+      <RecyclerBottomNavBar activeTab="requests" />
+    </SafeAreaView>
+  );
+}

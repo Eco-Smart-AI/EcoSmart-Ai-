@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { callAbout } from '@/utils/chat';
 import {
   View,
   Text,
@@ -106,8 +107,41 @@ export default function RecyclerPickupScreen() {
   const weightNum = parseFloat(scaleWeight) || 0;
   const setAsideAmount = live ? lp?.estimated_payout_naira || 0 : 450;
   const ratePerKg = live && estKg > 0 ? Math.round(setAsideAmount / estKg) : 120;
-  // Never more than the money set aside for this pickup
-  const finalAmount = Math.min(Math.round(weightNum * ratePerKg), live ? setAsideAmount : Infinity);
+  // Real pickups: the agreed price per kg × the real weight (the database checks the same rule).
+  const calcAmount = live
+    ? estKg > 0
+      ? Math.round((weightNum * setAsideAmount) / estKg)
+      : setAsideAmount
+    : Math.min(Math.round(weightNum * ratePerKg), Infinity);
+  const [amountOverride, setAmountOverride] = useState('');
+  const maxAmount = live ? Math.max(setAsideAmount, calcAmount) : Infinity;
+  const finalAmount =
+    live && amountOverride !== ''
+      ? Math.max(0, Math.min(Math.round(Number(amountOverride) || 0), maxAmount))
+      : calcAmount;
+  const isYard = live && lp?.pickup_type === 'yard_dropoff';
+  // After sending, show what was saved (survives a page reload).
+  const shownFinal = live && mineP?.final_payout_naira != null ? mineP.final_payout_naira : finalAmount;
+  const shownWeight = live && mineP?.verified_scale_weight_kg ? Number(mineP.verified_scale_weight_kg) : scaleWeight;
+  const shownRate =
+    live && mineP?.verified_scale_weight_kg
+      ? Math.round((mineP.final_payout_naira || 0) / Number(mineP.verified_scale_weight_kg))
+      : ratePerKg;
+  const hhPronoun = live ? 'they' : 'he';
+  const [confirmCancel, setConfirmCancel] = useState(false);
+  const cancelPickup = async () => {
+    if (!confirmCancel) {
+      setConfirmCancel(true);
+      setTimeout(() => setConfirmCancel(false), 4000);
+      return;
+    }
+    setBusy(true);
+    const r = await updatePickup(pickupId, { status: 'cancelled' });
+    setBusy(false);
+    if (!r.ok) return showToast(r.message);
+    showToast('Pickup cancelled. The household can send a new request.');
+    router.replace('/recycler/requests' as any);
+  };
   const refundToWallet = Math.max(0, setAsideAmount - finalAmount);
 
   // Follow the real status
@@ -150,6 +184,7 @@ export default function RecyclerPickupScreen() {
   const sendWeight = async () => {
     if (!live) return setStage('checking');
     if (!(weightNum > 0)) return showToast('Enter the weight from your scale.');
+    if (weightNum > 2000) return showToast('Check the weight. That looks too high.');
     setBusy(true);
     const r = await updatePickup(pickupId, {
       status: 'weighed',
@@ -231,8 +266,8 @@ export default function RecyclerPickupScreen() {
         <View style={styles.stepperContainer}>
           {[
             { key: 'accepted', label: 'Accepted', done: true },
-            { key: 'on_the_way', label: 'On the way', done: ['on_the_way', 'arrived', 'weigh', 'checking', 'enter_code', 'confirm_pay', 'paid_receipt'].includes(stage) },
-            { key: 'arrived', label: 'Arrived', done: ['arrived', 'weigh', 'checking', 'enter_code', 'confirm_pay', 'paid_receipt'].includes(stage) },
+            { key: 'on_the_way', label: isYard ? 'Coming' : 'On the way', done: ['on_the_way', 'arrived', 'weigh', 'checking', 'enter_code', 'confirm_pay', 'paid_receipt'].includes(stage) },
+            { key: 'arrived', label: isYard ? 'At yard' : 'Arrived', done: ['arrived', 'weigh', 'checking', 'enter_code', 'confirm_pay', 'paid_receipt'].includes(stage) },
             { key: 'weigh', label: 'Weighed', done: ['weigh', 'checking', 'enter_code', 'confirm_pay', 'paid_receipt'].includes(stage) },
             { key: 'paid', label: 'Paid', done: stage === 'paid_receipt' },
           ].map((step, idx) => (
@@ -257,7 +292,11 @@ export default function RecyclerPickupScreen() {
               </View>
               <View style={styles.userInfo}>
                 <Text style={styles.userName}>{live && !mineP ? 'Household near you' : hhName}</Text>
-                <Text style={styles.userSubtitle}>{live ? `Household · ${lp?.area || 'Kubwa'}` : 'Household · Kubwa · 1.2 km away'}</Text>
+                <Text style={styles.userSubtitle}>
+                  {live
+                    ? `Household · ${lp?.area || 'Abuja'}${isYard ? ' · Drop-off at your yard' : ' · Home pickup'}`
+                    : 'Household · Kubwa · 1.2 km away'}
+                </Text>
               </View>
             </View>
 
@@ -445,7 +484,13 @@ export default function RecyclerPickupScreen() {
               <Check size={18} color={colors.action} />
               <View style={{ flex: 1, marginLeft: 10 }}>
                 <Text style={styles.greenBannerTitle}>Accepted · ₦{setAsideAmount.toLocaleString('en-NG')} offered</Text>
-                <Text style={styles.greenBannerSub}>{live ? `${hhFirst} can see you accepted.` : `${hhFirst} can see the money is ready.`}</Text>
+                <Text style={styles.greenBannerSub}>
+                  {isYard
+                    ? `${hhFirst} will bring it to your yard.`
+                    : live
+                    ? `${hhFirst} can see you accepted.`
+                    : `${hhFirst} can see the money is ready.`}
+                </Text>
               </View>
             </View>
 
@@ -456,23 +501,49 @@ export default function RecyclerPickupScreen() {
               </View>
               <View style={{ flex: 1, marginLeft: 12 }}>
                 <Text style={styles.userName}>{hhName}</Text>
-                <Text style={styles.userSubtitle}>Household · Kubwa</Text>
+                <Text style={styles.userSubtitle}>{live ? `Household · ${lp?.area || 'Abuja'}` : 'Household · Kubwa'}</Text>
               </View>
               <TouchableOpacity
                 style={styles.actionIconBtn}
-                onPress={() => router.push('/recycler/chat' as any)}
+                onPress={() => router.push((live ? `/recycler/chat?id=${pickupId}` : '/recycler/chat') as any)}
               >
                 <MessageSquare size={18} color={colors.action} />
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.actionIconBtn, { marginLeft: 8 }]}
-                onPress={() => router.push('/recycler/call' as any)}
+                onPress={() => (live ? callAbout(pickupId) : router.push('/recycler/call' as any))}
               >
                 <Phone size={18} color={colors.action} />
               </TouchableOpacity>
             </View>
 
+            {/* Drop-off: they come to the yard */}
+            {isYard && (
+              <View style={styles.addressCard}>
+                <View style={styles.pickupTimeBox}>
+                  <Clock size={16} color={colors.neutralText} />
+                  <Text style={styles.pickupTimeText}>
+                    Coming: <Text style={{ fontFamily: fonts.interSemiBold }}>{timeWindow}</Text>
+                  </Text>
+                </View>
+                {!!landmark && <Text style={styles.landmarkText}>Note: {landmark}</Text>}
+              </View>
+            )}
+            {isYard && (
+              <>
+                <TouchableOpacity style={styles.primaryBtn} onPress={() => setStage('weigh')}>
+                  <Text style={styles.primaryBtnText}>They're here · weigh now</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.textLinkBtn} onPress={cancelPickup} disabled={busy}>
+                  <Text style={styles.textLinkDanger}>
+                    {confirmCancel ? 'Tap again to cancel this drop-off' : "Can't take it? Cancel drop-off"}
+                  </Text>
+                </TouchableOpacity>
+              </>
+            )}
+
             {/* Address & Landmark Card */}
+            {!isYard && (<>
             <View style={styles.addressCard}>
               <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
                 <MapPin size={20} color={colors.action} style={{ marginTop: 2 }} />
@@ -510,6 +581,14 @@ export default function RecyclerPickupScreen() {
               <Navigation size={18} color={colors.action} />
               <Text style={styles.outlineBtnText}>Get directions</Text>
             </TouchableOpacity>
+            {live && (
+              <TouchableOpacity style={styles.textLinkBtn} onPress={cancelPickup} disabled={busy}>
+                <Text style={styles.textLinkDanger}>
+                  {confirmCancel ? 'Tap again to cancel this pickup' : "Can't make it? Cancel pickup"}
+                </Text>
+              </TouchableOpacity>
+            )}
+            </>)}
           </View>
         )}
 
@@ -519,15 +598,21 @@ export default function RecyclerPickupScreen() {
             <View style={styles.wayIconWrap}>
               <Navigation size={32} color={colors.action} />
             </View>
-            <Text style={styles.wayTitle}>You're on your way</Text>
+            <Text style={styles.wayTitle}>
+              {isYard ? `${hhFirst} is on the way to your yard` : "You're on your way"}
+            </Text>
             <Text style={styles.waySub}>
-              {hhFirst} has been told. Tap "I've arrived" when you get there.
+              {isYard
+                ? 'Weigh it in front of them when they arrive.'
+                : `${hhFirst} has been told. Tap "I've arrived" when you get there.`}
             </Text>
 
             {/* Distance Preview */}
             <View style={styles.distanceBadge}>
               <MapPin size={18} color={colors.action} />
-              <Text style={styles.distanceText}>{live ? address : '12 Byazhin Road · 0.6 km left'}</Text>
+              <Text style={styles.distanceText}>
+                {isYard ? `Coming: ${timeWindow}` : live ? address : '12 Byazhin Road · 0.6 km left'}
+              </Text>
             </View>
 
             {/* Contact Musa */}
@@ -537,17 +622,17 @@ export default function RecyclerPickupScreen() {
               </View>
               <View style={{ flex: 1, marginLeft: 12 }}>
                 <Text style={styles.userName}>{hhName}</Text>
-                <Text style={styles.userSubtitle}>Household · Kubwa</Text>
+                <Text style={styles.userSubtitle}>{live ? `Household · ${lp?.area || 'Abuja'}` : 'Household · Kubwa'}</Text>
               </View>
               <TouchableOpacity
                 style={styles.actionIconBtn}
-                onPress={() => router.push('/recycler/chat' as any)}
+                onPress={() => router.push((live ? `/recycler/chat?id=${pickupId}` : '/recycler/chat') as any)}
               >
                 <MessageSquare size={18} color={colors.action} />
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.actionIconBtn, { marginLeft: 8 }]}
-                onPress={() => router.push('/recycler/call' as any)}
+                onPress={() => (live ? callAbout(pickupId) : router.push('/recycler/call' as any))}
               >
                 <Phone size={18} color={colors.action} />
               </TouchableOpacity>
@@ -555,16 +640,19 @@ export default function RecyclerPickupScreen() {
 
             <TouchableOpacity
               style={[styles.primaryBtn, { marginTop: 30 }]}
-              onPress={() => setStage('arrived')}
+              onPress={() => setStage(isYard ? 'weigh' : 'arrived')}
             >
-              <Text style={styles.primaryBtnText}>I've arrived</Text>
+              <Text style={styles.primaryBtnText}>{isYard ? "They're here · weigh now" : "I've arrived"}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               style={styles.textLinkBtn}
-              onPress={() => router.push('/recycler/pickup-what-ifs' as any)}
+              onPress={() => (live ? cancelPickup() : router.push('/recycler/pickup-what-ifs' as any))}
+              disabled={busy}
             >
-              <Text style={styles.textLinkDanger}>Can't make it? Cancel pickup</Text>
+              <Text style={styles.textLinkDanger}>
+                {confirmCancel ? 'Tap again to cancel' : "Can't make it? Cancel pickup"}
+              </Text>
             </TouchableOpacity>
           </View>
         )}
@@ -574,7 +662,9 @@ export default function RecyclerPickupScreen() {
           <View style={styles.contentWrap}>
             <Text style={styles.arrivedHeading}>You've arrived</Text>
             <Text style={styles.arrivedSub}>
-              Weigh the waste in front of {hhFirst} and take a photo of the scale.
+              {live
+                ? `Weigh the waste in front of ${hhFirst}, then send the amount to check.`
+                : `Weigh the waste in front of ${hhFirst} and take a photo of the scale.`}
             </Text>
 
             {/* Checklist Guide */}
@@ -597,8 +687,10 @@ export default function RecyclerPickupScreen() {
                   <Text style={styles.guideNumText}>2</Text>
                 </View>
                 <View style={{ flex: 1, marginLeft: 12 }}>
-                  <Text style={styles.guideItemTitle}>Photo the scale</Text>
-                  <Text style={styles.guideItemSub}>Make sure the number is easy to read</Text>
+                  <Text style={styles.guideItemTitle}>{live ? 'Show them the scale' : 'Photo the scale'}</Text>
+                  <Text style={styles.guideItemSub}>
+                    {live ? 'Let them read the number too' : 'Make sure the number is easy to read'}
+                  </Text>
                 </View>
                 <View style={styles.guideRoleBadge}>
                   <Text style={styles.guideRoleText}>You</Text>
@@ -611,7 +703,9 @@ export default function RecyclerPickupScreen() {
                 </View>
                 <View style={{ flex: 1, marginLeft: 12 }}>
                   <Text style={styles.guideItemTitle}>{hhFirst} accepts the amount</Text>
-                  <Text style={styles.guideItemSub}>He checks it on his phone</Text>
+                  <Text style={styles.guideItemSub}>
+                    {live ? 'They check it on their phone' : 'He checks it on his phone'}
+                  </Text>
                 </View>
                 <View style={[styles.guideRoleBadge, { backgroundColor: colors.canvas }]}>
                   <Text style={[styles.guideRoleText, { color: colors.neutralText }]}>{hhFirst}</Text>
@@ -623,8 +717,10 @@ export default function RecyclerPickupScreen() {
                   <Text style={styles.guideNumText}>4</Text>
                 </View>
                 <View style={{ flex: 1, marginLeft: 12 }}>
-                  <Text style={styles.guideItemTitle}>Enter {hhFirst}'s code</Text>
-                  <Text style={styles.guideItemSub}>This pays him. Then take the bottles.</Text>
+                  <Text style={styles.guideItemTitle}>{live ? `Pay ${hhFirst}` : `Enter ${hhFirst}'s code`}</Text>
+                  <Text style={styles.guideItemSub}>
+                    {live ? 'Cash or transfer, then take the waste' : 'This pays him. Then take the bottles.'}
+                  </Text>
                 </View>
                 <View style={styles.guideRoleBadge}>
                   <Text style={styles.guideRoleText}>You</Text>
@@ -639,17 +735,17 @@ export default function RecyclerPickupScreen() {
               </View>
               <View style={{ flex: 1, marginLeft: 12 }}>
                 <Text style={styles.userName}>{hhName}</Text>
-                <Text style={styles.userSubtitle}>Household · Kubwa</Text>
+                <Text style={styles.userSubtitle}>{live ? `Household · ${lp?.area || 'Abuja'}` : 'Household · Kubwa'}</Text>
               </View>
               <TouchableOpacity
                 style={styles.actionIconBtn}
-                onPress={() => router.push('/recycler/chat' as any)}
+                onPress={() => router.push((live ? `/recycler/chat?id=${pickupId}` : '/recycler/chat') as any)}
               >
                 <MessageSquare size={18} color={colors.action} />
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.actionIconBtn, { marginLeft: 8 }]}
-                onPress={() => router.push('/recycler/call' as any)}
+                onPress={() => (live ? callAbout(pickupId) : router.push('/recycler/call' as any))}
               >
                 <Phone size={18} color={colors.action} />
               </TouchableOpacity>
@@ -664,9 +760,11 @@ export default function RecyclerPickupScreen() {
 
             <TouchableOpacity
               style={styles.textLinkBtn}
-              onPress={() => router.push('/recycler/pickup-what-ifs' as any)}
+              onPress={() => (live ? cancelPickup() : router.push('/recycler/pickup-what-ifs' as any))}
             >
-              <Text style={styles.textLinkDanger}>Household not here?</Text>
+              <Text style={styles.textLinkDanger}>
+                {live ? (confirmCancel ? 'Tap again to cancel' : 'Household not here? Cancel') : 'Household not here?'}
+              </Text>
             </TouchableOpacity>
           </View>
         )}
@@ -676,10 +774,11 @@ export default function RecyclerPickupScreen() {
           <View style={styles.contentWrap}>
             <Text style={styles.arrivedHeading}>Weigh the waste</Text>
             <Text style={styles.arrivedSub}>
-              Enter what the scale shows and take a photo of it.
+              {live ? `Enter what the scale shows. ${hhFirst} checks it on their phone.` : 'Enter what the scale shows and take a photo of it.'}
             </Text>
 
-            {/* Photo Preview Container */}
+            {/* Photo Preview Container (demo only until photo upload is wired) */}
+            {!live && (
             <View style={styles.scalePhotoBox}>
               <View style={styles.scalePhotoCheck}>
                 <Check size={18} color={colors.action} />
@@ -693,6 +792,7 @@ export default function RecyclerPickupScreen() {
                 <Text style={styles.retakeBtnText}>Retake</Text>
               </TouchableOpacity>
             </View>
+            )}
 
             {/* Weight Input */}
             <Text style={styles.inputFieldLabel}>Weight on the scale</Text>
@@ -728,11 +828,32 @@ export default function RecyclerPickupScreen() {
               <View style={styles.calcRefundRow}>
                 <Info size={14} color={colors.inkMuted} />
                 <Text style={styles.calcRefundText}>
-                  {live ? `Up to ₦${setAsideAmount} was offered.` : `From ₦450 set aside. ₦${refundToWallet} comes back to you.`}
+                  {live
+                    ? `Estimate was ~${estKg} kg for ₦${setAsideAmount.toLocaleString('en-NG')}.`
+                    : `From ₦450 set aside. ₦${refundToWallet} comes back to you.`}
                 </Text>
               </View>
             </View>
 
+            {live ? (
+              <View>
+                <Text style={styles.inputFieldLabel}>Paying less? (optional)</Text>
+                <View style={styles.weightInputRow}>
+                  <TextInput
+                    style={styles.weightTextInput}
+                    keyboardType="numeric"
+                    value={amountOverride}
+                    onChangeText={(t) => setAmountOverride(t.replace(/[^0-9]/g, ''))}
+                    placeholder={`${calcAmount} (leave empty to pay this)`}
+                    placeholderTextColor={colors.disabled}
+                  />
+                  <Text style={styles.weightUnit}>₦</Text>
+                </View>
+                <Text style={styles.inputHelperText}>
+                  For wet or mixed waste. Agree it with {hhFirst} first — they can ask EcoSmart to check.
+                </Text>
+              </View>
+            ) : (
             <TouchableOpacity
               style={styles.rateProposalLink}
               onPress={() => router.push('/recycler/pickup-what-ifs' as any)}
@@ -741,6 +862,7 @@ export default function RecyclerPickupScreen() {
                 ✏️ Need a different rate? Propose a new rate
               </Text>
             </TouchableOpacity>
+            )}
 
             <TouchableOpacity
               style={[styles.primaryBtn, { marginTop: 20 }]}
@@ -760,33 +882,39 @@ export default function RecyclerPickupScreen() {
             </View>
             <Text style={styles.checkingTitle}>{hhFirst} is checking the amount</Text>
             <Text style={styles.checkingSub}>
-              He sees your scale photo and ₦{finalAmount} on his phone. Ask him to tap Accept.
+              {live
+                ? `They see ₦${shownFinal.toLocaleString('en-NG')} on their phone. Ask them to tap Accept, then pay them.`
+                : `He sees your scale photo and ₦${finalAmount} on his phone. Ask him to tap Accept.`}
             </Text>
 
             <View style={styles.summaryCard}>
               <Text style={styles.summarySmallLabel}>Final amount</Text>
-              <Text style={styles.summaryBigAmount}>₦{finalAmount}</Text>
+              <Text style={styles.summaryBigAmount}>₦{shownFinal.toLocaleString('en-NG')}</Text>
 
               <View style={styles.calcDetailRow}>
                 <View>
                   <Text style={styles.calcDetailHeader}>Weight</Text>
-                  <Text style={styles.calcDetailBody}>{scaleWeight} kg</Text>
+                  <Text style={styles.calcDetailBody}>{shownWeight} kg</Text>
                 </View>
                 <View>
                   <Text style={styles.calcDetailHeader}>Agreed rate</Text>
-                  <Text style={styles.calcDetailBody}>₦{ratePerKg} per kg</Text>
+                  <Text style={styles.calcDetailBody}>₦{shownRate} per kg</Text>
                 </View>
               </View>
               <View style={styles.priceDivider} />
               <Text style={styles.calcRefundText}>
-                {live ? `Up to ₦${setAsideAmount} was offered.` : `From ₦450 set aside. ₦${refundToWallet} comes back to you.`}
+                {live
+                  ? `They agreed to about ₦${setAsideAmount.toLocaleString('en-NG')} for ~${estKg} kg.`
+                  : `From ₦450 set aside. ₦${refundToWallet} comes back to you.`}
               </Text>
             </View>
 
             <View style={styles.warningYellowBox}>
               <AlertTriangle size={18} color={colors.pendingText} />
               <Text style={styles.warningYellowText}>
-                Don't take the waste until {hhFirst} accepts and gives you his code.
+                {live
+                  ? `Pay and take the waste only after ${hhFirst} taps Accept.`
+                  : `Don't take the waste until ${hhFirst} accepts and gives you his code.`}
               </Text>
             </View>
 
@@ -807,9 +935,13 @@ export default function RecyclerPickupScreen() {
 
             <TouchableOpacity
               style={styles.textLinkBtn}
-              onPress={() => router.push('/recycler/pickup-what-ifs' as any)}
+              onPress={() =>
+                router.push((live ? `/recycler/chat?id=${pickupId}` : '/recycler/pickup-what-ifs') as any)
+              }
             >
-              <Text style={styles.textLinkDanger}>Something's wrong</Text>
+              <Text style={live ? [styles.textLinkDanger, { color: colors.action }] : styles.textLinkDanger}>
+                {live ? `Chat with ${hhFirst}` : "Something's wrong"}
+              </Text>
             </TouchableOpacity>
           </View>
         )}

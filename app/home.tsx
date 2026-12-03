@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -35,6 +35,34 @@ import { WalletCard } from '@/components/common/WalletCard';
 
 import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 import { useProfile, firstName } from '@/utils/auth';
+import { useLive, fetchMyPickups, materialText, naira, type MyPickup } from '@/utils/pickups';
+import { fetchRecyclers } from '@/utils/recyclers';
+import { getSelection, materialById } from '@/utils/materials';
+import { when } from '@/utils/admin';
+
+const IN_PROGRESS = ['pending', 'accepted', 'en_route', 'weighed', 'disputed'];
+const greetingWord = () => {
+  const h = new Date().getHours();
+  return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+};
+function activeTitle(p: MyPickup): string {
+  const who = p.other_party_name || 'Your recycler';
+  const yard = p.pickup_type === 'yard_dropoff';
+  switch (p.status) {
+    case 'pending':
+      return 'Waiting for a recycler to accept';
+    case 'accepted':
+      return yard ? `${who} is expecting you` : `${who} accepted`;
+    case 'en_route':
+      return yard ? `You're on your way to ${who}` : `${who} is on the way`;
+    case 'weighed':
+      return 'Check the amount and accept';
+    case 'disputed':
+      return 'EcoSmart is checking this pickup';
+    default:
+      return who;
+  }
+}
 export default function HomeScreen() {
   const { profile } = useProfile();
   const name = firstName(profile);
@@ -45,6 +73,46 @@ export default function HomeScreen() {
   const [isFirstVisit, setIsFirstVisit] = useState(false);
   const [minaModalVisible, setMinaModalVisible] = useState(false);
   const [activeTab, setActiveTab] = useState<'home' | 'scan' | 'requests' | 'profile'>('home');
+
+  // ---------- Real account ----------
+  const live = !SHOW_DEMO_TOOLS;
+  const mine = useLive(fetchMyPickups, 10000, live);
+  const recyclers = useLive(fetchRecyclers, 120000, live);
+  const sel = getSelection();
+  const selMaterial = materialById(sel.materialId);
+  const real = useMemo(() => {
+    const list = mine.data || [];
+    const done = list.filter((p) => p.status === 'completed');
+    const monthStart = new Date();
+    monthStart.setDate(1);
+    monthStart.setHours(0, 0, 0, 0);
+    const bestRate = Math.max(
+      0,
+      ...(recyclers.data || [])
+        .filter((r) => (r.materials_bought || []).includes(selMaterial.id))
+        .map((r) => Number(r.rates_naira?.[selMaterial.id]) || 0)
+    );
+    const buyers = (recyclers.data || []).filter((r) =>
+      (r.materials_bought || []).includes(selMaterial.id)
+    ).length;
+    return {
+      active: list.filter((p) => IN_PROGRESS.includes(p.status)),
+      done,
+      earned: done.reduce((n, p) => n + (p.final_payout_naira || 0), 0),
+      earnedMonth: done
+        .filter((p) => new Date(p.updated_at) >= monthStart)
+        .reduce((n, p) => n + (p.final_payout_naira || 0), 0),
+      doneMonth: done.filter((p) => new Date(p.updated_at) >= monthStart).length,
+      kg:
+        Math.round(
+          done.reduce((n, p) => n + Number(p.verified_scale_weight_kg || p.estimated_weight_kg || 0), 0) * 10
+        ) / 10,
+      bestRate,
+      buyers,
+    };
+  }, [mine.data, recyclers.data, selMaterial.id]);
+  const firstVisit = live ? !mine.loading && (mine.data || []).length === 0 : isFirstVisit;
+  const current = real.active[0];
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -74,10 +142,10 @@ export default function HomeScreen() {
         <TouchableOpacity
           style={styles.bellBtn}
           activeOpacity={0.7}
-          onPress={() => router.push('/profile' as any)}
+          onPress={() => router.push((live ? '/profile?view=notifications' : '/profile') as any)}
         >
           <Bell size={20} color={colors.ink} />
-          <View style={styles.bellDot} />
+          {!live && <View style={styles.bellDot} />}
         </TouchableOpacity>
       </View>
 
@@ -92,6 +160,7 @@ export default function HomeScreen() {
         <View style={styles.greetingSection}>
           <Text style={styles.greetingTitle}>
             {(() => {
+              if (live) return `${firstVisit ? 'Welcome' : greetingWord()}${name ? ', ' + name : ''}`;
               const line = isFirstVisit ? t('home.welcome') : t('home.goodMorning');
               // Translations say "…, Musa": use the signed-in person's first name.
               return name ? line.replace('Musa', name) : line;
@@ -106,7 +175,7 @@ export default function HomeScreen() {
         </View>
 
         {/* G-H02: First Visit "Start by scanning" Card */}
-        {isFirstVisit && (
+        {firstVisit && (
           <View style={styles.firstScanCard}>
             <View style={styles.scanIconCircle}>
               <Scan size={26} color={colors.action} />
@@ -124,6 +193,29 @@ export default function HomeScreen() {
         )}
 
         {/* EcoSmart Wallet Card — Figma "WalletCard · Household" */}
+        {live ? (
+          <WalletCard
+            title="My earnings"
+            balanceLabel={firstVisit ? 'Your money will show here' : 'Earned so far'}
+            balance={naira(real.earned)}
+            stats={[
+              {
+                label: 'This month',
+                value: naira(real.earnedMonth),
+                detail: real.done.length
+                  ? `From ${real.doneMonth} pickup${real.doneMonth === 1 ? '' : 's'}`
+                  : 'Sell your first item',
+              },
+              {
+                label: 'Recycled',
+                value: `${real.kg} kg`,
+                detail: real.kg ? 'Kept out of drains' : 'Nothing yet',
+              },
+            ]}
+            onPress={() => router.push('/wallet' as any)}
+            style={{ marginBottom: 16 }}
+          />
+        ) : (
         <WalletCard
           balanceLabel={isFirstVisit ? 'Your money will show here' : t('home.available')}
           balance={isFirstVisit ? '₦0' : '₦1,624'}
@@ -144,9 +236,48 @@ export default function HomeScreen() {
           onAction={() => router.push('/wallet' as any)}
           style={{ marginBottom: 16 }}
         />
+        )}
+
+        {/* Live: the pickup in progress, if any */}
+        {live && current && (
+          <View style={styles.pickupCard}>
+            <View style={styles.pickupTimeRow}>
+              <View style={styles.pickupStatusDot} />
+              <Text style={styles.pickupTimeText}>
+                {current.pickup_type === 'yard_dropoff' ? 'Drop-off' : 'Pickup'}
+                {current.scheduled_window ? ` · ${current.scheduled_window}` : ''}
+              </Text>
+            </View>
+            <View style={styles.pickupMainRow}>
+              <View style={styles.truckIconBox}>
+                <Truck size={22} color={colors.pendingText} />
+              </View>
+              <View style={styles.pickupInfo}>
+                <Text style={styles.pickupTitle}>{activeTitle(current)}</Text>
+                <Text style={styles.pickupSub}>{materialText(current)}</Text>
+              </View>
+            </View>
+            <TouchableOpacity
+              style={styles.viewPickupBtn}
+              activeOpacity={0.8}
+              onPress={() => router.push(`/pickup/${current.id}` as any)}
+            >
+              <Text style={styles.viewPickupText}>
+                {current.status === 'weighed' ? 'Check the amount' : t('home.viewPickup')}
+              </Text>
+            </TouchableOpacity>
+            {real.active.length > 1 && (
+              <TouchableOpacity onPress={() => router.push('/requests' as any)} activeOpacity={0.7}>
+                <Text style={[styles.seeAllText, { marginTop: 10, textAlign: 'center' }]}>
+                  {`+${real.active.length - 1} more in progress`}
+                </Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        )}
 
         {/* G-H01: Active Pickup in Progress Card */}
-        {!isFirstVisit && (
+        {!live && !isFirstVisit && (
           <View style={styles.pickupCard}>
             <View style={styles.pickupTimeRow}>
               <View style={styles.pickupStatusDot} />
@@ -183,7 +314,7 @@ export default function HomeScreen() {
         )}
 
         {/* Quick Action Tiles (Scan waste, Find recyclers, Buyers want) */}
-        {!isFirstVisit && (
+        {!firstVisit && (
           <View style={styles.actionTilesRow}>
             <TouchableOpacity
               style={styles.actionTile}
@@ -221,7 +352,7 @@ export default function HomeScreen() {
         )}
 
         {/* G-H02: How It Works section */}
-        {isFirstVisit && (
+        {firstVisit && (
           <View style={styles.howItWorksCard}>
             <Text style={styles.sectionHeaderTitle}>How it works</Text>
 
@@ -245,32 +376,78 @@ export default function HomeScreen() {
               <View style={styles.howBadge}><Text style={styles.howBadgeText}>3</Text></View>
               <View style={styles.howInfo}>
                 <Text style={styles.howTitle}>Get paid</Text>
-                <Text style={styles.howSub}>Money goes to your EcoSmart wallet</Text>
+                <Text style={styles.howSub}>
+                  {live
+                    ? 'They weigh it in front of you and pay you'
+                    : 'Money goes to your EcoSmart wallet'}
+                </Text>
               </View>
             </View>
           </View>
         )}
 
         {/* Demand Banner: Buyers want PET near you */}
+        {(!live || real.buyers > 0) && (
         <TouchableOpacity
           style={styles.demandBanner}
           activeOpacity={0.8}
-          onPress={() => router.push('/wanted' as any)}
+          onPress={() => router.push((live ? '/recyclers' : '/wanted') as any)}
         >
           <View style={styles.demandIconBox}>
             <Tag size={18} color={colors.action} />
           </View>
           <View style={styles.demandInfo}>
-            <Text style={styles.demandTitle}>Buyers want PET near you</Text>
+            <Text style={styles.demandTitle}>
+              {live ? `Recyclers buy ${selMaterial.title}` : 'Buyers want PET near you'}
+            </Text>
             <Text style={styles.demandSub}>
-              3 recyclers already set money aside · up to ₦150/kg
+              {live
+                ? `${real.buyers} verified recycler${real.buyers === 1 ? '' : 's'}${
+                    real.bestRate ? ` · up to ₦${real.bestRate}/kg` : ''
+                  }`
+                : '3 recyclers already set money aside · up to ₦150/kg'}
             </Text>
           </View>
           <ChevronRight size={18} color={colors.disabled} />
         </TouchableOpacity>
+        )}
+
+        {/* Live: recent finished pickups */}
+        {live && real.done.length > 0 && (
+          <View style={styles.activitySection}>
+            <View style={styles.activityHeader}>
+              <Text style={styles.activityTitle}>{t('home.recentActivity')}</Text>
+              <TouchableOpacity onPress={() => router.push('/requests' as any)} activeOpacity={0.7}>
+                <Text style={styles.seeAllText}>{t('home.seeAll')}</Text>
+              </TouchableOpacity>
+            </View>
+            {real.done.slice(0, 3).map((p) => (
+              <TouchableOpacity
+                key={p.id}
+                style={styles.activityItem}
+                activeOpacity={0.75}
+                onPress={() => router.push(`/pickup/receipt?id=${p.id}` as any)}
+              >
+                <View style={styles.activityIconCircleGreen}>
+                  <Check size={16} color={colors.action} strokeWidth={2.5} />
+                </View>
+                <View style={styles.activityInfo}>
+                  <Text style={styles.activityName}>
+                    {(p.materials?.[0]?.label || 'Recyclables') +
+                      ` · ${Number(p.verified_scale_weight_kg || p.estimated_weight_kg)} kg sold`}
+                  </Text>
+                  <Text style={styles.activityDate}>
+                    {(p.other_party_name || 'Recycler') + ' · ' + when(p.updated_at)}
+                  </Text>
+                </View>
+                <Text style={styles.activityAmountPositive}>+{naira(p.final_payout_naira)}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
 
         {/* G-H01: Milestone / Weight Recycled Tile */}
-        {!isFirstVisit && (
+        {!live && !isFirstVisit && (
           <View style={styles.milestoneTile}>
             <View style={styles.milestoneLeaf}>
               <Leaf size={18} color={colors.action} />
@@ -283,7 +460,7 @@ export default function HomeScreen() {
         )}
 
         {/* G-H01: Recent Activity List */}
-        {!isFirstVisit && (
+        {!live && !isFirstVisit && (
           <View style={styles.activitySection}>
             <View style={styles.activityHeader}>
               <Text style={styles.activityTitle}>{t('home.recentActivity')}</Text>

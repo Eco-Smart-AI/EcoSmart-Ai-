@@ -26,7 +26,8 @@ import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
 import { colors, fonts, shadows } from '@/theme';
 
 import { SHOW_DEMO_TOOLS } from '@/utils/demo';
-import { fetchMyPickups, fetchOpenPickups, isSignedIn, materialText, myRecyclerApproval, naira, STATUS_LABEL, useLive } from '@/utils/pickups';
+import { fetchMyPickups, fetchOpenPickups, isSignedIn, materialText, myRecyclerApproval, naira, STATUS_LABEL,
+  RECYCLER_STATUS_LABEL, useLive } from '@/utils/pickups';
 import { showToast } from '@/utils/toast';
 type RequestTab = 'new' | 'active' | 'done';
 
@@ -167,6 +168,7 @@ export default function RecyclerRequestsScreen() {
                         </Text>
                         <Text style={styles.cardLocation}>
                           {p.area}
+                          {p.pickup_type === 'yard_dropoff' ? ' · brings it to your yard' : ' · home pickup'}
                           {p.scheduled_window ? ` · ${p.scheduled_window}` : ''}
                         </Text>
                       </View>
@@ -223,19 +225,19 @@ export default function RecyclerRequestsScreen() {
                       <View style={{ flex: 1, marginLeft: 12 }}>
                         <Text style={styles.cardUserName}>{p.other_party_name || 'Household'}</Text>
                         <Text style={styles.cardLocation}>
-                          {p.area} · {materialText(p)}
+                          {p.area} · {p.pickup_type === 'yard_dropoff' ? 'Drop-off' : 'Pickup'} · {materialText(p)}
                         </Text>
                       </View>
                       <Text style={styles.timeAgo}>{p.scheduled_window || ago(p.created_at)}</Text>
                     </View>
                     <View style={styles.cardDetailsRow}>
                       <View style={styles.statusOnWayBadge}>
-                        <Text style={styles.statusOnWayText}>{STATUS_LABEL[p.status]}</Text>
+                        <Text style={styles.statusOnWayText}>{RECYCLER_STATUS_LABEL[p.status]}</Text>
                       </View>
                       <Text style={styles.priceEstimateText}>
                         {p.status === 'completed'
                           ? `${naira(p.final_payout_naira)} paid`
-                          : `${naira(p.estimated_payout_naira)} set aside`}
+                          : `~${naira(p.estimated_payout_naira)} offered`}
                       </Text>
                     </View>
                     <TouchableOpacity

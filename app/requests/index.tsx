@@ -543,6 +543,7 @@ export default function RequestsScreen() {
                               {p.other_party_name || 'Finding a recycler…'}
                             </Text>
                             <Text style={styles.requestMetaText}>
+                              {p.pickup_type === 'yard_dropoff' ? 'Drop-off · ' : ''}
                               {materialText(p)}
                               {p.scheduled_window ? ` · ${p.scheduled_window}` : ''}
                               {p.status === 'completed' ? ` · ${naira(p.final_payout_naira)}` : ''}
