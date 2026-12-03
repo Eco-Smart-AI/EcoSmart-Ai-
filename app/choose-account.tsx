@@ -24,12 +24,17 @@ export default function ChooseAccountScreen() {
   const { t } = useTranslation();
   const [langSheetVisible, setLangSheetVisible] = useState(false);
 
+  // Tapped card turns green (selected) for a moment before the next screen opens.
+  const [selected, setSelected] = useState<'household' | 'recycler' | null>(null);
   const handleSelectRole = (role: 'household' | 'recycler') => {
+    setSelected(role);
     setPreferredRole(role);
-    router.push({
-      pathname: '/sign-up',
-      params: { role },
-    });
+    setTimeout(() => {
+      router.push({
+        pathname: '/sign-up',
+        params: { role },
+      });
+    }, 180);
   };
 
   const handleSignIn = () => {
@@ -86,9 +91,11 @@ export default function ChooseAccountScreen() {
         <View style={styles.cardsContainer}>
           {/* Card 1: Household */}
           <TouchableOpacity
-            style={styles.roleCard}
+            style={[styles.roleCard, selected === 'household' && styles.roleCardSelected]}
             onPress={() => handleSelectRole('household')}
-            activeOpacity={0.8}
+            activeOpacity={0.9}
+            accessibilityRole="button"
+            accessibilityState={{ selected: selected === 'household' }}
           >
             <View style={styles.roleIconCircle}>
               <Home size={24} color={colors.action} />
@@ -97,16 +104,18 @@ export default function ChooseAccountScreen() {
               <Text style={styles.roleTitle}>{t('chooseAccount.householdTitle')}</Text>
               <Text style={styles.roleDesc}>{t('chooseAccount.householdDesc')}</Text>
             </View>
-            <View style={styles.arrowCircle}>
-              <ArrowRight size={18} color={colors.inkMuted} />
+            <View style={[styles.arrowCircle, selected === 'household' && styles.arrowCircleSelected]}>
+              <ArrowRight size={18} color={selected === 'household' ? colors.onAction : colors.inkMuted} />
             </View>
           </TouchableOpacity>
 
           {/* Card 2: Recycler */}
           <TouchableOpacity
-            style={styles.roleCard}
+            style={[styles.roleCard, selected === 'recycler' && styles.roleCardSelected]}
             onPress={() => handleSelectRole('recycler')}
-            activeOpacity={0.8}
+            activeOpacity={0.9}
+            accessibilityRole="button"
+            accessibilityState={{ selected: selected === 'recycler' }}
           >
             <View style={styles.roleIconCircle}>
               <RefreshCw size={22} color={colors.action} />
@@ -115,8 +124,8 @@ export default function ChooseAccountScreen() {
               <Text style={styles.roleTitle}>{t('chooseAccount.recyclerTitle')}</Text>
               <Text style={styles.roleDesc}>{t('chooseAccount.recyclerDesc')}</Text>
             </View>
-            <View style={styles.arrowCircle}>
-              <ArrowRight size={18} color={colors.inkMuted} />
+            <View style={[styles.arrowCircle, selected === 'recycler' && styles.arrowCircleSelected]}>
+              <ArrowRight size={18} color={selected === 'recycler' ? colors.onAction : colors.inkMuted} />
             </View>
           </TouchableOpacity>
         </View>
@@ -231,6 +240,15 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.05,
     shadowRadius: 10,
     elevation: 2,
+  },
+  roleCardSelected: {
+    borderColor: colors.action,
+    borderWidth: 2,
+    padding: 17, // keeps the card the same size with the thicker border
+    backgroundColor: colors.brandWash,
+  },
+  arrowCircleSelected: {
+    backgroundColor: colors.action,
   },
   roleIconCircle: {
     width: 52,
