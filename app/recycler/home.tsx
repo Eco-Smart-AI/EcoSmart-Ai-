@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -28,6 +28,30 @@ import { WalletCard } from '@/components/common/WalletCard';
 import { TopGreenWave } from '@/components/common/TopGreenWave';
 
 import { SHOW_DEMO_TOOLS } from '@/utils/demo';
+import { useProfile, firstName } from '@/utils/auth';
+import {
+  useLive,
+  fetchMyPickups,
+  fetchOpenPickups,
+  materialText,
+  naira,
+  STATUS_LABEL,
+  type MyPickup,
+} from '@/utils/pickups';
+import {
+  fetchMyRecyclerProfile,
+  saveMyRecyclerProfile,
+  isSetupComplete,
+} from '@/utils/recyclers';
+import { showToast } from '@/utils/toast';
+import { when } from '@/utils/admin';
+
+const greeting = () => {
+  const h = new Date().getHours();
+  return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+};
+const ACTIVE = ['accepted', 'en_route', 'weighed'];
+const STEP_INDEX: Record<string, number> = { accepted: 1, en_route: 2, weighed: 4 };
 type RecyclerHomeDemoMode = 'busy_day' | 'first_day' | 'meet_mina';
 
 export default function RecyclerHomeScreen() {
@@ -36,6 +60,49 @@ export default function RecyclerHomeScreen() {
   const [demoMode, setDemoMode] = useState<RecyclerHomeDemoMode>('busy_day');
   const [isOpen, setIsOpen] = useState(true);
   const [minaPopupVisible, setMinaPopupVisible] = useState(false);
+
+  // ---------- Real account ----------
+  const live = !SHOW_DEMO_TOOLS;
+  const { profile } = useProfile();
+  const biz = useLive(fetchMyRecyclerProfile, 30000, live);
+  const mine = useLive(fetchMyPickups, 10000, live);
+  const approved = biz.data?.verification_status === 'approved';
+  const open = useLive(fetchOpenPickups, 15000, live && approved);
+  const setupDone = isSetupComplete(biz.data);
+  useEffect(() => {
+    if (live && biz.data) setIsOpen(biz.data.taking_pickups_now !== false);
+  }, [live, biz.data]);
+  const toggleOpen = async () => {
+    const next = !isOpen;
+    setIsOpen(next);
+    if (!live) return;
+    const r = await saveMyRecyclerProfile({ taking_pickups_now: next });
+    if (!r.ok) {
+      setIsOpen(!next);
+      showToast(r.message);
+    } else {
+      showToast(next ? 'You’re open. Households can find you.' : 'You’re closed. You won’t get new requests.');
+      biz.refresh();
+    }
+  };
+  const stats = useMemo(() => {
+    const list = mine.data || [];
+    const monthStart = new Date();
+    monthStart.setDate(1);
+    monthStart.setHours(0, 0, 0, 0);
+    const doneThisMonth = list.filter(
+      (p) => p.status === 'completed' && new Date(p.updated_at) >= monthStart
+    );
+    return {
+      active: list.filter((p) => ACTIVE.includes(p.status)),
+      paidMonth: doneThisMonth.reduce((n, p) => n + (p.final_payout_naira || 0), 0),
+      doneMonth: doneThisMonth.length,
+      doneAll: list.filter((p) => p.status === 'completed').length,
+    };
+  }, [mine.data]);
+  const current: MyPickup | undefined = stats.active[0];
+  const areaText =
+    biz.data?.covered_areas?.slice(0, 2).join(', ') || profile?.area || 'Abuja';
 
   const handleSelectMode = (mode: RecyclerHomeDemoMode) => {
     setDemoMode(mode);
@@ -66,7 +133,7 @@ export default function RecyclerHomeScreen() {
           activeOpacity={0.7}
         >
           <Bell size={21} color={colors.ink} strokeWidth={2} />
-          {demoMode === 'busy_day' && <View style={styles.bellRedDot} />}
+          {!live && demoMode === 'busy_day' && <View style={styles.bellRedDot} />}
         </TouchableOpacity>
       </View>
 
@@ -191,17 +258,21 @@ export default function RecyclerHomeScreen() {
         <View style={styles.greetingRow}>
           <View style={{ flex: 1 }}>
             <Text style={styles.greetingTitle}>
-              {demoMode === 'busy_day' ? 'Good morning, Musa' : 'Welcome, Musa'}
+              {live
+                ? `${greeting()}${firstName(profile) ? ', ' + firstName(profile) : ''}`
+                : demoMode === 'busy_day'
+                ? 'Good morning, Musa'
+                : 'Welcome, Musa'}
             </Text>
             <View style={styles.locationRow}>
               <MapPin size={13} color={colors.inkMuted} />
-              <Text style={styles.locationText}>Kubwa, Abuja</Text>
+              <Text style={styles.locationText}>{live ? `${areaText}, Abuja` : 'Kubwa, Abuja'}</Text>
             </View>
           </View>
 
           <TouchableOpacity
             style={styles.openTogglePill}
-            onPress={() => setIsOpen(!isOpen)}
+            onPress={toggleOpen}
             activeOpacity={0.8}
           >
             <Text style={styles.openToggleLabel}>{isOpen ? 'Open' : 'Closed'}</Text>
@@ -211,6 +282,204 @@ export default function RecyclerHomeScreen() {
           </TouchableOpacity>
         </View>
 
+        {live ? (
+          <>
+            {!biz.loading && !setupDone ? (
+              <View style={styles.topUpPromptCard}>
+                <View style={styles.topUpTopRow}>
+                  <View style={styles.amberWalletCircle}>
+                    <Sparkles size={18} color={colors.pendingText} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.topUpTitle}>Set up your business</Text>
+                    <Text style={styles.topUpSub}>
+                      Tell households what you buy, your prices and where you work. It takes about 3 minutes.
+                    </Text>
+                  </View>
+                </View>
+                <TouchableOpacity
+                  style={styles.continuePickupBtn}
+                  onPress={() => router.push('/recycler/setup' as any)}
+                  activeOpacity={0.85}
+                >
+                  <Text style={styles.continuePickupBtnText}>Set up my business</Text>
+                </TouchableOpacity>
+              </View>
+            ) : !biz.loading && !approved ? (
+              <View style={styles.topUpPromptCard}>
+                <View style={styles.topUpTopRow}>
+                  <View style={styles.amberWalletCircle}>
+                    <Lock size={18} color={colors.pendingText} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.topUpTitle}>
+                      {biz.data?.verification_status === 'rejected'
+                        ? 'EcoSmart couldn’t approve you yet'
+                        : 'Waiting for EcoSmart approval'}
+                    </Text>
+                    <Text style={styles.topUpSub}>
+                      {biz.data?.verification_note ||
+                        'Your business profile is saved. Once EcoSmart checks your details, households can find you and you can accept requests.'}
+                    </Text>
+                  </View>
+                </View>
+                <TouchableOpacity
+                  style={styles.continuePickupBtn}
+                  onPress={() => router.push('/recycler/verification' as any)}
+                  activeOpacity={0.85}
+                >
+                  <Text style={styles.continuePickupBtnText}>Check my verification</Text>
+                </TouchableOpacity>
+              </View>
+            ) : null}
+
+            <WalletCard
+              title="This month"
+              verified={approved}
+              balanceLabel="Paid to households"
+              balance={naira(stats.paidMonth)}
+              stats={[
+                {
+                  label: 'Active pickups',
+                  value: String(stats.active.length),
+                  detail: stats.active.length ? 'In progress now' : 'Nothing in progress',
+                },
+                {
+                  label: 'Pickups done',
+                  value: String(stats.doneMonth),
+                  detail: `${stats.doneAll} in total`,
+                },
+              ]}
+              onPress={() => router.push('/recycler/wallet' as any)}
+              style={{ marginBottom: 16 }}
+            />
+
+            {current && (
+              <View style={styles.happeningCard}>
+                <View style={styles.happeningHeaderRow}>
+                  <View style={styles.liveDotRow}>
+                    <View style={styles.greenLiveDot} />
+                    <Text style={styles.happeningLabel}>Happening now</Text>
+                  </View>
+                  <Text style={styles.happeningTimeWindow}>{current.scheduled_window || ''}</Text>
+                </View>
+                <View style={styles.happeningInfoRow}>
+                  <View style={styles.navIconCircle}>
+                    <Navigation size={16} color={colors.inkMuted} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.happeningTitle}>
+                      {STATUS_LABEL[current.status]} · {current.other_party_name || 'Household'}
+                    </Text>
+                    <Text style={styles.happeningSub} numberOfLines={2}>
+                      {materialText(current)} ·{' '}
+                      {current.pickup_type === 'yard_dropoff' ? 'Drop-off at your yard' : current.address}
+                    </Text>
+                  </View>
+                </View>
+                <View style={styles.progressSegmentsRow}>
+                  {[1, 2, 3, 4, 5].map((i) => (
+                    <View
+                      key={i}
+                      style={[
+                        styles.progressSegment,
+                        i <= (STEP_INDEX[current.status] || 1) && styles.progressSegmentFilled,
+                      ]}
+                    />
+                  ))}
+                </View>
+                <TouchableOpacity
+                  style={styles.continuePickupBtn}
+                  onPress={() => router.push(`/recycler/pickup?id=${current.id}` as any)}
+                  activeOpacity={0.85}
+                >
+                  <Text style={styles.continuePickupBtnText}>Continue pickup</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+
+            {approved && (
+              <>
+                <View style={styles.sectionHeaderRow}>
+                  <Text style={styles.sectionTitle}>
+                    New requests{open.data?.length ? ` · ${open.data.length}` : ''}
+                  </Text>
+                  <TouchableOpacity
+                    onPress={() => router.push('/recycler/requests' as any)}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={styles.seeAllText}>See all</Text>
+                  </TouchableOpacity>
+                </View>
+                {open.data && open.data.length > 0 ? (
+                  <View style={styles.requestsCardList}>
+                    {open.data.slice(0, 3).map((r, i) => (
+                      <React.Fragment key={r.id}>
+                        {i > 0 && <View style={styles.requestDivider} />}
+                        <TouchableOpacity
+                          style={styles.requestRow}
+                          onPress={() => router.push('/recycler/requests' as any)}
+                          activeOpacity={0.75}
+                        >
+                          <View style={{ flex: 1 }}>
+                            <View style={styles.reqNameRow}>
+                              <Text style={styles.reqName}>
+                                {r.sent_to_me ? 'Sent to you' : 'Open request'}
+                              </Text>
+                              <Text style={styles.reqTimeAgo}>{when(r.created_at)}</Text>
+                            </View>
+                            <View style={styles.reqMetaRow}>
+                              <View style={styles.petTag}>
+                                <Text style={styles.petTagText}>{materialText(r)}</Text>
+                              </View>
+                              <Text style={styles.reqLocationText}>
+                                {r.area}
+                                {r.pickup_type === 'yard_dropoff' ? ' · Drop-off' : ''}
+                              </Text>
+                            </View>
+                          </View>
+                          <Text style={styles.reqPriceRange}>~{naira(r.estimated_payout_naira)}</Text>
+                          <ChevronRight size={16} color={colors.disabled} />
+                        </TouchableOpacity>
+                      </React.Fragment>
+                    ))}
+                  </View>
+                ) : (
+                  <View style={styles.emptyRequestsCard}>
+                    <Inbox size={24} color={colors.inkMuted} />
+                    <Text style={styles.emptyRequestsTitle}>
+                      {isOpen ? `Requests near ${areaText} will show here` : 'You’re closed'}
+                    </Text>
+                    <Text style={styles.emptyRequestsSub}>
+                      {isOpen
+                        ? 'Households can find you now. Fair prices bring more requests.'
+                        : 'Turn on “Open” at the top to get new requests.'}
+                    </Text>
+                  </View>
+                )}
+              </>
+            )}
+
+            <TouchableOpacity
+              style={[styles.requestsCardList, { flexDirection: 'row', alignItems: 'center', padding: 14, marginTop: 12 }]}
+              onPress={() => router.push('/recycler/setup' as any)}
+              activeOpacity={0.75}
+            >
+              <View style={{ flex: 1 }}>
+                <Text style={styles.reqName}>Business profile and prices</Text>
+                <Text style={styles.reqLocationText}>
+                  {setupDone
+                    ? `${biz.data?.materials_bought?.length || 0} materials · ${
+                        biz.data?.covered_areas?.length || 0
+                      } areas`
+                    : 'Not set up yet'}
+                </Text>
+              </View>
+              <ChevronRight size={16} color={colors.disabled} />
+            </TouchableOpacity>
+          </>
+        ) : (
+        <>
         {/* Figma "WalletCard" */}
         <WalletCard
           verified
@@ -376,6 +645,8 @@ export default function RecyclerHomeScreen() {
               </Text>
             </View>
           </>
+        )}
+        </>
         )}
       </ScrollView>
 

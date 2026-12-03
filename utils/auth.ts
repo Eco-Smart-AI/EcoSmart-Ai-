@@ -123,6 +123,22 @@ export async function fetchMyProfile(): Promise<Profile | null> {
   return (data as Profile) ?? null;
 }
 
+/** Save the signed-in person's own details (name, area, address). */
+export async function updateMyProfile(
+  patch: Partial<Pick<Profile, 'full_name' | 'area' | 'address'>>
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  const { data: userData } = await supabase.auth.getUser();
+  const uid = userData.user?.id;
+  if (!uid) return { ok: false, message: 'Please sign in.' };
+  const { error } = await supabase.from('profiles').update(patch).eq('id', uid);
+  if (error) return { ok: false, message: friendlyError(error) };
+  return { ok: true };
+}
+
+export async function saveMyAddress(address: string, area?: string) {
+  return updateMyProfile(area ? { address, area } : { address });
+}
+
 /** Where each kind of account lands after signing in. */
 export const homeFor = (role: Role) =>
   role === 'admin' ? '/admin' : role === 'recycler' ? '/recycler/home' : '/home';

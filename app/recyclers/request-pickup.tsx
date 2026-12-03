@@ -28,6 +28,10 @@ import { LanguageBottomSheet } from '../../components/sheets/LanguageBottomSheet
 import { colors, fonts, shadows } from '@/theme';
 
 import { SHOW_DEMO_TOOLS } from '@/utils/demo';
+import { getSelection, setSelection, materialById, useMarketRates } from '@/utils/materials';
+import { fetchRecycler } from '@/utils/recyclers';
+import { useProfile, saveMyAddress } from '@/utils/auth';
+import { MaterialPickerSheet } from '../../components/sheets/MaterialPickerSheet';
 import { showToast } from '@/utils/toast';
 import { createPickup, fetchMyPickups, isSignedIn, isUuid, updatePickup, useLive } from '@/utils/pickups';
 type RequestStep = 'form' | 'send_failed' | 'waiting' | 'match_sent' | 'no_response' | 'accepted';
@@ -36,13 +40,37 @@ export default function RequestPickupScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
 
-  const recyclerName = (params.name as string) || 'Bwari Renew';
-  const weightKg = Number(params.weight) || 3;
-  const ratePerKg = Number(params.rate) || 150;
+  const demo = SHOW_DEMO_TOOLS;
+  const recyclerName = (params.name as string) || (demo ? 'Bwari Renew' : 'Recycler');
+  const sel0 = getSelection();
+  const [materialId, setMaterialId] = useState(
+    materialById((params.material as string) || sel0.materialId).id
+  );
+  const material = materialById(materialId);
+  const [weightKg, setWeightKg] = useState(Number(params.weight) || sel0.kg || 3);
+  const market = useMarketRates();
+  const passedRate = Number(params.rate);
+  // The recycler's own price for the first material; market average otherwise.
+  const ratePerKg =
+    (materialId === materialById((params.material as string) || sel0.materialId).id && passedRate > 0
+      ? passedRate
+      : market[materialId]?.avg) || (demo ? 150 : 0);
   const estimatedPayout = Math.round(weightKg * ratePerKg);
+  const isDropoff = !demo && params.type === 'dropoff' && isUuid(params.id as string);
+  const { profile } = useProfile();
+  const { data: yard } = useLive(
+    () => fetchRecycler(params.id as string),
+    60000,
+    isDropoff
+  );
+  const [pickerVisible, setPickerVisible] = useState(false);
 
-  const [address, setAddress] = useState('12 Byazhin Road, Kubwa');
-  const [landmark, setLandmark] = useState('Blue gate opposite the pharmacy');
+  const [address, setAddress] = useState(demo ? '12 Byazhin Road, Kubwa' : '');
+  const [landmark, setLandmark] = useState(demo ? 'Blue gate opposite the pharmacy' : '');
+  useEffect(() => {
+    if (!demo && profile?.address && !address) setAddress(profile.address);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile]);
   const [day, setDay] = useState<'today' | 'tomorrow'>('today');
   const [timeSlot, setTimeSlot] = useState<'morning' | 'afternoon' | 'evening'>('morning');
   const [step, setStep] = useState<RequestStep>('form');
@@ -93,21 +121,32 @@ export default function RequestPickupScreen() {
       router.push('/sign-in' as any);
       return;
     }
-    if (!address.trim()) {
-      showToast('Enter your address so the recycler can find you.');
+    if (!isDropoff && address.trim().length < 6) {
+      showToast('Enter your full address so the recycler can find you.');
       return;
+    }
+    if (!estimatedPayout && !ratePerKg) {
+      // Fine: price is agreed at pickup.
     }
     setSending(true);
     const slotLabel = timeSlot === 'morning' ? 'Morning' : timeSlot === 'afternoon' ? 'Afternoon' : 'Evening';
+    const area = getSelection().area || profile?.area || 'Kubwa';
     const res = await createPickup({
       recyclerId: params.id as string,
-      materialLabel: (params.material as string) || 'PET bottles',
+      materialLabel: material.title,
+      materialId: material.id,
+      pickupType: isDropoff ? 'yard_dropoff' : 'home_pickup',
       weightKg,
       payoutNaira: estimatedPayout,
-      address,
+      address: isDropoff ? yard?.yard_address || 'Their yard' : address,
+      area,
       scheduledWindow: `${day === 'today' ? 'Today' : 'Tomorrow'}, ${slotLabel}`,
       notes: landmark,
     });
+    if (res.ok && !isDropoff && address.trim() !== (profile?.address || '')) {
+      // Remember the address for next time (best effort).
+      saveMyAddress(address.trim(), area);
+    }
     setSending(false);
     if (!res.ok) {
       setStep('send_failed');
@@ -134,7 +173,7 @@ export default function RequestPickupScreen() {
     <SafeAreaView style={styles.safeArea}>
       <AppHeader
         showBack
-        title="Request pickup"
+        title={isDropoff ? 'Drop-off' : 'Request pickup'}
         onOpenLanguage={() => setLangSheetVisible(true)}
       />
 
@@ -216,18 +255,81 @@ export default function RequestPickupScreen() {
                 </View>
               )}
 
-              <Text style={styles.screenTitle}>Request pickup</Text>
+              <Text style={styles.screenTitle}>{isDropoff ? 'Drop off at their yard' : 'Request pickup'}</Text>
               <Text style={styles.recyclerSub}>
-                {isOpenRequest ? 'Sent to verified recyclers near you' : recyclerName}
+                {isOpenRequest
+                  ? `Sent to every verified recycler who buys ${material.title}`
+                  : recyclerName}
               </Text>
 
               {/* Material Pill */}
-              <View style={styles.materialCard}>
-                <Text style={styles.materialText}>PET bottles · ~{weightKg} kg</Text>
-                <Text style={styles.materialMeta}>Verified waste</Text>
-              </View>
+              <TouchableOpacity
+                style={styles.materialCard}
+                disabled={demo}
+                onPress={() => setPickerVisible(true)}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.materialText}>
+                  {demo ? 'PET bottles' : material.title} · ~{weightKg} kg
+                </Text>
+                <Text style={[styles.materialMeta, !demo && { color: colors.action }]}>
+                  {demo ? 'Verified waste' : 'Change'}
+                </Text>
+              </TouchableOpacity>
 
-              {/* Address card */}
+              {/* Drop-off: where to go */}
+              {isDropoff && (
+                <View style={styles.fieldCard}>
+                  <Text style={styles.fieldLabel}>Where to bring it</Text>
+                  <View style={styles.addressRow}>
+                    <MapPin size={16} color={colors.action} />
+                    <Text style={styles.addressText}>{yard?.yard_address || 'Loading…'}</Text>
+                  </View>
+                  <Text style={styles.addressPrivacyText}>
+                    {yard?.opens_at && yard?.closes_at
+                      ? `Open ${yard.opens_at} – ${yard.closes_at}`
+                      : 'Wait for them to accept before you go.'}
+                  </Text>
+                  <Text style={styles.inputLabel}>Note for the recycler (optional)</Text>
+                  <TextInput
+                    style={styles.textInput}
+                    value={landmark}
+                    onChangeText={setLandmark}
+                    placeholder="e.g. I'll come with my brother on a keke"
+                    placeholderTextColor={colors.disabled}
+                  />
+                </View>
+              )}
+
+              {/* Address card (live: type your own address) */}
+              {!demo && !isDropoff && (
+                <View style={styles.fieldCard}>
+                  <Text style={styles.fieldLabel}>Pickup address</Text>
+                  <View style={[styles.addressRow, { alignItems: 'center' }]}>
+                    <MapPin size={16} color={colors.action} />
+                    <TextInput
+                      style={[styles.textInput, { flex: 1, marginTop: 0 }]}
+                      value={address}
+                      onChangeText={setAddress}
+                      placeholder="House number, street, area"
+                      placeholderTextColor={colors.disabled}
+                    />
+                  </View>
+                  <Text style={styles.addressPrivacyText}>
+                    Only shown to the recycler after they accept
+                  </Text>
+                  <Text style={styles.inputLabel}>Landmark (helps them find you)</Text>
+                  <TextInput
+                    style={styles.textInput}
+                    value={landmark}
+                    onChangeText={setLandmark}
+                    placeholder="e.g. Blue gate opposite the pharmacy"
+                    placeholderTextColor={colors.disabled}
+                  />
+                </View>
+              )}
+
+              {demo && (
               <View style={styles.fieldCard}>
                 <View style={styles.fieldHeader}>
                   <Text style={styles.fieldLabel}>Pickup address</Text>
@@ -264,10 +366,11 @@ export default function RequestPickupScreen() {
                   placeholderTextColor={colors.disabled}
                 />
               </View>
+              )}
 
               {/* When Selection */}
               <View style={styles.fieldCard}>
-                <Text style={styles.fieldLabel}>When?</Text>
+                <Text style={styles.fieldLabel}>{isDropoff ? 'When will you come?' : 'When?'}</Text>
 
                 <View style={styles.optionRow}>
                   <TouchableOpacity
@@ -343,9 +446,10 @@ export default function RequestPickupScreen() {
               {/* Payout Calculation Box */}
               <View style={styles.payoutCard}>
                 <Text style={styles.payoutLabel}>You'll get about</Text>
-                <Text style={styles.payoutAmount}>₦{estimatedPayout}</Text>
+                <Text style={styles.payoutAmount}>₦{estimatedPayout.toLocaleString()}</Text>
                 <Text style={styles.payoutFormula}>
                   ~{weightKg} kg × ₦{ratePerKg} per kg
+                  {!demo ? ' · final amount after weighing' : ''}
                 </Text>
               </View>
 
@@ -391,7 +495,9 @@ export default function RequestPickupScreen() {
                 Waiting for {shownName}
               </Text>
               <Text style={styles.trackingSub}>
-                They usually reply in about 15 minutes. We'll send you an SMS.
+                {demo
+                  ? "They usually reply in about 15 minutes. We'll send you an SMS."
+                  : 'You can leave this page. We’ll show their reply here and under Requests.'}
               </Text>
 
               {/* What happens next steps */}
@@ -405,7 +511,11 @@ export default function RequestPickupScreen() {
                   <View style={{ flex: 1 }}>
                     <Text style={styles.stepTitle}>They accept</Text>
                     <Text style={styles.stepDesc}>
-                      Money for your waste is set aside with EcoSmart
+                      {demo
+                        ? 'Money for your waste is set aside with EcoSmart'
+                        : isDropoff
+                        ? 'You can chat with them and head to the yard'
+                        : 'They see your address and you can chat'}
                     </Text>
                   </View>
                 </View>
@@ -415,7 +525,9 @@ export default function RequestPickupScreen() {
                     <Text style={styles.stepNumberText}>2</Text>
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.stepTitle}>They come and weigh it</Text>
+                    <Text style={styles.stepTitle}>
+                      {isDropoff ? 'You bring it and they weigh it' : 'They come and weigh it'}
+                    </Text>
                     <Text style={styles.stepDesc}>
                       You check the scale and agree the amount
                     </Text>
@@ -429,7 +541,9 @@ export default function RequestPickupScreen() {
                   <View style={{ flex: 1 }}>
                     <Text style={styles.stepTitle}>You get paid</Text>
                     <Text style={styles.stepDesc}>
-                      Into your EcoSmart wallet straight away
+                      {demo
+                        ? 'Into your EcoSmart wallet straight away'
+                        : 'They pay you at handover (cash or transfer). You confirm the amount in the app.'}
                     </Text>
                   </View>
                 </View>
@@ -684,6 +798,19 @@ export default function RequestPickupScreen() {
       </View>
 
       <BottomNavBar activeTab="requests" />
+
+      <MaterialPickerSheet
+        visible={pickerVisible}
+        materialId={materialId}
+        kg={weightKg}
+        onClose={() => setPickerVisible(false)}
+        onDone={(id, kg) => {
+          setMaterialId(id);
+          setWeightKg(kg);
+          setSelection({ materialId: id, kg });
+          setPickerVisible(false);
+        }}
+      />
 
       {/* ===================================================== */}
       {/* Cancel Request Confirmation Bottom Sheet              */}

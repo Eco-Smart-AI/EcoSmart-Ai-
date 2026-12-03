@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -41,7 +41,22 @@ import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
 import { colors, fonts, shadows } from '@/theme';
 
 import { SHOW_DEMO_TOOLS } from '@/utils/demo';
-import { signOut } from '@/utils/auth';
+import { signOut, useProfile } from '@/utils/auth';
+import { useLive, fetchMyPickups, naira } from '@/utils/pickups';
+import { fetchMyRecyclerProfile, fetchRecyclerReviews } from '@/utils/recyclers';
+import { when } from '@/utils/admin';
+
+const VERIFY_LABEL: Record<string, string> = {
+  approved: 'Approved',
+  pending: 'Waiting',
+  rejected: 'Needs changes',
+  suspended: 'Suspended',
+};
+const SIZE_LABEL: Record<string, string> = {
+  just_me: 'Collector',
+  small_team: 'Small team',
+  facility: 'Recycling facility',
+};
 type ProfileView =
   | 'overview'
   | 'reviews'
@@ -66,6 +81,41 @@ export default function RecyclerProfileScreen() {
   const [notifTips, setNotifTips] = useState(false);
   const [language, setLanguage] = useState<'English' | 'Pidgin' | 'Hausa'>('English');
   const [helpSearch, setHelpSearch] = useState('');
+
+  // ---------- Real account ----------
+  const live = !SHOW_DEMO_TOOLS;
+  const { profile } = useProfile();
+  const biz = useLive(fetchMyRecyclerProfile, 60000, live);
+  const mine = useLive(fetchMyPickups, 30000, live);
+  const reviews = useLive(
+    () =>
+      profile?.id
+        ? fetchRecyclerReviews(profile.id)
+        : Promise.resolve({ ok: true as const, data: [] }),
+    60000,
+    live && !!profile?.id
+  );
+  const bizName = biz.data?.business_name?.trim() || profile?.full_name || 'Your business';
+  const initials =
+    bizName
+      .split(/\s+/)
+      .map((w) => w[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase() || 'EC';
+  const reviewList = reviews.data || [];
+  const avgRating = reviewList.length
+    ? (reviewList.reduce((n, r) => n + r.rating, 0) / reviewList.length).toFixed(1)
+    : '—';
+  const paidMonth = useMemo(() => {
+    const start = new Date();
+    start.setDate(1);
+    start.setHours(0, 0, 0, 0);
+    return (mine.data || [])
+      .filter((p) => p.status === 'completed' && new Date(p.updated_at) >= start)
+      .reduce((n, p) => n + (p.final_payout_naira || 0), 0);
+  }, [mine.data]);
+  const verifyStatus = biz.data?.verification_status || 'pending';
 
   const demoTabs: { id: ProfileView; label: string }[] = [
     { id: 'overview', label: '1. Profile' },
@@ -131,14 +181,36 @@ export default function RecyclerProfileScreen() {
       <View style={styles.businessCard}>
         <View style={styles.bizHeaderRow}>
           <View style={styles.bizAvatar}>
-            <Text style={styles.bizAvatarText}>MW</Text>
+            <Text style={styles.bizAvatarText}>{live ? initials : 'MW'}</Text>
           </View>
           <View style={{ flex: 1, marginLeft: 12 }}>
-            <Text style={styles.bizName}>Musa Waste Collection</Text>
-            <Text style={styles.bizRole}>Collector · Kubwa, Abuja</Text>
+            <Text style={styles.bizName}>{live ? bizName : 'Musa Waste Collection'}</Text>
+            <Text style={styles.bizRole}>
+              {live
+                ? `${SIZE_LABEL[biz.data?.operation_size || ''] || 'Recycler'} · ${
+                    biz.data?.covered_areas?.[0] || profile?.area || 'Abuja'
+                  }, Abuja`
+                : 'Collector · Kubwa, Abuja'}
+            </Text>
           </View>
         </View>
 
+        {live ? (
+          <View style={styles.badgesRow}>
+            <View style={styles.verifiedTag}>
+              <ShieldCheck size={13} color={colors.action} />
+              <Text style={styles.verifiedTagText}>
+                {verifyStatus === 'approved' ? '✓ Checked by EcoSmart' : VERIFY_LABEL[verifyStatus] || 'Waiting'}
+              </Text>
+            </View>
+            {biz.data?.licence_verified && (
+              <View style={styles.verifiedTag}>
+                <Award size={13} color={colors.action} />
+                <Text style={styles.verifiedTagText}>✓ Licensed</Text>
+              </View>
+            )}
+          </View>
+        ) : (
         <View style={styles.badgesRow}>
           <View style={styles.verifiedTag}>
             <ShieldCheck size={13} color={colors.action} />
@@ -149,7 +221,29 @@ export default function RecyclerProfileScreen() {
             <Text style={styles.verifiedTagText}>✓ Licensed</Text>
           </View>
         </View>
+        )}
 
+        {live ? (
+          <View style={styles.metricsRow}>
+            <View style={styles.metricTile}>
+              <Text style={styles.metricLabel}>Rating</Text>
+              <Text style={styles.metricVal}>{avgRating}</Text>
+              <Text style={styles.metricSub}>
+                {reviewList.length} review{reviewList.length === 1 ? '' : 's'}
+              </Text>
+            </View>
+            <View style={styles.metricTile}>
+              <Text style={styles.metricLabel}>Pickups</Text>
+              <Text style={styles.metricVal}>{biz.data?.completed_pickups_count ?? 0}</Text>
+              <Text style={styles.metricSub}>done</Text>
+            </View>
+            <View style={styles.metricTile}>
+              <Text style={styles.metricLabel}>You buy</Text>
+              <Text style={styles.metricVal}>{biz.data?.materials_bought?.length || 0}</Text>
+              <Text style={styles.metricSub}>materials</Text>
+            </View>
+          </View>
+        ) : (
         <View style={styles.metricsRow}>
           <View style={styles.metricTile}>
             <Text style={styles.metricLabel}>Rating</Text>
@@ -167,6 +261,7 @@ export default function RecyclerProfileScreen() {
             <Text style={styles.metricSub}>on time</Text>
           </View>
         </View>
+        )}
       </View>
 
       {/* BUSINESS SECTION */}
@@ -187,7 +282,9 @@ export default function RecyclerProfileScreen() {
         >
           <FileCheck size={18} color={colors.neutralText} />
           <Text style={styles.menuRowTitle}>Verification and documents</Text>
-          <Text style={styles.menuRowRightVal}>Approved</Text>
+          <Text style={styles.menuRowRightVal}>
+            {live ? VERIFY_LABEL[verifyStatus] || 'Waiting' : 'Approved'}
+          </Text>
           <ChevronRight size={18} color={colors.disabled} />
         </TouchableOpacity>
 
@@ -196,8 +293,8 @@ export default function RecyclerProfileScreen() {
           onPress={() => router.push('/recycler/wallet' as any)}
         >
           <Wallet size={18} color={colors.neutralText} />
-          <Text style={styles.menuRowTitle}>Payout account</Text>
-          <Text style={styles.menuRowRightVal}>OPay · 6789</Text>
+          <Text style={styles.menuRowTitle}>{live ? 'Payments' : 'Payout account'}</Text>
+          {!live && <Text style={styles.menuRowRightVal}>OPay · 6789</Text>}
           <ChevronRight size={18} color={colors.disabled} />
         </TouchableOpacity>
 
@@ -207,7 +304,7 @@ export default function RecyclerProfileScreen() {
         >
           <Star size={18} color={colors.rating} />
           <Text style={styles.menuRowTitle}>Reviews</Text>
-          <Text style={styles.menuRowRightVal}>4.8</Text>
+          <Text style={styles.menuRowRightVal}>{live ? avgRating : '4.8'}</Text>
           <ChevronRight size={18} color={colors.disabled} />
         </TouchableOpacity>
 
@@ -217,7 +314,9 @@ export default function RecyclerProfileScreen() {
         >
           <BarChart3 size={18} color={colors.rating} />
           <Text style={styles.menuRowTitle}>Analytics</Text>
-          <Text style={styles.menuRowRightVal}>₦166,600 this month</Text>
+          <Text style={styles.menuRowRightVal}>
+            {live ? `${naira(paidMonth)} this month` : '₦166,600 this month'}
+          </Text>
           <ChevronRight size={18} color={colors.disabled} />
         </TouchableOpacity>
       </View>
@@ -327,6 +426,60 @@ export default function RecyclerProfileScreen() {
         {/* ================= FRAME 2: REVIEWS ================= */}
         {view === 'reviews' && (
           <View style={styles.contentWrap}>
+            {live ? (
+              <>
+                <View style={styles.ratingOverviewCard}>
+                  <View style={styles.ratingLeftCol}>
+                    <Text style={styles.ratingScoreBig}>{avgRating}</Text>
+                    <Text style={styles.starsGold}>★★★★★</Text>
+                    <Text style={styles.ratingCountSub}>
+                      {reviewList.length} review{reviewList.length === 1 ? '' : 's'}
+                    </Text>
+                  </View>
+                  <View style={styles.ratingRightCol}>
+                    {[5, 4, 3, 2, 1].map((star) => {
+                      const n = reviewList.filter((r) => r.rating === star).length;
+                      const pct = reviewList.length ? Math.round((n / reviewList.length) * 100) : 0;
+                      return (
+                        <View key={star} style={styles.barRow}>
+                          <Text style={styles.barStarText}>{star}</Text>
+                          <View style={styles.barTrack}>
+                            <View style={[styles.barFill, { width: `${pct}%` as any }]} />
+                          </View>
+                        </View>
+                      );
+                    })}
+                  </View>
+                </View>
+                <Text style={styles.groupHeader}>LATEST</Text>
+                <View style={styles.reviewsListCard}>
+                  {reviewList.length === 0 ? (
+                    <View style={[styles.reviewItem, { borderBottomWidth: 0 }]}>
+                      <Text style={styles.reviewBody}>
+                        No reviews yet. Households can rate you after each finished pickup.
+                      </Text>
+                    </View>
+                  ) : (
+                    reviewList.map((r, i) => (
+                      <View
+                        key={i}
+                        style={[styles.reviewItem, i === reviewList.length - 1 && { borderBottomWidth: 0 }]}
+                      >
+                        <View style={styles.reviewTopRow}>
+                          <Text style={styles.reviewerName}>
+                            {r.author} {'★'.repeat(r.rating)}
+                            {'☆'.repeat(5 - r.rating)}
+                          </Text>
+                          <Text style={styles.reviewDate}>{when(r.created_at)}</Text>
+                        </View>
+                        {!!r.comment && <Text style={styles.reviewBody}>{r.comment}</Text>}
+                      </View>
+                    ))
+                  )}
+                </View>
+              </>
+            ) : (
+            <>
             <View style={styles.ratingOverviewCard}>
               <View style={styles.ratingLeftCol}>
                 <Text style={styles.ratingScoreBig}>4.8</Text>
@@ -383,6 +536,8 @@ export default function RecyclerProfileScreen() {
                 </Text>
               </View>
             </View>
+            </>
+            )}
           </View>
         )}
 

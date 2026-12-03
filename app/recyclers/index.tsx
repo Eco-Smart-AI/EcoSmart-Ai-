@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useLocalSearchParams } from 'expo-router';
 import {
   View,
   Text,
@@ -39,6 +40,17 @@ import { colors, fonts, shadows } from '@/theme';
 
 import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 import { showToast } from '@/utils/toast';
+import { MaterialPickerSheet } from '../../components/sheets/MaterialPickerSheet';
+import {
+  ABUJA_AREAS as LIVE_AREAS,
+  getSelection,
+  setSelection,
+  materialById,
+  useMarketRates,
+} from '@/utils/materials';
+import { fetchRecyclers, toRecycler } from '@/utils/recyclers';
+import { useLive } from '@/utils/pickups';
+import { useProfile } from '@/utils/auth';
 type RecyclersDemoState =
   | 'matches'
   | 'location_permission'
@@ -64,13 +76,45 @@ export default function RecyclersScreen() {
   const [selectedRecycler, setSelectedRecycler] = useState<Recycler>(MOCK_RECYCLERS[0]);
   const [autoMatchSheetVisible, setAutoMatchSheetVisible] = useState(false);
   const [langSheetVisible, setLangSheetVisible] = useState(false);
-  const [userWeightKg, setUserWeightKg] = useState<number>(3);
-  const [selectedLocation, setSelectedLocation] = useState('Kubwa, Abuja');
+  const params = useLocalSearchParams<{ material?: string; kg?: string }>();
+  const live = !SHOW_DEMO_TOOLS;
+  const { profile } = useProfile();
+  const market = useMarketRates();
+  const [sel, setSel] = useState(() => {
+    const s0 = getSelection();
+    const p = {
+      ...s0,
+      ...(params.material ? { materialId: materialById(params.material).id } : {}),
+      ...(Number(params.kg) > 0 ? { kg: Number(params.kg) } : {}),
+    };
+    return live ? setSelection(p) : p;
+  });
+  const [pickerVisible, setPickerVisible] = useState(false);
+  const material = materialById(sel.materialId);
+  const { data: rows, loading: rowsLoading } = useLive(fetchRecyclers, 30000, live);
+
+  const [userWeightKg, setUserWeightKg] = useState<number>(live ? sel.kg : 3);
+  const [selectedLocation, setSelectedLocation] = useState(
+    live ? `${sel.area || profile?.area || 'Kubwa'}, Abuja` : 'Kubwa, Abuja'
+  );
+  const homeArea = selectedLocation.split(',')[0].trim();
   const [areaQuery, setAreaQuery] = useState('');
+
+  // Real recyclers who buy this material, as cards.
+  const liveRecyclers = useMemo(
+    () =>
+      (rows || [])
+        .filter((r) => (r.materials_bought || []).includes(material.id))
+        .map((r) => toRecycler(r, material.id, homeArea)),
+    [rows, material.id, homeArea]
+  );
+  const source = live ? liveRecyclers : MOCK_RECYCLERS;
+  const marketAvg = market[material.id]?.avg || 0;
+  const listTitle = live ? material.title : 'PET bottles';
 
   // Filter recyclers
   const filteredRecyclers = useMemo(() => {
-    let list = [...MOCK_RECYCLERS];
+    let list = [...source];
 
     if (filter === 'pickup') {
       list = list.filter((r) => r.pickupAvailable);
@@ -81,29 +125,80 @@ export default function RecyclersScreen() {
     }
 
     if (sortBy === 'best_rate') {
-      list.sort((a, b) => b.rates.pet - a.rates.pet);
+      list.sort((a, b) => (b.rates.pet || marketAvg) - (a.rates.pet || marketAvg));
     } else if (sortBy === 'nearest') {
       list.sort((a, b) => a.distanceKm - b.distanceKm);
+    } else if (live) {
+      // Best match: covers your area first, then fits your amount, then price and rating.
+      const fits = (r: Recycler) =>
+        (r.pickupAvailable && userWeightKg >= r.minPickupKg) || r.dropoffAvailable ? 0 : 1;
+      list.sort(
+        (a, b) =>
+          a.distanceKm - b.distanceKm ||
+          fits(a) - fits(b) ||
+          (b.rates.pet || marketAvg) - (a.rates.pet || marketAvg) ||
+          b.rating - a.rating
+      );
     }
 
     return list;
-  }, [filter, sortBy]);
+  }, [source, filter, sortBy, live, userWeightKg, marketAvg]);
 
   const openRecyclers = filteredRecyclers.filter((r) => r.openToday);
   const closedRecyclers = filteredRecyclers.filter((r) => !r.openToday);
 
+  const areaOptions = useMemo(
+    () =>
+      live
+        ? LIVE_AREAS.map((name) => ({
+            id: name.toLowerCase(),
+            name: `${name}, Abuja`,
+            sub: 'Pilot area',
+            activeCount: (rows || []).filter((r) =>
+              (r.covered_areas || []).some((a) => a.toLowerCase() === name.toLowerCase())
+            ).length,
+          }))
+        : ABUJA_AREAS,
+    [live, rows]
+  );
+
   const filteredAreas = useMemo(() => {
-    if (!areaQuery.trim()) return ABUJA_AREAS;
+    if (!areaQuery.trim()) return areaOptions;
     const q = areaQuery.toLowerCase();
-    return ABUJA_AREAS.filter(
+    return areaOptions.filter(
       (a) => a.name.toLowerCase().includes(q) || a.sub.toLowerCase().includes(q)
     );
-  }, [areaQuery]);
+  }, [areaQuery, areaOptions]);
+
+  const chooseArea = (name: string) => {
+    setSelectedLocation(name);
+    if (live) setSel(setSelection({ area: name.split(',')[0].trim() }));
+    setDemoState('matches');
+  };
+
+  // Live: the screen state follows the real list.
+  const viewState: RecyclersDemoState =
+    !live || demoState === 'location_search' || demoState === 'location_permission'
+      ? demoState
+      : !rowsLoading && liveRecyclers.length === 0
+      ? 'no_match'
+      : 'matches';
+
+  // One request to every verified recycler who buys this (first to accept takes it).
+  const sendOpenRequest = () =>
+    router.push({
+      pathname: '/recyclers/request-pickup' as any,
+      params: {
+        material: material.id,
+        weight: String(userWeightKg),
+        rate: String(marketAvg),
+      },
+    });
 
   const handleViewDetails = (recycler: Recycler) => {
     router.push({
       pathname: `/recyclers/[id]` as any,
-      params: { id: recycler.id, weight: userWeightKg.toString() },
+      params: { id: recycler.id, weight: userWeightKg.toString(), material: material.id },
     });
   };
 
@@ -156,7 +251,7 @@ export default function RecyclersScreen() {
         {/* ======================================================= */}
         {/* STATE 1: Location · Permission                          */}
         {/* ======================================================= */}
-        {demoState === 'location_permission' ? (
+        {viewState === 'location_permission' ? (
           <ScrollView
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.stateScroll}
@@ -199,7 +294,7 @@ export default function RecyclersScreen() {
               </TouchableOpacity>
             </View>
           </ScrollView>
-        ) : demoState === 'location_search' ? (
+        ) : viewState === 'location_search' ? (
           /* ======================================================= */
           /* STATE 2: Location search                                */
           /* ======================================================= */
@@ -224,7 +319,8 @@ export default function RecyclersScreen() {
               />
             </View>
 
-            {/* Use GPS Current Location */}
+            {/* Use GPS Current Location (demo only until GPS is wired) */}
+            {!live && (
             <TouchableOpacity
               style={styles.useGpsRow}
               onPress={() => {
@@ -241,6 +337,7 @@ export default function RecyclersScreen() {
                 <Text style={styles.useGpsSub}>GPS · Kubwa Phase 4, Abuja</Text>
               </View>
             </TouchableOpacity>
+            )}
 
             <Text style={styles.areaSectionLabel}>PILOT AREAS IN ABUJA</Text>
 
@@ -251,10 +348,7 @@ export default function RecyclersScreen() {
                   <TouchableOpacity
                     key={area.id}
                     style={[styles.areaCard, isSelected && styles.areaCardSelected]}
-                    onPress={() => {
-                      setSelectedLocation(area.name);
-                      setDemoState('matches');
-                    }}
+                    onPress={() => chooseArea(area.name)}
                     activeOpacity={0.75}
                   >
                     <MapPin size={18} color={isSelected ? colors.action : colors.inkMuted} />
@@ -263,7 +357,9 @@ export default function RecyclersScreen() {
                       <Text style={styles.areaSub}>{area.sub}</Text>
                     </View>
                     <View style={styles.areaCountPill}>
-                      <Text style={styles.areaCountText}>{area.activeCount} active</Text>
+                      <Text style={styles.areaCountText}>
+                        {live && area.activeCount === 0 ? 'None yet' : `${area.activeCount} active`}
+                      </Text>
                     </View>
                   </TouchableOpacity>
                 );
@@ -280,16 +376,18 @@ export default function RecyclersScreen() {
               <View style={styles.contextRow}>
                 <View style={styles.contextLeft}>
                   <Package size={15} color={colors.action} />
-                  <Text style={styles.contextTitle}>PET bottles · ~{userWeightKg} kg</Text>
-                  <Text style={styles.contextSub}>From your scan</Text>
+                  <Text style={styles.contextTitle}>{listTitle} · ~{userWeightKg} kg</Text>
+                  <Text style={styles.contextSub}>{live ? 'What you have' : 'From your scan'}</Text>
                 </View>
                 <TouchableOpacity
                   style={styles.editPill}
-                  onPress={() => setUserWeightKg(userWeightKg === 3 ? 6 : 3)}
+                  onPress={() =>
+                    live ? setPickerVisible(true) : setUserWeightKg(userWeightKg === 3 ? 6 : 3)
+                  }
                   activeOpacity={0.7}
                 >
                   <Text style={styles.editPillText}>
-                    {userWeightKg === 3 ? 'Set 6kg' : 'Set 3kg'}
+                    {live ? 'Change' : userWeightKg === 3 ? 'Set 6kg' : 'Set 3kg'}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -300,7 +398,7 @@ export default function RecyclersScreen() {
                 <View style={styles.contextLeft}>
                   <MapPin size={15} color={colors.inkMuted} />
                   <Text style={styles.contextLocation}>{selectedLocation}</Text>
-                  <Text style={styles.contextSub}>Saved address</Text>
+                  <Text style={styles.contextSub}>{live ? 'Your area' : 'Saved address'}</Text>
                 </View>
                 <TouchableOpacity
                   style={styles.editPill}
@@ -312,7 +410,8 @@ export default function RecyclersScreen() {
               </View>
             </View>
 
-            {/* View Mode Toggle: List vs Map */}
+            {/* View Mode Toggle: List vs Map (map needs GPS; demo only for now) */}
+            {!live && (
             <View style={styles.toggleRow}>
               <View style={styles.segmentedControl}>
                 <TouchableOpacity
@@ -360,6 +459,7 @@ export default function RecyclersScreen() {
                 </TouchableOpacity>
               </View>
             </View>
+            )}
 
             {/* Filter Pills */}
             <View style={styles.filtersWrapper}>
@@ -447,6 +547,8 @@ export default function RecyclersScreen() {
                       ? 'Best match'
                       : sortBy === 'best_rate'
                       ? 'Best rate'
+                      : live
+                      ? 'My area first'
                       : 'Nearest'}
                   </Text>
                 </TouchableOpacity>
@@ -454,7 +556,7 @@ export default function RecyclersScreen() {
             </View>
 
             {/* MAIN BODY: NO MATCH / ALL CLOSED / MAP / LIST */}
-            {demoState === 'no_match' ? (
+            {viewState === 'no_match' ? (
               <ScrollView
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={styles.emptyScroll}
@@ -464,20 +566,35 @@ export default function RecyclersScreen() {
                     <AlertCircle size={24} color={colors.pendingText} />
                   </View>
                   <Text style={styles.noMatchTitle}>
-                    No recyclers for PET in Kubwa yet
+                    {live
+                      ? `No verified recyclers buy ${material.title} yet`
+                      : 'No recyclers for PET in Kubwa yet'}
                   </Text>
                   <Text style={styles.noMatchDesc}>
-                    No local match for this search right now. Try a wider area or a drop-off hub.
+                    {live
+                      ? 'EcoSmart is adding recyclers in Abuja every week. Send a request anyway — any verified recycler who joins can accept it.'
+                      : 'No local match for this search right now. Try a wider area or a drop-off hub.'}
                   </Text>
 
                   <TouchableOpacity
                     style={styles.widenSearchBtn}
-                    onPress={() => setDemoState('matches')}
+                    onPress={() => (live ? sendOpenRequest() : setDemoState('matches'))}
                     activeOpacity={0.85}
                   >
-                    <Text style={styles.widenSearchBtnText}>Widen search to 10 km</Text>
+                    <Text style={styles.widenSearchBtnText}>
+                      {live ? 'Send a pickup request' : 'Widen search to 10 km'}
+                    </Text>
                   </TouchableOpacity>
 
+                  {live ? (
+                    <TouchableOpacity
+                      style={[styles.seeHubsBtn, { marginTop: 10, alignSelf: 'center' }]}
+                      activeOpacity={0.7}
+                      onPress={() => setPickerVisible(true)}
+                    >
+                      <Text style={styles.seeHubsBtnText}>Choose another material</Text>
+                    </TouchableOpacity>
+                  ) : (
                   <View style={styles.emptyActionsRow}>
                     <TouchableOpacity
                       style={styles.notifyBtn}
@@ -498,16 +615,21 @@ export default function RecyclersScreen() {
                       <Text style={styles.seeHubsBtnText}>See drop-off hubs in Abuja</Text>
                     </TouchableOpacity>
                   </View>
+                  )}
                 </View>
 
                 <View style={styles.adviceBox}>
-                  <Text style={styles.adviceTitle}>Keep your PET ready</Text>
+                  <Text style={styles.adviceTitle}>
+                    {live ? `Keep your ${material.title} ready` : 'Keep your PET ready'}
+                  </Text>
                   <Text style={styles.adviceText}>
-                    Keep bottles clean and dry while we find a recycler. Your scan is saved.
+                    {live
+                      ? 'Keep it clean and dry, and sorted by type. Recyclers pay more for clean, sorted waste.'
+                      : 'Keep bottles clean and dry while we find a recycler. Your scan is saved.'}
                   </Text>
                 </View>
               </ScrollView>
-            ) : demoState === 'all_closed' ? (
+            ) : viewState === 'all_closed' ? (
               /* Recyclers near you · All closed right now */
               <ScrollView
                 showsVerticalScrollIndicator={false}
@@ -544,6 +666,7 @@ export default function RecyclersScreen() {
                     key={rec.id}
                     recycler={{ ...rec, openToday: false }}
                     userWeightKg={userWeightKg}
+                    marketAvg={marketAvg}
                     onViewDetails={handleViewDetails}
                   />
                 ))}
@@ -562,7 +685,13 @@ export default function RecyclersScreen() {
                 contentContainerStyle={styles.listScroll}
               >
                 <Text style={styles.counterText}>
-                  {MOCK_RECYCLERS.length} recyclers buy PET within 5 km
+                  {live
+                    ? rowsLoading && !rows
+                      ? 'Finding recyclers…'
+                      : `${filteredRecyclers.length} verified recycler${
+                          filteredRecyclers.length === 1 ? ' buys' : 's buy'
+                        } ${material.title}`
+                    : `${MOCK_RECYCLERS.length} recyclers buy PET within 5 km`}
                 </Text>
 
                 {openRecyclers.map((recycler, index) => (
@@ -571,6 +700,7 @@ export default function RecyclersScreen() {
                     recycler={recycler}
                     isBestMatch={index === 0 && sortBy === 'best_match'}
                     userWeightKg={userWeightKg}
+                    marketAvg={marketAvg}
                     onViewDetails={handleViewDetails}
                   />
                 ))}
@@ -583,7 +713,9 @@ export default function RecyclersScreen() {
                       activeOpacity={0.7}
                     >
                       <Text style={styles.accordionHeaderText}>
-                        {closedRecyclers.length} more recyclers are closed today
+                        {live
+                          ? `${closedRecyclers.length} more ${closedRecyclers.length === 1 ? "isn't" : "aren't"} working today`
+                          : `${closedRecyclers.length} more recyclers are closed today`}
                       </Text>
                       <Text style={styles.accordionActionText}>
                         {showClosed ? 'Hide' : 'Show'}
@@ -602,6 +734,7 @@ export default function RecyclersScreen() {
                             key={recycler.id}
                             recycler={recycler}
                             userWeightKg={userWeightKg}
+                            marketAvg={marketAvg}
                             onViewDetails={handleViewDetails}
                           />
                         ))}
@@ -616,11 +749,13 @@ export default function RecyclersScreen() {
                   </View>
                   <Text style={styles.matchPromptTitle}>Not sure who to pick?</Text>
                   <Text style={styles.matchPromptDesc}>
-                    Send one request to nearby recyclers who pick up ~{userWeightKg} kg. The first to accept takes it.
+                    {live
+                      ? `Send one request to every verified recycler who buys ${material.title}. The first to accept takes it.`
+                      : `Send one request to nearby recyclers who pick up ~${userWeightKg} kg. The first to accept takes it.`}
                   </Text>
                   <TouchableOpacity
                     style={styles.matchPromptBtn}
-                    onPress={() => setAutoMatchSheetVisible(true)}
+                    onPress={() => (live ? sendOpenRequest() : setAutoMatchSheetVisible(true))}
                     activeOpacity={0.85}
                   >
                     <Sparkles size={16} color={colors.onAction} />
@@ -642,6 +777,18 @@ export default function RecyclersScreen() {
           showToast(`Request sent for ${data.day} (${data.timeSlot}). Recyclers are reviewing it.`);
         }}
         weightKg={userWeightKg}
+      />
+
+      <MaterialPickerSheet
+        visible={pickerVisible}
+        materialId={material.id}
+        kg={userWeightKg}
+        onClose={() => setPickerVisible(false)}
+        onDone={(materialId, kg) => {
+          setSel(setSelection({ materialId, kg }));
+          setUserWeightKg(kg);
+          setPickerVisible(false);
+        }}
       />
 
       <LanguageBottomSheet

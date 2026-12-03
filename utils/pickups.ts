@@ -48,7 +48,7 @@ export interface OpenPickup {
   created_at: string;
 }
 
-type Result<T> = { ok: true; data: T } | { ok: false; message: string };
+export type Result<T> = { ok: true; data: T } | { ok: false; message: string };
 
 const isUuid = (s: unknown) =>
   typeof s === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
@@ -63,6 +63,8 @@ export async function isSignedIn() {
 export async function createPickup(input: {
   recyclerId?: string | null;
   materialLabel: string;
+  materialId?: string;
+  pickupType?: 'home_pickup' | 'yard_dropoff';
   weightKg: number;
   payoutNaira: number;
   address: string;
@@ -77,8 +79,10 @@ export async function createPickup(input: {
     .insert({
       household_id: u.user.id,
       recycler_id: isUuid(input.recyclerId) ? input.recyclerId : null,
-      pickup_type: 'home_pickup',
-      materials: [{ label: input.materialLabel, kg: input.weightKg }],
+      pickup_type: input.pickupType || 'home_pickup',
+      materials: [
+        { ...(input.materialId ? { bucket: input.materialId } : {}), label: input.materialLabel, kg: input.weightKg },
+      ],
       estimated_weight_kg: input.weightKg,
       estimated_payout_naira: Math.round(input.payoutNaira),
       address: input.address.trim(),

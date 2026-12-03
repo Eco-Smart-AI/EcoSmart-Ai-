@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -32,6 +32,11 @@ import { Recycler } from '../../types/recycler';
 import { colors, fonts, shadows } from '@/theme';
 
 import { showToast } from '@/utils/toast';
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
+import { useLive } from '@/utils/pickups';
+import { fetchRecycler, fetchRecyclerReviews, toRecycler } from '@/utils/recyclers';
+import { getSelection, materialById, MATERIALS, useMarketRates } from '@/utils/materials';
+import { when } from '@/utils/admin';
 export default function RecyclerDetailsScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
@@ -41,13 +46,52 @@ export default function RecyclerDetailsScreen() {
   const [langSheetVisible, setLangSheetVisible] = useState(false);
   const [dropOffSheetVisible, setDropOffSheetVisible] = useState(false);
 
-  const recycler: Recycler =
-    MOCK_RECYCLERS.find((r) => r.id === recyclerId) || MOCK_RECYCLERS[0];
+  const live = !SHOW_DEMO_TOOLS;
+  const sel = getSelection();
+  const material = materialById((params.material as string) || sel.materialId);
+  const market = useMarketRates();
+  const marketAvg = market[material.id]?.avg || 0;
+  const { data: row, loading } = useLive(
+    () => fetchRecycler(recyclerId),
+    60000,
+    live
+  );
+  const { data: liveReviews } = useLive(() => fetchRecyclerReviews(recyclerId), 60000, live);
 
-  const estimatedPay = Math.round(recycler.rates.pet * userWeightKg);
-  const isBelowPickupMin = userWeightKg < recycler.minPickupKg;
+  const recycler: Recycler = useMemo(
+    () =>
+      live
+        ? row
+          ? toRecycler(row, material.id, sel.area)
+          : ({ ...MOCK_RECYCLERS[0], id: recyclerId, name: '', reviews: [], live: true } as Recycler)
+        : MOCK_RECYCLERS.find((r) => r.id === recyclerId) || MOCK_RECYCLERS[0],
+    [live, row, recyclerId, material.id, sel.area]
+  );
+  const priceAtPickup = live && !recycler.rates.pet;
+  const ratePerKg = priceAtPickup ? marketAvg : recycler.rates.pet;
+
+  const estimatedPay = Math.round(ratePerKg * userWeightKg);
+  const isBelowPickupMin =
+    !recycler.pickupAvailable || userWeightKg < recycler.minPickupKg;
+
+  const goRequest = (type: 'pickup' | 'dropoff') =>
+    router.push({
+      pathname: '/recyclers/request-pickup' as any,
+      params: {
+        id: recycler.id,
+        name: recycler.name,
+        weight: userWeightKg.toString(),
+        rate: String(ratePerKg),
+        material: material.id,
+        type,
+      },
+    });
 
   const handleAction = () => {
+    if (live) {
+      goRequest(isBelowPickupMin ? 'dropoff' : 'pickup');
+      return;
+    }
     if (isBelowPickupMin) {
       setDropOffSheetVisible(true);
     } else {
@@ -118,24 +162,38 @@ export default function RecyclerDetailsScreen() {
         >
           {/* 4. Hero Card with Image on Top & Light Green Badges */}
           <View style={styles.heroCard}>
-            {/* Yard Image at top of card */}
-            <Image
-              source={require('../../assets/images/kubwa-yard.jpg')}
-              style={styles.yardImage}
-              resizeMode="cover"
-            />
+            {/* Yard Image at top of card (sample photo in demo only) */}
+            {!live && (
+              <Image
+                source={require('../../assets/images/kubwa-yard.jpg')}
+                style={styles.yardImage}
+                resizeMode="cover"
+              />
+            )}
 
             {/* Card Body */}
             <View style={styles.heroBody}>
               {/* Title */}
-              <Text style={styles.recyclerName}>{recycler.name}</Text>
+              <Text style={styles.recyclerName}>
+                {live && loading && !row ? 'Loading…' : recycler.name}
+              </Text>
+              {live && !loading && !row && (
+                <Text style={styles.completedProofText}>
+                  This recycler isn't available on EcoSmart right now.
+                </Text>
+              )}
+              {live && !!recycler.description && (
+                <Text style={[styles.completedProofText, { marginTop: 4 }]}>{recycler.description}</Text>
+              )}
 
               {/* Light Green Verification Badges */}
               <View style={styles.badgesRow}>
                 {recycler.verified && (
                   <View style={styles.lightGreenBadge}>
                     <Check size={13} color={colors.action} strokeWidth={2.8} />
-                    <Text style={styles.lightGreenBadgeText}>ID verified</Text>
+                    <Text style={styles.lightGreenBadgeText}>
+                      {live ? 'Checked by EcoSmart' : 'ID verified'}
+                    </Text>
                   </View>
                 )}
                 {recycler.licensed && (
@@ -144,10 +202,12 @@ export default function RecyclerDetailsScreen() {
                     <Text style={styles.lightGreenBadgeText}>Licensed</Text>
                   </View>
                 )}
-                <View style={styles.lightGreenBadge}>
-                  <Clock size={13} color={colors.action} strokeWidth={2.2} />
-                  <Text style={styles.lightGreenBadgeText}>Open now</Text>
-                </View>
+                {(!live || recycler.openToday) && (
+                  <View style={styles.lightGreenBadge}>
+                    <Clock size={13} color={colors.action} strokeWidth={2.2} />
+                    <Text style={styles.lightGreenBadgeText}>{live ? 'Working today' : 'Open now'}</Text>
+                  </View>
+                )}
               </View>
 
               {/* Stats Row: 3 separate rounded boxes */}
@@ -164,6 +224,21 @@ export default function RecyclerDetailsScreen() {
                   <Text style={styles.statLabelMuted}>{recycler.reviewCount} reviews</Text>
                 </TouchableOpacity>
 
+                {live ? (
+                  <>
+                    <View style={styles.statBox}>
+                      <Text style={styles.statValueBold} numberOfLines={1}>
+                        {recycler.distanceKm === 0 ? 'Yes' : 'No'}
+                      </Text>
+                      <Text style={styles.statLabelMuted}>covers {sel.area}</Text>
+                    </View>
+                    <View style={styles.statBox}>
+                      <Text style={styles.statValueBold}>{recycler.completedPickups}</Text>
+                      <Text style={styles.statLabelMuted}>pickups done</Text>
+                    </View>
+                  </>
+                ) : (
+                  <>
                 <View style={styles.statBox}>
                   <Text style={styles.statValueBold}>{recycler.distanceKm} km</Text>
                   <Text style={styles.statLabelMuted}>from you</Text>
@@ -173,14 +248,19 @@ export default function RecyclerDetailsScreen() {
                   <Text style={styles.statValueBold}>{recycler.replyTime.split(' ')[0]} min</Text>
                   <Text style={styles.statLabelMuted}>usual reply</Text>
                 </View>
+                  </>
+                )}
               </View>
 
               {/* Completed pickups social proof */}
+              {!live && (
               <Text style={styles.completedProofText}>
                 {recycler.completedPickups} pickups done on EcoSmart
               </Text>
+              )}
 
-              {/* Chat & Call Pill Buttons */}
+              {/* Chat & Call Pill Buttons (live: open once they accept a request) */}
+              {!live && (
               <View style={styles.contactRow}>
                 <TouchableOpacity
                   style={styles.pillContactBtn}
@@ -201,11 +281,15 @@ export default function RecyclerDetailsScreen() {
                 </TouchableOpacity>
               </View>
 
+              )}
+
               {/* Private security note with lock */}
               <View style={styles.privacyRow}>
                 <Lock size={12} color={colors.inkMuted} />
                 <Text style={styles.privacyText}>
-                  Chats and calls stay in EcoSmart. Your number stays private.
+                  {live
+                    ? 'You can chat with them once they accept your request. Your address is only shared then.'
+                    : 'Chats and calls stay in EcoSmart. Your number stays private.'}
                 </Text>
               </View>
             </View>
@@ -219,19 +303,36 @@ export default function RecyclerDetailsScreen() {
             <View style={styles.rateHighlightRow}>
               <View style={{ flex: 1 }}>
                 <View style={styles.rateNameRow}>
-                  <Text style={styles.highlightName}>PET bottles</Text>
+                  <Text style={styles.highlightName}>{live ? material.title : 'PET bottles'}</Text>
                   <View style={styles.yourItemTag}>
                     <Text style={styles.yourItemTagText}>Your item</Text>
                   </View>
                 </View>
                 <Text style={styles.highlightEstimate}>
-                  Your ~{userWeightKg} kg ≈ ₦{estimatedPay}
+                  {live && !(recycler.materialsBought || []).includes(material.id)
+                    ? 'They don’t buy this'
+                    : `Your ~${userWeightKg} kg ≈ ${priceAtPickup ? 'market ' : ''}₦${estimatedPay.toLocaleString()}`}
                 </Text>
               </View>
-              <Text style={styles.highlightRate}>₦{recycler.rates.pet}/kg</Text>
+              <Text style={styles.highlightRate}>
+                {priceAtPickup ? 'At pickup' : `₦${recycler.rates.pet}/kg`}
+              </Text>
             </View>
 
+            {live &&
+              (recycler.materialsBought || [])
+                .filter((id) => id !== material.id)
+                .map((id) => (
+                  <View key={id} style={styles.otherRateRow}>
+                    <Text style={styles.otherRateName}>{materialById(id).title}</Text>
+                    <Text style={styles.otherRateValue}>
+                      {recycler.ratesById?.[id] ? `₦${recycler.ratesById[id]}/kg` : 'At pickup'}
+                    </Text>
+                  </View>
+                ))}
+
             {/* Other materials */}
+            {!live && (<>
             <View style={styles.otherRateRow}>
               <Text style={styles.otherRateName}>HDPE plastic</Text>
               <Text style={styles.otherRateValue}>₦{recycler.rates.hdpe}/kg</Text>
@@ -246,6 +347,7 @@ export default function RecyclerDetailsScreen() {
               <Text style={styles.otherRateName}>Cardboard</Text>
               <Text style={styles.otherRateValue}>₦{recycler.rates.carton}/kg</Text>
             </View>
+            </>)}
 
             <View style={styles.weighNotice}>
               <Info size={13} color={colors.inkMuted} />
@@ -259,6 +361,31 @@ export default function RecyclerDetailsScreen() {
           <View style={styles.sectionCard}>
             <Text style={styles.sectionTitle}>How they collect</Text>
 
+            {live ? (
+              <>
+                {recycler.pickupAvailable && (
+                  <View style={styles.collectItem}>
+                    <Text style={styles.collectTitle}>Home pickup</Text>
+                    <Text style={styles.collectSub}>
+                      {recycler.minPickupKg > 0 ? `From ${recycler.minPickupKg} kg` : 'Any amount'}
+                      {row?.same_day_pickup ? ' · Same day possible' : ''}
+                    </Text>
+                  </View>
+                )}
+                {recycler.dropoffAvailable && (
+                  <View style={styles.collectItem}>
+                    <Text style={styles.collectTitle}>Drop-off at their yard</Text>
+                    <Text style={styles.collectSub}>Any amount · Bring it clean and dry</Text>
+                  </View>
+                )}
+                {!!recycler.serviceAreas.length && (
+                  <Text style={styles.serviceAreasText}>
+                    Works in {recycler.serviceAreas.join(', ')}.
+                  </Text>
+                )}
+              </>
+            ) : (
+            <>
             <View style={styles.collectItem}>
               <Text style={styles.collectTitle}>Home pickup</Text>
               <Text style={styles.collectSub}>
@@ -276,11 +403,31 @@ export default function RecyclerDetailsScreen() {
             <Text style={styles.serviceAreasText}>
               Picks up in {recycler.serviceAreas.join(', ')}.
             </Text>
+            </>
+            )}
           </View>
 
           {/* Section: Opening hours */}
           <View style={styles.sectionCard}>
             <Text style={styles.sectionTitle}>Opening hours</Text>
+            {live ? (
+              ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => {
+                const works = !row?.work_days?.length || row.work_days.includes(d);
+                return (
+                  <View key={d} style={styles.hoursRow}>
+                    <Text style={styles.hoursDay}>{d}</Text>
+                    <Text style={[styles.hoursTime, !works && { color: colors.disabled }]}>
+                      {works
+                        ? row?.opens_at && row?.closes_at
+                          ? `${row.opens_at} – ${row.closes_at}`
+                          : 'Open'
+                        : 'Closed'}
+                    </Text>
+                  </View>
+                );
+              })
+            ) : (
+              <>
             <View style={styles.hoursRow}>
               <Text style={styles.hoursDay}>Monday – Saturday</Text>
               <Text style={styles.hoursTime}>6am – 6pm</Text>
@@ -289,9 +436,12 @@ export default function RecyclerDetailsScreen() {
               <Text style={styles.hoursDay}>Sunday</Text>
               <Text style={[styles.hoursTime, { color: colors.disabled }]}>Closed</Text>
             </View>
+              </>
+            )}
           </View>
 
           {/* Section: Find the yard */}
+          {(!live || (recycler.dropoffAvailable && !!row?.yard_address)) && (
           <View style={styles.sectionCard}>
             <Text style={styles.sectionTitle}>Find the yard</Text>
             <View style={styles.yardRow}>
@@ -310,19 +460,41 @@ export default function RecyclerDetailsScreen() {
               <Text style={styles.openMapsBtnText}>Open in Maps</Text>
             </TouchableOpacity>
           </View>
+          )}
 
           {/* Section: Reviews Snippet */}
           <View style={styles.sectionCard}>
             <View style={styles.reviewHeaderRow}>
               <Text style={styles.sectionTitle}>
-                Reviews · {recycler.rating}
+                Reviews{recycler.reviewCount ? ` · ${recycler.rating}` : ''}
               </Text>
-              <TouchableOpacity onPress={handleSeeAllReviews} activeOpacity={0.7}>
-                <Text style={styles.seeAllReviewsText}>
-                  See all {recycler.reviewCount}
-                </Text>
-              </TouchableOpacity>
+              {recycler.reviewCount > 2 && (
+                <TouchableOpacity onPress={handleSeeAllReviews} activeOpacity={0.7}>
+                  <Text style={styles.seeAllReviewsText}>
+                    See all {recycler.reviewCount}
+                  </Text>
+                </TouchableOpacity>
+              )}
             </View>
+
+            {live && !(liveReviews || []).length && (
+              <Text style={styles.reviewComment}>No reviews yet. Be the first after your pickup.</Text>
+            )}
+            {live &&
+              (liveReviews || []).slice(0, 3).map((rev, i) => (
+                <View key={i} style={styles.reviewItem}>
+                  <View style={styles.reviewTopRow}>
+                    <Text style={styles.reviewerName}>
+                      {rev.author} · {when(rev.created_at)}
+                    </Text>
+                    <View style={styles.ratingStars}>
+                      <Star size={11} color={colors.rating} fill={colors.rating} />
+                      <Text style={styles.ratingVal}>{rev.rating}.0</Text>
+                    </View>
+                  </View>
+                  {!!rev.comment && <Text style={styles.reviewComment}>{rev.comment}</Text>}
+                </View>
+              ))}
 
             {recycler.reviews.slice(0, 2).map((rev) => (
               <View key={rev.id} style={styles.reviewItem}>
@@ -343,7 +515,42 @@ export default function RecyclerDetailsScreen() {
 
         {/* Bottom Sticky Action Bar */}
         <View style={styles.stickyFooter}>
-          {isBelowPickupMin ? (
+          {live ? (
+            <View>
+              <Text style={styles.footerPickupText}>
+                {!row
+                  ? ' '
+                  : recycler.pickupAvailable && !isBelowPickupMin
+                  ? `${recycler.name} can come to you${
+                      recycler.dropoffAvailable ? ', or you can drop it at their yard' : ''
+                    }.`
+                  : recycler.dropoffAvailable
+                  ? recycler.pickupAvailable
+                    ? `Your ~${userWeightKg} kg is below their ${recycler.minPickupKg} kg pickup minimum, so drop it at their yard.`
+                    : `${recycler.name} takes drop-offs at their yard.`
+                  : `Your ~${userWeightKg} kg is below their ${recycler.minPickupKg} kg pickup minimum. Try another recycler.`}
+              </Text>
+              <TouchableOpacity
+                style={[styles.primaryActionBtn, !row && { opacity: 0.5 }]}
+                disabled={!row || (isBelowPickupMin && !recycler.dropoffAvailable)}
+                onPress={handleAction}
+                activeOpacity={0.85}
+              >
+                <Text style={styles.primaryActionBtnText}>
+                  {isBelowPickupMin ? 'Drop off here' : 'Request pickup'}
+                </Text>
+              </TouchableOpacity>
+              {!isBelowPickupMin && recycler.dropoffAvailable && (
+                <TouchableOpacity
+                  onPress={() => goRequest('dropoff')}
+                  activeOpacity={0.7}
+                  style={{ alignItems: 'center', paddingTop: 12 }}
+                >
+                  <Text style={styles.seeAllReviewsText}>I’ll drop it at their yard instead</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          ) : isBelowPickupMin ? (
             <View>
               <Text style={styles.footerWarningText}>
                 Your ~{userWeightKg} kg is below their {recycler.minPickupKg} kg pickup minimum, so drop-off is the best option.
