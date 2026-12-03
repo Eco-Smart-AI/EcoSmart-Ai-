@@ -19,6 +19,7 @@ import {
 } from 'lucide-react-native';
 import { colors, fonts } from '@/theme';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 type CallState = 'calling' | 'active' | 'incoming';
 
 export default function RecyclerCallScreen() {
@@ -49,23 +50,25 @@ export default function RecyclerCallScreen() {
       <StatusBar barStyle="light-content" />
 
       {/* Demo Switcher Pill Bar for the 3 visual artboards */}
-      <View style={styles.demoSwitcher}>
-        {[
-          { id: 'calling', label: '1. Calling' },
-          { id: 'active', label: '2. Active (04:12)' },
-          { id: 'incoming', label: '3. Incoming Call' },
-        ].map((item) => (
-          <TouchableOpacity
-            key={item.id}
-            style={[styles.switcherPill, callState === item.id && styles.switcherPillActive]}
-            onPress={() => setCallState(item.id as any)}
-          >
-            <Text style={[styles.switcherPillText, callState === item.id && styles.switcherPillTextActive]}>
-              {item.label}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
+      {SHOW_DEMO_TOOLS && (
+        <View style={styles.demoSwitcher}>
+          {[
+            { id: 'calling', label: '1. Calling' },
+            { id: 'active', label: '2. Active (04:12)' },
+            { id: 'incoming', label: '3. Incoming Call' },
+          ].map((item) => (
+            <TouchableOpacity
+              key={item.id}
+              style={[styles.switcherPill, callState === item.id && styles.switcherPillActive]}
+              onPress={() => setCallState(item.id as any)}
+            >
+              <Text style={[styles.switcherPillText, callState === item.id && styles.switcherPillTextActive]}>
+                {item.label}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      )}
 
       {/* Header security notice */}
       <View style={styles.securityHeader}>

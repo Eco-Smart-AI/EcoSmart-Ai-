@@ -22,6 +22,7 @@ import {
 import { AppHeader } from '../../components/common/AppHeader';
 import { colors, fonts } from '@/theme';
 
+import { showToast } from '@/utils/toast';
 export default function RecyclerChatScreen() {
   const router = useRouter();
   const [inputText, setInputText] = useState('');
@@ -172,7 +173,7 @@ export default function RecyclerChatScreen() {
 
         {/* Bottom Input Area */}
         <View style={styles.inputContainer}>
-          <TouchableOpacity style={styles.attachBtn}>
+          <TouchableOpacity onPress={() => showToast('Sending photos is coming soon.')} style={styles.attachBtn}>
             <Camera size={22} color={colors.inkMuted} />
           </TouchableOpacity>
 

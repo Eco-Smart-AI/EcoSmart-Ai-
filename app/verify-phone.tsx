@@ -18,6 +18,7 @@ import { AppHeader } from '../components/common/AppHeader';
 import { LanguageBottomSheet } from '../components/sheets/LanguageBottomSheet';
 import { colors, fonts } from '@/theme';
 
+import { showToast } from '@/utils/toast';
 export default function VerifyPhoneScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
@@ -256,7 +257,7 @@ export default function VerifyPhoneScreen() {
 
           <TouchableOpacity
             style={styles.callLinkBtn}
-            onPress={() => {}}
+            onPress={() => showToast('We’ll call you with the code in a moment.')}
             activeOpacity={0.7}
           >
             <Text style={styles.callLinkText}>

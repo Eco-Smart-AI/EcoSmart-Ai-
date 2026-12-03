@@ -61,7 +61,7 @@ export const LandingHeader: React.FC<Props> = ({ onOpenLanguage, onSignIn }) => 
 const styles = StyleSheet.create({
   headerWrapper: {
     width: '100%',
-    backgroundColor: colors.surface,
+    backgroundColor: 'transparent',
     zIndex: 20,
   },
   navBar: {
@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     height: 60,
     paddingHorizontal: 16,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.brandTint,
   },
   logoRow: {
     flexDirection: 'row',
@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
   },
   waveContainer: {
     width: '100%',
-    height: 26,
+    height: 16,
     backgroundColor: 'transparent',
   },
 });

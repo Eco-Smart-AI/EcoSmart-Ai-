@@ -24,6 +24,7 @@ import { AppHeader } from '../../components/common/AppHeader';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
 import { colors, fonts, shadows } from '@/theme';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 type MinaDemoMode =
   | '14.1_welcome'
   | '14.2_cashout_ctx'
@@ -90,39 +91,41 @@ export default function AskMinaScreen() {
       />
 
       {/* Demo Switcher for all 9 screens in Screens · 14 */}
-      <View style={styles.demoBar}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.demoScroll}
-        >
-          {(
-            [
-              { key: '14.1_welcome', label: '14.1 Welcome' },
-              { key: '14.2_cashout_ctx', label: '14.2 From Cash-out' },
-              { key: '14.3_get_paid', label: '14.3 How I Get Paid' },
-              { key: '14.4_what_recycle', label: '14.4 What to Recycle' },
-              { key: '14.5_listening', label: '14.5 Voice Listening' },
-              { key: '14.6_voice_typing', label: '14.6/7 Mina Typing' },
-              { key: '14.8_money_delayed', label: '14.8 Talk to Person' },
-              { key: '14.9_offline', label: '14.9 Offline' },
-            ] as const
-          ).map((item) => {
-            const active = mode === item.key;
-            return (
-              <TouchableOpacity
-                key={item.key}
-                style={[styles.demoPill, active && styles.demoPillActive]}
-                onPress={() => setMode(item.key)}
-              >
-                <Text style={[styles.demoPillText, active && styles.demoPillTextActive]}>
-                  {item.label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
-      </View>
+      {SHOW_DEMO_TOOLS && (
+        <View style={styles.demoBar}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.demoScroll}
+          >
+            {(
+              [
+                { key: '14.1_welcome', label: '14.1 Welcome' },
+                { key: '14.2_cashout_ctx', label: '14.2 From Cash-out' },
+                { key: '14.3_get_paid', label: '14.3 How I Get Paid' },
+                { key: '14.4_what_recycle', label: '14.4 What to Recycle' },
+                { key: '14.5_listening', label: '14.5 Voice Listening' },
+                { key: '14.6_voice_typing', label: '14.6/7 Mina Typing' },
+                { key: '14.8_money_delayed', label: '14.8 Talk to Person' },
+                { key: '14.9_offline', label: '14.9 Offline' },
+              ] as const
+            ).map((item) => {
+              const active = mode === item.key;
+              return (
+                <TouchableOpacity
+                  key={item.key}
+                  style={[styles.demoPill, active && styles.demoPillActive]}
+                  onPress={() => setMode(item.key)}
+                >
+                  <Text style={[styles.demoPillText, active && styles.demoPillTextActive]}>
+                    {item.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+        </View>
+      )}
 
       <ScrollView
         style={styles.scrollView}

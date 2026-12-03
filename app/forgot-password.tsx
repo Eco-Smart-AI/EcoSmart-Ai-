@@ -17,6 +17,7 @@ import { AppHeader } from '../components/common/AppHeader';
 import { LanguageBottomSheet } from '../components/sheets/LanguageBottomSheet';
 import { colors, fonts } from '@/theme';
 
+import { showToast } from '@/utils/toast';
 export default function ForgotPasswordScreen() {
   const router = useRouter();
   const { t } = useTranslation();
@@ -34,6 +35,11 @@ export default function ForgotPasswordScreen() {
       (activeTab === 'email' && emailAddress.includes('notfound'))
     ) {
       setHasError(true);
+      return;
+    }
+
+    if (activeTab === 'phone' ? phoneNumber.replace(/\D/g, '').length < 10 : !emailAddress.includes('@')) {
+      showToast(activeTab === 'phone' ? 'Enter your phone number.' : 'Enter your email address.');
       return;
     }
 

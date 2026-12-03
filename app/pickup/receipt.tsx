@@ -22,6 +22,7 @@ import { BottomNavBar } from '../../components/common/BottomNavBar';
 import { PickupStepper } from '../../components/pickup/PickupStepper';
 import { colors, fonts, shadows } from '@/theme';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 type ReceiptDemoMode =
   | '10.1_paid'
   | '3.12_review'
@@ -72,36 +73,38 @@ export default function PaidReceiptReviewScreen() {
       <AppHeader showBack={false} rightAction="bell" />
 
       {/* Demo Bar for all 5 screens in Screens · 10 */}
-      <View style={styles.demoBar}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.demoScroll}
-        >
-          {(
-            [
-              { key: '10.1_paid', label: '10.1 Paid & Quick Rate' },
-              { key: '3.12_review', label: '3.12 Full Review' },
-              { key: '3.13_saved', label: '3.13 Review Saved Toast' },
-              { key: '3.11_sms_accepted', label: '3.11a SMS · Accepted' },
-              { key: '3.11_sms_receipt', label: '3.11b SMS · Receipt' },
-            ] as const
-          ).map((item) => {
-            const active = mode === item.key;
-            return (
-              <TouchableOpacity
-                key={item.key}
-                style={[styles.demoPill, active && styles.demoPillActive]}
-                onPress={() => setMode(item.key)}
-              >
-                <Text style={[styles.demoPillText, active && styles.demoPillTextActive]}>
-                  {item.label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
-      </View>
+      {SHOW_DEMO_TOOLS && (
+        <View style={styles.demoBar}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.demoScroll}
+          >
+            {(
+              [
+                { key: '10.1_paid', label: '10.1 Paid & Quick Rate' },
+                { key: '3.12_review', label: '3.12 Full Review' },
+                { key: '3.13_saved', label: '3.13 Review Saved Toast' },
+                { key: '3.11_sms_accepted', label: '3.11a SMS · Accepted' },
+                { key: '3.11_sms_receipt', label: '3.11b SMS · Receipt' },
+              ] as const
+            ).map((item) => {
+              const active = mode === item.key;
+              return (
+                <TouchableOpacity
+                  key={item.key}
+                  style={[styles.demoPill, active && styles.demoPillActive]}
+                  onPress={() => setMode(item.key)}
+                >
+                  <Text style={[styles.demoPillText, active && styles.demoPillTextActive]}>
+                    {item.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+        </View>
+      )}
 
       <ScrollView
         style={styles.scrollView}

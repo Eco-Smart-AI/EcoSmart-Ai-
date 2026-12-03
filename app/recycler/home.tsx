@@ -27,6 +27,7 @@ import { colors, fonts, shadows } from '@/theme';
 import { WalletCard } from '@/components/common/WalletCard';
 import { TopGreenWave } from '@/components/common/TopGreenWave';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 type RecyclerHomeDemoMode = 'busy_day' | 'first_day' | 'meet_mina';
 
 export default function RecyclerHomeScreen() {
@@ -75,109 +76,111 @@ export default function RecyclerHomeScreen() {
       </View>
 
       {/* Demo State Switcher (Screens · 01 · Home.png) */}
-      <View style={styles.demoBar}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.demoScroll}
-        >
-          <Text style={styles.demoBarLabel}>Recycler 01:</Text>
-          {(
-            [
-              { key: 'busy_day', label: 'Busy day' },
-              { key: 'first_day', label: 'First day live' },
-              { key: 'meet_mina', label: 'Meet Mina' },
-            ] as const
-          ).map((item) => (
-            <TouchableOpacity
-              key={item.key}
-              style={[styles.demoPill, demoMode === item.key && styles.demoPillActive]}
-              onPress={() => handleSelectMode(item.key)}
-            >
-              <Text
-                style={[
-                  styles.demoPillText,
-                  demoMode === item.key && styles.demoPillTextActive,
-                ]}
+      {SHOW_DEMO_TOOLS && (
+        <View style={styles.demoBar}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.demoScroll}
+          >
+            <Text style={styles.demoBarLabel}>Recycler 01:</Text>
+            {(
+              [
+                { key: 'busy_day', label: 'Busy day' },
+                { key: 'first_day', label: 'First day live' },
+                { key: 'meet_mina', label: 'Meet Mina' },
+              ] as const
+            ).map((item) => (
+              <TouchableOpacity
+                key={item.key}
+                style={[styles.demoPill, demoMode === item.key && styles.demoPillActive]}
+                onPress={() => handleSelectMode(item.key)}
               >
-                {item.label}
-              </Text>
+                <Text
+                  style={[
+                    styles.demoPillText,
+                    demoMode === item.key && styles.demoPillTextActive,
+                  ]}
+                >
+                  {item.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+            <TouchableOpacity
+              style={styles.demoPill}
+              onPress={() => router.push('/recycler/verification' as any)}
+            >
+              <Text style={styles.demoPillText}>02 Verification →</Text>
             </TouchableOpacity>
-          ))}
-          <TouchableOpacity
-            style={styles.demoPill}
-            onPress={() => router.push('/recycler/verification' as any)}
-          >
-            <Text style={styles.demoPillText}>02 Verification →</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.demoPill}
-            onPress={() => router.push('/recycler/setup' as any)}
-          >
-            <Text style={styles.demoPillText}>03 Setup →</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.demoPill}
-            onPress={() => router.push('/recycler/requests' as any)}
-          >
-            <Text style={styles.demoPillText}>06 Requests →</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.demoPill}
-            onPress={() => router.push('/recycler/pickup' as any)}
-          >
-            <Text style={styles.demoPillText}>04 Pickup →</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.demoPill}
-            onPress={() => router.push('/recycler/pickup-what-ifs' as any)}
-          >
-            <Text style={styles.demoPillText}>05 What-ifs →</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.demoPill}
-            onPress={() => router.push('/recycler/drop-offs' as any)}
-          >
-            <Text style={styles.demoPillText}>07 Drop-offs →</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.demoPill}
-            onPress={() => router.push('/recycler/analytics' as any)}
-          >
-            <Text style={styles.demoPillText}>07 Analytics →</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.demoPill}
-            onPress={() => router.push('/recycler/listings' as any)}
-          >
-            <Text style={styles.demoPillText}>08 Listings →</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.demoPill}
-            onPress={() => router.push('/recycler/wallet' as any)}
-          >
-            <Text style={styles.demoPillText}>09 Wallet →</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.demoPill}
-            onPress={() => router.push('/recycler/profile' as any)}
-          >
-            <Text style={styles.demoPillText}>10 Profile →</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.demoPill}
-            onPress={() => router.push('/recycler/system-states' as any)}
-          >
-            <Text style={styles.demoPillText}>11 System States →</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.demoPill}
-            onPress={() => router.push('/recycler/mina' as any)}
-          >
-            <Text style={styles.demoPillText}>12 Ask Mina →</Text>
-          </TouchableOpacity>
-        </ScrollView>
-      </View>
+            <TouchableOpacity
+              style={styles.demoPill}
+              onPress={() => router.push('/recycler/setup' as any)}
+            >
+              <Text style={styles.demoPillText}>03 Setup →</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.demoPill}
+              onPress={() => router.push('/recycler/requests' as any)}
+            >
+              <Text style={styles.demoPillText}>06 Requests →</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.demoPill}
+              onPress={() => router.push('/recycler/pickup' as any)}
+            >
+              <Text style={styles.demoPillText}>04 Pickup →</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.demoPill}
+              onPress={() => router.push('/recycler/pickup-what-ifs' as any)}
+            >
+              <Text style={styles.demoPillText}>05 What-ifs →</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.demoPill}
+              onPress={() => router.push('/recycler/drop-offs' as any)}
+            >
+              <Text style={styles.demoPillText}>07 Drop-offs →</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.demoPill}
+              onPress={() => router.push('/recycler/analytics' as any)}
+            >
+              <Text style={styles.demoPillText}>07 Analytics →</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.demoPill}
+              onPress={() => router.push('/recycler/listings' as any)}
+            >
+              <Text style={styles.demoPillText}>08 Listings →</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.demoPill}
+              onPress={() => router.push('/recycler/wallet' as any)}
+            >
+              <Text style={styles.demoPillText}>09 Wallet →</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.demoPill}
+              onPress={() => router.push('/recycler/profile' as any)}
+            >
+              <Text style={styles.demoPillText}>10 Profile →</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.demoPill}
+              onPress={() => router.push('/recycler/system-states' as any)}
+            >
+              <Text style={styles.demoPillText}>11 System States →</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.demoPill}
+              onPress={() => router.push('/recycler/mina' as any)}
+            >
+              <Text style={styles.demoPillText}>12 Ask Mina →</Text>
+            </TouchableOpacity>
+          </ScrollView>
+        </View>
+      )}
 
       <ScrollView
         style={styles.scrollView}
@@ -459,7 +462,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingTop: 10,
     paddingBottom: 8,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.brandTint,
   },
   brandRow: {
     flexDirection: 'row',
@@ -486,8 +489,8 @@ const styles = StyleSheet.create({
   },
   waveStrip: {
     width: '100%',
-    height: 26,
-    backgroundColor: colors.surface,
+    height: 16,
+    backgroundColor: 'transparent',
   },
   demoBar: {
     backgroundColor: colors.border,

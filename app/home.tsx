@@ -33,6 +33,7 @@ import { BottomNavBar } from '../components/common/BottomNavBar';
 import { colors, fonts, shadows } from '@/theme';
 import { WalletCard } from '@/components/common/WalletCard';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 export default function HomeScreen() {
   const router = useRouter();
   const { t } = useTranslation();
@@ -55,7 +56,8 @@ export default function HomeScreen() {
         </View>
 
         {/* Demo state switch (G-H01 vs G-H02) */}
-        <TouchableOpacity
+        {SHOW_DEMO_TOOLS && (
+          <TouchableOpacity
           style={styles.stateTogglePill}
           onPress={() => setIsFirstVisit(!isFirstVisit)}
           activeOpacity={0.7}
@@ -64,6 +66,7 @@ export default function HomeScreen() {
             {isFirstVisit ? 'View: G-H02 (First)' : 'View: G-H01 (Active)'}
           </Text>
         </TouchableOpacity>
+        )}
 
         <TouchableOpacity
           style={styles.bellBtn}
@@ -275,7 +278,7 @@ export default function HomeScreen() {
           <View style={styles.activitySection}>
             <View style={styles.activityHeader}>
               <Text style={styles.activityTitle}>{t('home.recentActivity')}</Text>
-              <TouchableOpacity activeOpacity={0.7}>
+              <TouchableOpacity onPress={() => router.push('/wallet' as any)} activeOpacity={0.7}>
                 <Text style={styles.seeAllText}>{t('home.seeAll')}</Text>
               </TouchableOpacity>
             </View>
@@ -385,9 +388,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 12,
-    backgroundColor: colors.surface,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    backgroundColor: colors.brandTint,
     zIndex: 10,
   },
   logoRow: { flexDirection: 'row', alignItems: 'center' },
@@ -403,12 +404,10 @@ const styles = StyleSheet.create({
   },
   stateToggleText: { fontSize: 11, fontFamily: fonts.interSemiBold, color: colors.brandDeep },
   bellBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',

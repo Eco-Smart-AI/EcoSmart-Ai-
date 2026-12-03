@@ -29,6 +29,8 @@ import { BottomNavBar } from '../../components/common/BottomNavBar';
 import { colors, fonts, shadows } from '@/theme';
 import { TopGreenWave } from '@/components/common/TopGreenWave';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
+import { showToast as showAppToast } from '@/utils/toast';
 type ChatMode = 'G-C01' | 'G-C02' | '2.01' | '2.05' | '2.04' | '2.06' | '2.07' | '2.14';
 
 export default function ChatScreen() {
@@ -116,81 +118,83 @@ export default function ChatScreen() {
       </View>
 
       {/* Demo State Switcher */}
-      <View style={styles.modeBar}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.modeScroll}>
-          <TouchableOpacity
-            style={[styles.modePill, mode === 'G-C01' && styles.modePillActive]}
-            onPress={() => setMode('G-C01')}
-          >
-            <Text style={[styles.modePillText, mode === 'G-C01' && styles.modePillTextActive]}>
-              G-C01 (Enquiry)
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.modePill, mode === 'G-C02' && styles.modePillActive]}
-            onPress={() => setMode('G-C02')}
-          >
-            <Text style={[styles.modePillText, mode === 'G-C02' && styles.modePillTextActive]}>
-              G-C02 (New time)
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.modePill, mode === '2.01' && styles.modePillActive]}
-            onPress={() => setMode('2.01')}
-          >
-            <Text style={[styles.modePillText, mode === '2.01' && styles.modePillTextActive]}>
-              2.01 (Closed)
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.modePill, mode === '2.05' && styles.modePillActive]}
-            onPress={() => setMode('2.05')}
-          >
-            <Text style={[styles.modePillText, mode === '2.05' && styles.modePillTextActive]}>
-              2.05 (Time picker)
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.modePill, mode === '2.04' && styles.modePillActive]}
-            onPress={() => setMode('2.04')}
-          >
-            <Text style={[styles.modePillText, mode === '2.04' && styles.modePillTextActive]}>
-              2.04 (Confirmed)
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.modePill, mode === '2.06' && styles.modePillActive]}
-            onPress={() => setMode('2.06')}
-          >
-            <Text style={[styles.modePillText, mode === '2.06' && styles.modePillTextActive]}>
-              2.06 (Live status)
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.modePill, mode === '2.07' && styles.modePillActive]}
-            onPress={() => setMode('2.07')}
-          >
-            <Text style={[styles.modePillText, mode === '2.07' && styles.modePillTextActive]}>
-              2.07 (Upload/Retry)
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.modePill, mode === '2.14' && styles.modePillActive]}
-            onPress={() => setMode('2.14')}
-          >
-            <Text style={[styles.modePillText, mode === '2.14' && styles.modePillTextActive]}>
-              2.14 (Call log)
-            </Text>
-          </TouchableOpacity>
-        </ScrollView>
-      </View>
+      {SHOW_DEMO_TOOLS && (
+        <View style={styles.modeBar}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.modeScroll}>
+            <TouchableOpacity
+              style={[styles.modePill, mode === 'G-C01' && styles.modePillActive]}
+              onPress={() => setMode('G-C01')}
+            >
+              <Text style={[styles.modePillText, mode === 'G-C01' && styles.modePillTextActive]}>
+                G-C01 (Enquiry)
+              </Text>
+            </TouchableOpacity>
+  
+            <TouchableOpacity
+              style={[styles.modePill, mode === 'G-C02' && styles.modePillActive]}
+              onPress={() => setMode('G-C02')}
+            >
+              <Text style={[styles.modePillText, mode === 'G-C02' && styles.modePillTextActive]}>
+                G-C02 (New time)
+              </Text>
+            </TouchableOpacity>
+  
+            <TouchableOpacity
+              style={[styles.modePill, mode === '2.01' && styles.modePillActive]}
+              onPress={() => setMode('2.01')}
+            >
+              <Text style={[styles.modePillText, mode === '2.01' && styles.modePillTextActive]}>
+                2.01 (Closed)
+              </Text>
+            </TouchableOpacity>
+  
+            <TouchableOpacity
+              style={[styles.modePill, mode === '2.05' && styles.modePillActive]}
+              onPress={() => setMode('2.05')}
+            >
+              <Text style={[styles.modePillText, mode === '2.05' && styles.modePillTextActive]}>
+                2.05 (Time picker)
+              </Text>
+            </TouchableOpacity>
+  
+            <TouchableOpacity
+              style={[styles.modePill, mode === '2.04' && styles.modePillActive]}
+              onPress={() => setMode('2.04')}
+            >
+              <Text style={[styles.modePillText, mode === '2.04' && styles.modePillTextActive]}>
+                2.04 (Confirmed)
+              </Text>
+            </TouchableOpacity>
+  
+            <TouchableOpacity
+              style={[styles.modePill, mode === '2.06' && styles.modePillActive]}
+              onPress={() => setMode('2.06')}
+            >
+              <Text style={[styles.modePillText, mode === '2.06' && styles.modePillTextActive]}>
+                2.06 (Live status)
+              </Text>
+            </TouchableOpacity>
+  
+            <TouchableOpacity
+              style={[styles.modePill, mode === '2.07' && styles.modePillActive]}
+              onPress={() => setMode('2.07')}
+            >
+              <Text style={[styles.modePillText, mode === '2.07' && styles.modePillTextActive]}>
+                2.07 (Upload/Retry)
+              </Text>
+            </TouchableOpacity>
+  
+            <TouchableOpacity
+              style={[styles.modePill, mode === '2.14' && styles.modePillActive]}
+              onPress={() => setMode('2.14')}
+            >
+              <Text style={[styles.modePillText, mode === '2.14' && styles.modePillTextActive]}>
+                2.14 (Call log)
+              </Text>
+            </TouchableOpacity>
+          </ScrollView>
+        </View>
+      )}
 
       {/* Floating Success Toast (6.20 / 2.04) */}
       {showToast && (
@@ -443,7 +447,7 @@ export default function ChatScreen() {
                   <View style={styles.proposalActions}>
                     <TouchableOpacity
                       style={styles.proposalSuggestBtn}
-                      onPress={() => alert('Type a suggested time in the chat below.')}
+                      onPress={() => showAppToast('Type your suggested time in the message box below.')}
                       activeOpacity={0.7}
                     >
                       <Text style={styles.proposalSuggestText}>Suggest another</Text>
@@ -530,7 +534,7 @@ export default function ChatScreen() {
                 <Text style={styles.failedText}>Yes, see you then.</Text>
                 <TouchableOpacity
                   style={styles.retryRow}
-                  onPress={() => alert('Retrying message delivery…')}
+                  onPress={() => showAppToast('Sending again…')}
                   activeOpacity={0.7}
                 >
                   <AlertCircle size={14} color={colors.errorText} />
@@ -645,7 +649,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.brandTint,
   },
   headerLeft: {
     flexDirection: 'row',
@@ -677,9 +681,9 @@ const styles = StyleSheet.create({
   },
   waveContainer: {
     width: '100%',
-    height: 26,
+    height: 16,
     overflow: 'hidden',
-    backgroundColor: colors.surface,
+    backgroundColor: 'transparent',
   },
   modeBar: {
     backgroundColor: colors.border,

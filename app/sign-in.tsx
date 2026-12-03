@@ -18,20 +18,32 @@ import { AppHeader } from '../components/common/AppHeader';
 import { LanguageBottomSheet } from '../components/sheets/LanguageBottomSheet';
 import { colors, fonts } from '@/theme';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
+import { getPreferredRole } from '@/utils/session';
+import { showToast } from '@/utils/toast';
 export default function SignInScreen() {
   const router = useRouter();
   const { t } = useTranslation();
 
-  const [identifier, setIdentifier] = useState('0803 456 7890');
-  const [password, setPassword] = useState('••••••••');
+  // Demo mode pre-fills a test account; real users see empty fields.
+  const [identifier, setIdentifier] = useState(SHOW_DEMO_TOOLS ? '0803 456 7890' : '');
+  const [password, setPassword] = useState(SHOW_DEMO_TOOLS ? 'password' : '');
   const [showPassword, setShowPassword] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [langSheetVisible, setLangSheetVisible] = useState(false);
-  const [loginRole, setLoginRole] = useState<'household' | 'recycler'>('household');
+  const [loginRole, setLoginRole] = useState<'household' | 'recycler'>(getPreferredRole);
 
   const isIdentifierValid = identifier.trim().length >= 5;
 
   const handleSignIn = () => {
+    if (!isIdentifierValid) {
+      showToast('Enter your phone number or email.');
+      return;
+    }
+    if (password.length === 0) {
+      showToast('Enter your password.');
+      return;
+    }
     // For demo purposes: if password is 'wrong' or 'error', show S-08b error state
     if (password.toLowerCase() === 'wrong' || password.toLowerCase() === 'error') {
       setHasError(true);
@@ -60,6 +72,7 @@ export default function SignInScreen() {
           <Text style={styles.subTitle}>{t('signIn.subtitle')}</Text>
 
           {/* Role Toggle for Demo Testing (Household vs Recycler) */}
+          {SHOW_DEMO_TOOLS && (
           <View
             style={{
               flexDirection: 'row',
@@ -129,6 +142,7 @@ export default function SignInScreen() {
               </Text>
             </TouchableOpacity>
           </View>
+          )}
         </View>
 
         <View style={styles.formCard}>
@@ -221,7 +235,7 @@ export default function SignInScreen() {
 
         {/* Social Buttons */}
         <View style={styles.socialRow}>
-          <TouchableOpacity style={styles.socialBtn} activeOpacity={0.8}>
+          <TouchableOpacity onPress={() => showToast('Google sign-in is coming soon. Use your phone number for now.')} style={styles.socialBtn} activeOpacity={0.8}>
             <Svg width={20} height={20} viewBox="0 0 24 24">
               <Path
                 fill="#4285F4"
@@ -243,7 +257,7 @@ export default function SignInScreen() {
             <Text style={styles.socialBtnText}>Google</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.socialBtn} activeOpacity={0.8}>
+          <TouchableOpacity onPress={() => showToast('Apple sign-in is coming soon. Use your phone number for now.')} style={styles.socialBtn} activeOpacity={0.8}>
             <Svg width={20} height={20} viewBox="0 0 24 24">
               <Path
                 fill="#000000"

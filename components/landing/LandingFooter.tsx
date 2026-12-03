@@ -3,12 +3,15 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { colors, type, radius } from '@/theme';
 
+import { showToast } from '@/utils/toast';
+import { useRouter } from 'expo-router';
 interface Props {
   onGetStarted: () => void;
   onSignIn: () => void;
 }
 
 export const LandingFooter: React.FC<Props> = ({ onGetStarted, onSignIn }) => {
+  const router = useRouter();
   const { t } = useTranslation();
 
   return (
@@ -38,16 +41,16 @@ export const LandingFooter: React.FC<Props> = ({ onGetStarted, onSignIn }) => {
       {/* Footer Navigation & Legal */}
       <View style={styles.footerNav}>
         <View style={styles.linksRow}>
-          <TouchableOpacity activeOpacity={0.7}>
+          <TouchableOpacity onPress={() => showToast('Terms of service page is coming soon.')} activeOpacity={0.7}>
             <Text style={styles.linkText}>{t('landing.footer.terms')}</Text>
           </TouchableOpacity>
-          <TouchableOpacity activeOpacity={0.7}>
+          <TouchableOpacity onPress={() => showToast('Privacy policy page is coming soon.')} activeOpacity={0.7}>
             <Text style={styles.linkText}>{t('landing.footer.privacy')}</Text>
           </TouchableOpacity>
-          <TouchableOpacity activeOpacity={0.7}>
+          <TouchableOpacity onPress={() => router.push('/mina' as any)} activeOpacity={0.7}>
             <Text style={styles.linkText}>{t('landing.footer.help')}</Text>
           </TouchableOpacity>
-          <TouchableOpacity activeOpacity={0.7}>
+          <TouchableOpacity onPress={() => showToast('Contact page is coming soon. Ask Mina in the app for help meanwhile.')} activeOpacity={0.7}>
             <Text style={styles.linkText}>{t('landing.footer.contact')}</Text>
           </TouchableOpacity>
         </View>

@@ -7,7 +7,7 @@ import {
   StyleSheet,
   SafeAreaView,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowLeft,
@@ -27,6 +27,7 @@ import { BottomNavBar } from '../../components/common/BottomNavBar';
 import { colors, fonts, shadows } from '@/theme';
 import { MinaFab } from '@/components/common/MinaFab';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 type ProfileDemoMode =
   | '12.2_profile'
   | '5.10_notifications'
@@ -38,7 +39,16 @@ export default function ProfileScreen() {
   const router = useRouter();
   const { i18n } = useTranslation();
 
-  const [mode, setMode] = useState<ProfileDemoMode>('12.2_profile');
+  // /profile?view=notifications (bell icon) or ?view=language opens that page directly.
+  const { view } = useLocalSearchParams<{ view?: string }>();
+  const [mode, setMode] = useState<ProfileDemoMode>(
+    view === 'notifications' ? '5.10_notifications' : view === 'language' ? '5.11_language' : '12.2_profile'
+  );
+  // Opened straight from the bell on another screen: back returns there.
+  const leaveSubPage = () => {
+    if (view && router.canGoBack()) router.back();
+    else setMode('12.2_profile');
+  };
   const [selectedLang, setSelectedLang] = useState<string>(i18n.language || 'en');
 
   const LANGUAGES = [
@@ -63,36 +73,38 @@ export default function ProfileScreen() {
       />
 
       {/* Demo Switcher for Profile, Notifications, Language, Session Expired */}
-      <View style={styles.demoBar}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.demoScroll}
-        >
-          {(
-            [
-              { key: '12.2_profile', label: '12.2 Profile' },
-              { key: '5.10_notifications', label: '5.10 Notifications' },
-              { key: '6.10_notif_empty', label: '6.10 Notif Empty' },
-              { key: '5.11_language', label: '5.11 Language' },
-              { key: '6.18_session_expired', label: '6.18 Session Expired' },
-            ] as const
-          ).map((item) => {
-            const active = mode === item.key;
-            return (
-              <TouchableOpacity
-                key={item.key}
-                style={[styles.demoPill, active && styles.demoPillActive]}
-                onPress={() => setMode(item.key)}
-              >
-                <Text style={[styles.demoPillText, active && styles.demoPillTextActive]}>
-                  {item.label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
-      </View>
+      {SHOW_DEMO_TOOLS && (
+        <View style={styles.demoBar}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.demoScroll}
+          >
+            {(
+              [
+                { key: '12.2_profile', label: '12.2 Profile' },
+                { key: '5.10_notifications', label: '5.10 Notifications' },
+                { key: '6.10_notif_empty', label: '6.10 Notif Empty' },
+                { key: '5.11_language', label: '5.11 Language' },
+                { key: '6.18_session_expired', label: '6.18 Session Expired' },
+              ] as const
+            ).map((item) => {
+              const active = mode === item.key;
+              return (
+                <TouchableOpacity
+                  key={item.key}
+                  style={[styles.demoPill, active && styles.demoPillActive]}
+                  onPress={() => setMode(item.key)}
+                >
+                  <Text style={[styles.demoPillText, active && styles.demoPillTextActive]}>
+                    {item.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+        </View>
+      )}
 
       <ScrollView
         style={styles.scrollView}
@@ -223,7 +235,7 @@ export default function ProfileScreen() {
             <View style={styles.topBackRow}>
               <TouchableOpacity
                 style={styles.backBtnRow}
-                onPress={() => setMode('12.2_profile')}
+                onPress={leaveSubPage}
               >
                 <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
                 <Text style={styles.backTitle}>Notifications</Text>
@@ -310,7 +322,7 @@ export default function ProfileScreen() {
           <View>
             <TouchableOpacity
               style={[styles.backBtnRow, { marginBottom: 14 }]}
-              onPress={() => setMode('12.2_profile')}
+              onPress={leaveSubPage}
             >
               <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
               <Text style={styles.backTitle}>Notifications</Text>

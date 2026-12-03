@@ -27,6 +27,8 @@ import { AppHeader } from '../../components/common/AppHeader';
 import { RecyclerBottomNavBar } from '../../components/common/RecyclerBottomNavBar';
 import { colors, fonts, shadows } from '@/theme';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
+import { showToast } from '@/utils/toast';
 type VerificationFrame =
   | 'home_checklist'
   | 'before_you_start'
@@ -71,49 +73,51 @@ export default function RecyclerVerificationScreen() {
       />
 
       {/* Top Demo State Switcher covering all 16 frames of Screens · 02 · Verification.png */}
-      <View style={styles.demoBar}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.demoScroll}
-        >
-          <Text style={styles.demoBarLabel}>Verify 02:</Text>
-          {(
-            [
-              { key: 'home_checklist', label: '1. Checklist' },
-              { key: 'before_you_start', label: '2. Before start' },
-              { key: 'nin_step', label: '3. NIN' },
-              { key: 'selfie_step', label: '4. Selfie' },
-              { key: 'licence_question', label: '5. Licence?' },
-              { key: 'add_licence', label: '6. Add licence' },
-              { key: 'no_licence_saved', label: '7. No licence' },
-              { key: 'cac_registration', label: '8. CAC (Biz)' },
-              { key: 'payout_account', label: '9. Payout' },
-              { key: 'check_submit', label: '10. Check & submit' },
-              { key: 'in_review', label: '11. In review' },
-              { key: 'verified_success', label: '12. Verified!' },
-              { key: 'needs_fixing', label: '13. Needs fixing' },
-              { key: 'licence_expiring', label: '14. Expiring 30d' },
-              { key: 'account_paused', label: '15. Paused' },
-            ] as const
-          ).map((item) => (
-            <TouchableOpacity
-              key={item.key}
-              style={[styles.demoPill, frame === item.key && styles.demoPillActive]}
-              onPress={() => setFrame(item.key)}
-            >
-              <Text
-                style={[
-                  styles.demoPillText,
-                  frame === item.key && styles.demoPillTextActive,
-                ]}
+      {SHOW_DEMO_TOOLS && (
+        <View style={styles.demoBar}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.demoScroll}
+          >
+            <Text style={styles.demoBarLabel}>Verify 02:</Text>
+            {(
+              [
+                { key: 'home_checklist', label: '1. Checklist' },
+                { key: 'before_you_start', label: '2. Before start' },
+                { key: 'nin_step', label: '3. NIN' },
+                { key: 'selfie_step', label: '4. Selfie' },
+                { key: 'licence_question', label: '5. Licence?' },
+                { key: 'add_licence', label: '6. Add licence' },
+                { key: 'no_licence_saved', label: '7. No licence' },
+                { key: 'cac_registration', label: '8. CAC (Biz)' },
+                { key: 'payout_account', label: '9. Payout' },
+                { key: 'check_submit', label: '10. Check & submit' },
+                { key: 'in_review', label: '11. In review' },
+                { key: 'verified_success', label: '12. Verified!' },
+                { key: 'needs_fixing', label: '13. Needs fixing' },
+                { key: 'licence_expiring', label: '14. Expiring 30d' },
+                { key: 'account_paused', label: '15. Paused' },
+              ] as const
+            ).map((item) => (
+              <TouchableOpacity
+                key={item.key}
+                style={[styles.demoPill, frame === item.key && styles.demoPillActive]}
+                onPress={() => setFrame(item.key)}
               >
-                {item.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-      </View>
+                <Text
+                  style={[
+                    styles.demoPillText,
+                    frame === item.key && styles.demoPillTextActive,
+                  ]}
+                >
+                  {item.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+      )}
 
       <ScrollView
         style={styles.scrollView}
@@ -694,13 +698,13 @@ export default function RecyclerVerificationScreen() {
               <View style={styles.twoOptionRow}>
                 <TouchableOpacity
                   style={styles.choicePill}
-                  onPress={() => alert('Camera opened')}
+                  onPress={() => showToast('Photo capture is coming soon.')}
                 >
                   <Text style={styles.choicePillText}>Take photo</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={styles.choicePill}
-                  onPress={() => alert('File picker opened')}
+                  onPress={() => showToast('File upload is coming soon.')}
                 >
                   <Text style={styles.choicePillText}>Upload file</Text>
                 </TouchableOpacity>

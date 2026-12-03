@@ -29,6 +29,7 @@ import { BottomNavBar } from '../../components/common/BottomNavBar';
 import { WANTED_OFFERS } from './index';
 import { colors, fonts, shadows } from '@/theme';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 type DetailDemoState =
   | '5.02_detail'
   | '5.03_sheet'
@@ -80,37 +81,39 @@ export default function WantedDetailScreen() {
       <AppHeader showBack={false} rightAction="bell" />
 
       {/* Demo Switcher for all 6 states in Screens · 05 */}
-      <View style={styles.demoBar}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.demoScroll}
-        >
-          {(
-            [
-              { key: '5.02_detail', label: '5.02 Detail' },
-              { key: '5.03_sheet', label: '5.03 Sell Sheet' },
-              { key: '5.03_below_min', label: '5.03 Below Min' },
-              { key: '5.04_sold', label: '5.04 Sold' },
-              { key: '5.05_mismatch', label: '5.05 Mismatch' },
-              { key: '5.05_full', label: '5.05 Offer Full' },
-            ] as const
-          ).map((item) => {
-            const active = demoState === item.key;
-            return (
-              <TouchableOpacity
-                key={item.key}
-                style={[styles.demoPill, active && styles.demoPillActive]}
-                onPress={() => selectDemoState(item.key)}
-              >
-                <Text style={[styles.demoPillText, active && styles.demoPillTextActive]}>
-                  {item.label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
-      </View>
+      {SHOW_DEMO_TOOLS && (
+        <View style={styles.demoBar}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.demoScroll}
+          >
+            {(
+              [
+                { key: '5.02_detail', label: '5.02 Detail' },
+                { key: '5.03_sheet', label: '5.03 Sell Sheet' },
+                { key: '5.03_below_min', label: '5.03 Below Min' },
+                { key: '5.04_sold', label: '5.04 Sold' },
+                { key: '5.05_mismatch', label: '5.05 Mismatch' },
+                { key: '5.05_full', label: '5.05 Offer Full' },
+              ] as const
+            ).map((item) => {
+              const active = demoState === item.key;
+              return (
+                <TouchableOpacity
+                  key={item.key}
+                  style={[styles.demoPill, active && styles.demoPillActive]}
+                  onPress={() => selectDemoState(item.key)}
+                >
+                  <Text style={[styles.demoPillText, active && styles.demoPillTextActive]}>
+                    {item.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+        </View>
+      )}
 
       <ScrollView
         style={styles.scrollView}

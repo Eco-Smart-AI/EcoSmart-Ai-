@@ -13,9 +13,26 @@ import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
 import '../i18n';
 import { colors, layout } from '@/theme';
+import { ToastHost } from '@/components/common/ToastHost';
 
 // Deep links on static hosting: public/404.html sends unknown addresses to
 // /?redirect=/the/page. Put that address back in the URL before the router reads it.
+// Phones: pin the app to the visible screen so the page itself never scrolls.
+// Only the screen's own content scrolls; the header and bottom tabs stay put
+// (mobile browsers otherwise let the whole page slide when the address bar moves).
+if (Platform.OS === 'web' && typeof document !== 'undefined' && !document.getElementById('ecosmart-viewport-lock')) {
+  const style = document.createElement('style');
+  style.id = 'ecosmart-viewport-lock';
+  style.textContent = [
+    'html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }',
+    '#root { position: fixed; inset: 0; display: flex; overflow: hidden; }',
+    '* { -webkit-tap-highlight-color: transparent; }',
+    // Icons beside text inputs must keep their size (they were being squashed).
+    'svg { flex-shrink: 0; }',
+  ].join('\n');
+  document.head.appendChild(style);
+}
+
 let pendingRedirect: string | null = null;
 if (Platform.OS === 'web' && typeof window !== 'undefined') {
   const target = new URLSearchParams(window.location.search).get('redirect');
@@ -59,6 +76,7 @@ export default function RootLayout() {
           <Stack screenOptions={{ headerShown: false }}>
             <Stack.Screen name="index" />
           </Stack>
+          <ToastHost />
         </View>
       </View>
     </SafeAreaProvider>
@@ -73,7 +91,8 @@ const styles = StyleSheet.create({
     alignItems: Platform.OS === 'web' ? 'center' : 'stretch',
     justifyContent: 'flex-start',
     width: '100%',
-    minHeight: '100%',
+    height: '100%',
+    overflow: 'hidden',
   },
   adminWebBackground: {
     backgroundColor: colors.surfaceSunken,
@@ -82,7 +101,8 @@ const styles = StyleSheet.create({
   phoneContainer: {
     flex: 1,
     width: '100%',
-    minHeight: '100%',
+    height: '100%',
+    overflow: 'hidden',
     backgroundColor: colors.surface,
     ...(Platform.OS === 'web'
       ? {

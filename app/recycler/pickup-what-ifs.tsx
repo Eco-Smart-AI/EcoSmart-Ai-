@@ -27,6 +27,8 @@ import { AppHeader } from '../../components/common/AppHeader';
 import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
 import { colors, fonts, shadows } from '@/theme';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
+import { showToast } from '@/utils/toast';
 type WhatIfScenario =
   | 'no_show_timer'
   | 'refunded_wallet'
@@ -88,21 +90,23 @@ export default function RecyclerPickupWhatIfsScreen() {
       </View>
 
       {/* Interactive Scenario Switcher Pills */}
-      <View style={styles.demoPillsContainer}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.demoPillsScroll}>
-          {scenarios.map((sc) => (
-            <TouchableOpacity
-              key={sc.id}
-              style={[styles.demoPill, scenario === sc.id && styles.demoPillActive]}
-              onPress={() => setScenario(sc.id)}
-            >
-              <Text style={[styles.demoPillText, scenario === sc.id && styles.demoPillTextActive]}>
-                {sc.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-      </View>
+      {SHOW_DEMO_TOOLS && (
+        <View style={styles.demoPillsContainer}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.demoPillsScroll}>
+            {scenarios.map((sc) => (
+              <TouchableOpacity
+                key={sc.id}
+                style={[styles.demoPill, scenario === sc.id && styles.demoPillActive]}
+                onPress={() => setScenario(sc.id)}
+              >
+                <Text style={[styles.demoPillText, scenario === sc.id && styles.demoPillTextActive]}>
+                  {sc.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+      )}
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* ================= SCENARIO 1: WAITING FOR MUSA (NO-SHOW COUNTDOWN) ================= */}
@@ -350,7 +354,7 @@ export default function RecyclerPickupWhatIfsScreen() {
               ))}
             </View>
 
-            <TouchableOpacity style={styles.photoUploadBtn}>
+            <TouchableOpacity onPress={() => showToast('Photo upload is coming soon.')} style={styles.photoUploadBtn}>
               <Camera size={20} color={colors.action} />
               <Text style={styles.photoUploadText}>Add a photo (optional)</Text>
             </TouchableOpacity>

@@ -23,6 +23,7 @@ import { AppHeader } from '../../components/common/AppHeader';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
 import { colors, fonts, shadows } from '@/theme';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 type NegotiationDemoState = 'G-B01' | 'G-B02' | 'G-B03' | 'G-B04' | 'G-B05';
 
 export default function NegotiationScreen() {
@@ -44,42 +45,44 @@ export default function NegotiationScreen() {
       <AppHeader showBack title="Your pickup" rightAction="bell" />
 
       {/* Demo Switcher */}
-      <View style={styles.demoBar}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.demoScroll}
-        >
-          <Text style={styles.demoTitle}>Handover State:</Text>
-          {(
-            [
-              { key: 'G-B01', label: 'G-B01 New Rate' },
-              { key: 'G-B02', label: 'G-B02 Unclear Photo' },
-              { key: 'G-B03', label: 'G-B03 No Reply' },
-              { key: 'G-B04', label: 'G-B04 Handover?' },
-              { key: 'G-B05', label: 'G-B05 Dispute Sent' },
-            ] as const
-          ).map((item) => (
-            <TouchableOpacity
-              key={item.key}
-              style={[styles.demoPill, activeScreen === item.key && styles.demoPillActive]}
-              onPress={() => {
-                setActiveScreen(item.key);
-                setActionFeedback(null);
-              }}
-            >
-              <Text
-                style={[
-                  styles.demoPillText,
-                  activeScreen === item.key && styles.demoPillTextActive,
-                ]}
+      {SHOW_DEMO_TOOLS && (
+        <View style={styles.demoBar}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.demoScroll}
+          >
+            <Text style={styles.demoTitle}>Handover State:</Text>
+            {(
+              [
+                { key: 'G-B01', label: 'G-B01 New Rate' },
+                { key: 'G-B02', label: 'G-B02 Unclear Photo' },
+                { key: 'G-B03', label: 'G-B03 No Reply' },
+                { key: 'G-B04', label: 'G-B04 Handover?' },
+                { key: 'G-B05', label: 'G-B05 Dispute Sent' },
+              ] as const
+            ).map((item) => (
+              <TouchableOpacity
+                key={item.key}
+                style={[styles.demoPill, activeScreen === item.key && styles.demoPillActive]}
+                onPress={() => {
+                  setActiveScreen(item.key);
+                  setActionFeedback(null);
+                }}
               >
-                {item.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-      </View>
+                <Text
+                  style={[
+                    styles.demoPillText,
+                    activeScreen === item.key && styles.demoPillTextActive,
+                  ]}
+                >
+                  {item.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+      )}
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Toast confirmation */}
@@ -199,7 +202,7 @@ export default function NegotiationScreen() {
               onPress={() => router.push('/pickup/REQ-001' as any)}
               activeOpacity={0.8}
             >
-              <Text style={styles.primaryAcceptBtnText}>Simulate: New photo received →</Text>
+              <Text style={styles.primaryAcceptBtnText}>Back to my pickup</Text>
             </TouchableOpacity>
 
             <TouchableOpacity

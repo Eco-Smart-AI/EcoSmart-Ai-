@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { colors, type, radius } from '@/theme';
 
@@ -19,14 +18,6 @@ export const TestimonialCard: React.FC = () => {
         <View style={styles.authorDetails}>
           <Text style={styles.authorName}>{t('landing.testimonial.name')}</Text>
           <Text style={styles.authorMeta}>{t('landing.testimonial.meta')}</Text>
-        </View>
-        <View style={styles.controls}>
-          <TouchableOpacity style={styles.chevronBtn} activeOpacity={0.7}>
-            <ChevronLeft size={18} color={colors.inkMuted} />
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.chevronBtn} activeOpacity={0.7}>
-            <ChevronRight size={18} color={colors.inkMuted} />
-          </TouchableOpacity>
         </View>
       </View>
     </View>

@@ -20,6 +20,7 @@ import { AppHeader } from '../../components/common/AppHeader';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
 import { colors, fonts, shadows } from '@/theme';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 export interface WantedOffer {
   id: string;
   recyclerId: string;
@@ -124,34 +125,36 @@ export default function WantedListScreen() {
       <AppHeader showBack={false} rightAction="bell" />
 
       {/* Demo Switcher */}
-      <View style={styles.demoBar}>
-        <Text style={styles.demoTitle}>Screen 05:</Text>
-        <TouchableOpacity
-          style={[styles.demoPill, demoMode === '5.01' && styles.demoPillActive]}
-          onPress={() => {
-            setDemoMode('5.01');
-            setMaterialFilter('PET');
-          }}
-        >
-          <Text style={[styles.demoPillText, demoMode === '5.01' && styles.demoPillTextActive]}>
-            5.01 Wanted · List
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.demoPill, demoMode === '6.08' && styles.demoPillActive]}
-          onPress={() => setDemoMode('6.08')}
-        >
-          <Text style={[styles.demoPillText, demoMode === '6.08' && styles.demoPillTextActive]}>
-            6.08 Wanted · Empty
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.demoPill}
-          onPress={() => router.push('/wanted/kubwa-green-hub')}
-        >
-          <Text style={styles.demoPillText}>5.02–5.05 Detail & Sell →</Text>
-        </TouchableOpacity>
-      </View>
+      {SHOW_DEMO_TOOLS && (
+        <View style={styles.demoBar}>
+          <Text style={styles.demoTitle}>Screen 05:</Text>
+          <TouchableOpacity
+            style={[styles.demoPill, demoMode === '5.01' && styles.demoPillActive]}
+            onPress={() => {
+              setDemoMode('5.01');
+              setMaterialFilter('PET');
+            }}
+          >
+            <Text style={[styles.demoPillText, demoMode === '5.01' && styles.demoPillTextActive]}>
+              5.01 Wanted · List
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.demoPill, demoMode === '6.08' && styles.demoPillActive]}
+            onPress={() => setDemoMode('6.08')}
+          >
+            <Text style={[styles.demoPillText, demoMode === '6.08' && styles.demoPillTextActive]}>
+              6.08 Wanted · Empty
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.demoPill}
+            onPress={() => router.push('/wanted/kubwa-green-hub')}
+          >
+            <Text style={styles.demoPillText}>5.02–5.05 Detail & Sell →</Text>
+          </TouchableOpacity>
+        </View>
+      )}
 
       <ScrollView
         style={styles.scrollView}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -42,6 +42,8 @@ import { DisputeSheet } from '../../components/pickup/DisputeSheet';
 import { colors, fonts, shadows } from '@/theme';
 import { TopGreenWave } from '@/components/common/TopGreenWave';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
+import { showToast } from '@/utils/toast';
 type PickupDemoStep =
   | 'g_p01'
   | 'g_p02'
@@ -111,6 +113,21 @@ export default function PickupDetailScreen() {
     setCurrentStep('g_p05');
   };
 
+  // Until live driver updates are wired, the pickup moves on by itself for real
+  // users (demo mode keeps the manual buttons instead).
+  useEffect(() => {
+    if (SHOW_DEMO_TOOLS) return;
+    const next: Partial<Record<PickupDemoStep, [PickupDemoStep, number]>> = {
+      g_p01: ['g_p02', 8000],
+      g_p02: ['g_p03', 8000],
+      g_p05: ['3.09_paying_you', 10000],
+    };
+    const n = next[currentStep];
+    if (!n) return;
+    const t = setTimeout(() => setCurrentStep(n[0]), n[1]);
+    return () => clearTimeout(t);
+  }, [currentStep]);
+
   const handleSimulatePayment = () => {
     setCurrentStep('3.09_paying_you');
   };
@@ -160,48 +177,50 @@ export default function PickupDetailScreen() {
         )}
 
         {/* Demo Switcher Bar (Screens 08 & 09) */}
-        <View style={styles.demoBar}>
-          <Text style={styles.demoBarLabel}>Screen 08/09:</Text>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.demoScroll}
-          >
-            {(
-              [
-                { key: 'g_p01', label: '08 On the way' },
-                { key: 'g_p02', label: '08 Arrived' },
-                { key: 'g_p03', label: '09 Check amount' },
-                { key: 'g_p04', label: '09 Accept pop-up' },
-                { key: 'g_p05', label: '09 Give code' },
-                { key: '3.04_scale_photo', label: '3.04 Scale photo' },
-                { key: '3.06_somethings_wrong', label: "3.06 What's wrong" },
-                { key: '3.08_on_hold', label: '3.08 On hold' },
-                { key: '3.07_code_offline', label: '3.07 Code · Offline' },
-                { key: '3.09_paying_you', label: '3.09 Paying you' },
-              ] as const
-            ).map((item) => {
-              const isSelected = currentStep === item.key;
-              return (
-                <TouchableOpacity
-                  key={item.key}
-                  style={[styles.demoPill, isSelected && styles.demoPillActive]}
-                  onPress={() => {
-                    setCurrentStep(item.key);
-                    if (item.key === 'g_p04') {
-                      setAcceptModalVisible(true);
-                    }
-                  }}
-                  activeOpacity={0.7}
-                >
-                  <Text style={[styles.demoPillText, isSelected && styles.demoPillTextActive]}>
-                    {item.label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-        </View>
+        {SHOW_DEMO_TOOLS && (
+          <View style={styles.demoBar}>
+            <Text style={styles.demoBarLabel}>Screen 08/09:</Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.demoScroll}
+            >
+              {(
+                [
+                  { key: 'g_p01', label: '08 On the way' },
+                  { key: 'g_p02', label: '08 Arrived' },
+                  { key: 'g_p03', label: '09 Check amount' },
+                  { key: 'g_p04', label: '09 Accept pop-up' },
+                  { key: 'g_p05', label: '09 Give code' },
+                  { key: '3.04_scale_photo', label: '3.04 Scale photo' },
+                  { key: '3.06_somethings_wrong', label: "3.06 What's wrong" },
+                  { key: '3.08_on_hold', label: '3.08 On hold' },
+                  { key: '3.07_code_offline', label: '3.07 Code · Offline' },
+                  { key: '3.09_paying_you', label: '3.09 Paying you' },
+                ] as const
+              ).map((item) => {
+                const isSelected = currentStep === item.key;
+                return (
+                  <TouchableOpacity
+                    key={item.key}
+                    style={[styles.demoPill, isSelected && styles.demoPillActive]}
+                    onPress={() => {
+                      setCurrentStep(item.key);
+                      if (item.key === 'g_p04') {
+                        setAcceptModalVisible(true);
+                      }
+                    }}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={[styles.demoPillText, isSelected && styles.demoPillTextActive]}>
+                      {item.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          </View>
+        )}
 
         {/* ============================================================== */}
         {/* 3.09 Payment · Processing (Full Light-Green Screen)             */}
@@ -294,15 +313,17 @@ export default function PickupDetailScreen() {
                     onCall={() => router.push('/call/kubwa-green-hub')}
                   />
 
-                  <TouchableOpacity
-                    style={styles.nextStageBtn}
-                    onPress={() => setCurrentStep('g_p02')}
-                    activeOpacity={0.85}
-                  >
-                    <Text style={styles.nextStageBtnText}>
-                      Simulate: Driver arrived at your gate →
-                    </Text>
-                  </TouchableOpacity>
+                  {SHOW_DEMO_TOOLS && (
+                    <TouchableOpacity
+                      style={styles.nextStageBtn}
+                      onPress={() => setCurrentStep('g_p02')}
+                      activeOpacity={0.85}
+                    >
+                      <Text style={styles.nextStageBtnText}>
+                        Simulate: Driver arrived at your gate →
+                      </Text>
+                    </TouchableOpacity>
+                  )}
                 </View>
               )}
 
@@ -382,15 +403,17 @@ export default function PickupDetailScreen() {
                     onCall={() => router.push('/call/kubwa-green-hub')}
                   />
 
-                  <TouchableOpacity
-                    style={styles.nextStageBtn}
-                    onPress={() => setCurrentStep('g_p03')}
-                    activeOpacity={0.85}
-                  >
-                    <Text style={styles.nextStageBtnText}>
-                      Simulate: Driver took scale photo & sent amount →
-                    </Text>
-                  </TouchableOpacity>
+                  {SHOW_DEMO_TOOLS && (
+                    <TouchableOpacity
+                      style={styles.nextStageBtn}
+                      onPress={() => setCurrentStep('g_p03')}
+                      activeOpacity={0.85}
+                    >
+                      <Text style={styles.nextStageBtnText}>
+                        Simulate: Driver took scale photo & sent amount →
+                      </Text>
+                    </TouchableOpacity>
+                  )}
                 </View>
               )}
 
@@ -506,16 +529,18 @@ export default function PickupDetailScreen() {
                   </View>
 
                   <View style={styles.actionsContainer}>
-                    <TouchableOpacity
-                      style={styles.simulateCodeEnteredBtn}
-                      onPress={handleSimulatePayment}
-                      activeOpacity={0.85}
-                    >
-                      <Check size={16} color={colors.onAction} strokeWidth={2.6} />
-                      <Text style={styles.simulateCodeEnteredText}>
-                        Simulate: Driver enters code 4827 →
-                      </Text>
-                    </TouchableOpacity>
+                    {SHOW_DEMO_TOOLS && (
+                      <TouchableOpacity
+                        style={styles.simulateCodeEnteredBtn}
+                        onPress={handleSimulatePayment}
+                        activeOpacity={0.85}
+                      >
+                        <Check size={16} color={colors.onAction} strokeWidth={2.6} />
+                        <Text style={styles.simulateCodeEnteredText}>
+                          Simulate: Driver enters code 4827 →
+                        </Text>
+                      </TouchableOpacity>
+                    )}
 
                     <TouchableOpacity
                       style={styles.somethingWrongBtn}
@@ -644,7 +669,7 @@ export default function PickupDetailScreen() {
 
                   <TouchableOpacity
                     style={styles.addPhotoOutlineBtn}
-                    onPress={() => alert('Camera opened to attach scale photo')}
+                    onPress={() => showToast('Photo capture is coming soon.')}
                     activeOpacity={0.75}
                   >
                     <Camera size={15} color={colors.action} />
@@ -856,7 +881,7 @@ export default function PickupDetailScreen() {
         visible={disputeSheetVisible}
         onClose={() => setDisputeSheetVisible(false)}
         onSubmitIssue={(issue) => {
-          alert(`Issue submitted: "${issue}". EcoSmart support has been alerted.`);
+          showToast('Thanks. Your report has gone to EcoSmart support.');
         }}
       />
 
@@ -987,7 +1012,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: colors.surface,
+    backgroundColor: colors.brandTint,
     paddingHorizontal: 16,
     paddingVertical: 12,
     zIndex: 10,
@@ -1009,7 +1034,7 @@ const styles = StyleSheet.create({
   },
   waveStrip: {
     width: '100%',
-    height: 26,
+    height: 16,
     backgroundColor: 'transparent',
   },
   demoBar: {

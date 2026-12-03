@@ -31,6 +31,8 @@ import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
 import { colors, fonts, shadows } from '@/theme';
 import { WalletCard } from '@/components/common/WalletCard';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
+import { showToast } from '@/utils/toast';
 type WalletViewState = 'overview' | 'top_up' | 'cash_out' | 'cash_out_done';
 
 export default function RecyclerWalletScreen() {
@@ -79,25 +81,27 @@ export default function RecyclerWalletScreen() {
       </View>
 
       {/* Demo Switcher Pills */}
-      <View style={styles.demoPillsContainer}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.demoPillsScroll}
-        >
-          {demoTabs.map((t) => (
-            <TouchableOpacity
-              key={t.id}
-              style={[styles.demoPill, viewState === t.id && styles.demoPillActive]}
-              onPress={() => setViewState(t.id)}
-            >
-              <Text style={[styles.demoPillText, viewState === t.id && styles.demoPillTextActive]}>
-                {t.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-      </View>
+      {SHOW_DEMO_TOOLS && (
+        <View style={styles.demoPillsContainer}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.demoPillsScroll}
+          >
+            {demoTabs.map((t) => (
+              <TouchableOpacity
+                key={t.id}
+                style={[styles.demoPill, viewState === t.id && styles.demoPillActive]}
+                onPress={() => setViewState(t.id)}
+              >
+                <Text style={[styles.demoPillText, viewState === t.id && styles.demoPillTextActive]}>
+                  {t.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+      )}
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* ================= FRAME 1: WALLET OVERVIEW ================= */}
@@ -225,7 +229,7 @@ export default function RecyclerWalletScreen() {
 
             <Text style={styles.sectionHeader}>Other ways to top up</Text>
 
-            <TouchableOpacity style={styles.otherMethodCard}>
+            <TouchableOpacity onPress={() => showToast('Dial your bank’s USSD code and transfer to the account number above.')} style={styles.otherMethodCard}>
               <View style={styles.methodIconCircle}>
                 <Text style={{ fontSize: 16, fontFamily: fonts.interSemiBold, color: colors.neutralText }}>#</Text>
               </View>
@@ -235,7 +239,7 @@ export default function RecyclerWalletScreen() {
               </View>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.otherMethodCard}>
+            <TouchableOpacity onPress={() => showToast('Any POS agent can send cash to your EcoSmart account number above.')} style={styles.otherMethodCard}>
               <View style={styles.methodIconCircle}>
                 <Building2 size={18} color={colors.neutralText} />
               </View>

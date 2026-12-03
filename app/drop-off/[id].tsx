@@ -27,6 +27,8 @@ import { BottomNavBar } from '../../components/common/BottomNavBar';
 import { DropOffStepper, DropOffStage } from '../../components/dropoff/DropOffStepper';
 import { colors, fonts, shadows } from '@/theme';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
+import { showToast } from '@/utils/toast';
 export default function DropOffScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams();
@@ -46,7 +48,7 @@ export default function DropOffScreen() {
       android: `geo:0,0?q=${encodeURIComponent(address)}`,
       default: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`,
     });
-    Linking.openURL(url).catch(() => alert('Could not open map'));
+    Linking.openURL(url).catch(() => showToast('Could not open the map.'));
   };
 
   return (
@@ -54,33 +56,35 @@ export default function DropOffScreen() {
       <AppHeader showBack title="Drop-off" rightAction="bell" />
 
       {/* Demo Switcher */}
-      <View style={styles.demoBar}>
-        <Text style={styles.demoTitle}>Demo Flow:</Text>
-        <TouchableOpacity
-          style={[styles.demoPill, demoState === 'G-T01' && styles.demoPillActive]}
-          onPress={() => setDemoState('G-T01')}
-        >
-          <Text style={[styles.demoPillText, demoState === 'G-T01' && styles.demoPillTextActive]}>
-            G-T01 (Accepted)
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.demoPill, demoState === 'G-T02' && styles.demoPillActive]}
-          onPress={() => setDemoState('G-T02')}
-        >
-          <Text style={[styles.demoPillText, demoState === 'G-T02' && styles.demoPillTextActive]}>
-            G-T02 (On way)
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.demoPill, demoState === 'G-T03' && styles.demoPillActive]}
-          onPress={() => setDemoState('G-T03')}
-        >
-          <Text style={[styles.demoPillText, demoState === 'G-T03' && styles.demoPillTextActive]}>
-            G-T03 (At yard)
-          </Text>
-        </TouchableOpacity>
-      </View>
+      {SHOW_DEMO_TOOLS && (
+        <View style={styles.demoBar}>
+          <Text style={styles.demoTitle}>Demo Flow:</Text>
+          <TouchableOpacity
+            style={[styles.demoPill, demoState === 'G-T01' && styles.demoPillActive]}
+            onPress={() => setDemoState('G-T01')}
+          >
+            <Text style={[styles.demoPillText, demoState === 'G-T01' && styles.demoPillTextActive]}>
+              G-T01 (Accepted)
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.demoPill, demoState === 'G-T02' && styles.demoPillActive]}
+            onPress={() => setDemoState('G-T02')}
+          >
+            <Text style={[styles.demoPillText, demoState === 'G-T02' && styles.demoPillTextActive]}>
+              G-T02 (On way)
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.demoPill, demoState === 'G-T03' && styles.demoPillActive]}
+            onPress={() => setDemoState('G-T03')}
+          >
+            <Text style={[styles.demoPillText, demoState === 'G-T03' && styles.demoPillTextActive]}>
+              G-T03 (At yard)
+            </Text>
+          </TouchableOpacity>
+        </View>
+      )}
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Hero Title & Subtitle */}

@@ -37,6 +37,8 @@ import { MOCK_RECYCLERS } from '../../data/mockRecyclers';
 import { Recycler, RecyclerFilter, RecyclerSort } from '../../types/recycler';
 import { colors, fonts, shadows } from '@/theme';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
+import { showToast } from '@/utils/toast';
 type RecyclersDemoState =
   | 'matches'
   | 'location_permission'
@@ -114,39 +116,41 @@ export default function RecyclersScreen() {
       />
 
       {/* Top Demo State Switcher */}
-      <View style={styles.demoBar}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.demoScroll}
-        >
-          <Text style={styles.demoBarLabel}>State:</Text>
-          {(
-            [
-              { key: 'matches', label: '03 Matches' },
-              { key: 'location_permission', label: 'Location · Permission' },
-              { key: 'location_search', label: 'Location search' },
-              { key: 'no_match', label: 'No local match' },
-              { key: 'all_closed', label: 'All closed today' },
-            ] as const
-          ).map((item) => (
-            <TouchableOpacity
-              key={item.key}
-              style={[styles.demoPill, demoState === item.key && styles.demoPillActive]}
-              onPress={() => setDemoState(item.key)}
-            >
-              <Text
-                style={[
-                  styles.demoPillText,
-                  demoState === item.key && styles.demoPillTextActive,
-                ]}
+      {SHOW_DEMO_TOOLS && (
+        <View style={styles.demoBar}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.demoScroll}
+          >
+            <Text style={styles.demoBarLabel}>State:</Text>
+            {(
+              [
+                { key: 'matches', label: '03 Matches' },
+                { key: 'location_permission', label: 'Location · Permission' },
+                { key: 'location_search', label: 'Location search' },
+                { key: 'no_match', label: 'No local match' },
+                { key: 'all_closed', label: 'All closed today' },
+              ] as const
+            ).map((item) => (
+              <TouchableOpacity
+                key={item.key}
+                style={[styles.demoPill, demoState === item.key && styles.demoPillActive]}
+                onPress={() => setDemoState(item.key)}
               >
-                {item.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-      </View>
+                <Text
+                  style={[
+                    styles.demoPillText,
+                    demoState === item.key && styles.demoPillTextActive,
+                  ]}
+                >
+                  {item.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+      )}
 
       <View style={styles.container}>
         {/* ======================================================= */}
@@ -479,7 +483,7 @@ export default function RecyclersScreen() {
                       style={styles.notifyBtn}
                       activeOpacity={0.7}
                       onPress={() =>
-                        alert('We will notify you via SMS when a recycler is in your area!')
+                        showToast('Done. We’ll text you when a recycler is in your area.')
                       }
                     >
                       <Bell size={14} color={colors.ink} />
@@ -635,7 +639,7 @@ export default function RecyclersScreen() {
         visible={autoMatchSheetVisible}
         onClose={() => setAutoMatchSheetVisible(false)}
         onSubmit={(data) => {
-          alert(`Match request sent for ${data.day} (${data.timeSlot})! Recyclers are reviewing.`);
+          showToast(`Request sent for ${data.day} (${data.timeSlot}). Recyclers are reviewing it.`);
         }}
         weightKg={userWeightKg}
       />

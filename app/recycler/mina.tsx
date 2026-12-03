@@ -27,6 +27,7 @@ import { AppHeader } from '../../components/common/AppHeader';
 import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
 import { colors, fonts, shadows } from '@/theme';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 type MinaFrame =
   | 'start'
   | 'from_cash_out'
@@ -84,25 +85,27 @@ export default function RecyclerMinaScreen() {
       </View>
 
       {/* Demo Switcher Pills */}
-      <View style={styles.demoPillsContainer}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.demoPillsScroll}
-        >
-          {frames.map((f) => (
-            <TouchableOpacity
-              key={f.id}
-              style={[styles.demoPill, frame === f.id && styles.demoPillActive]}
-              onPress={() => setFrame(f.id)}
-            >
-              <Text style={[styles.demoPillText, frame === f.id && styles.demoPillTextActive]}>
-                {f.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-      </View>
+      {SHOW_DEMO_TOOLS && (
+        <View style={styles.demoPillsContainer}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.demoPillsScroll}
+          >
+            {frames.map((f) => (
+              <TouchableOpacity
+                key={f.id}
+                style={[styles.demoPill, frame === f.id && styles.demoPillActive]}
+                onPress={() => setFrame(f.id)}
+              >
+                <Text style={[styles.demoPillText, frame === f.id && styles.demoPillTextActive]}>
+                  {f.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+      )}
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* ================= FRAME 1: START ================= */}

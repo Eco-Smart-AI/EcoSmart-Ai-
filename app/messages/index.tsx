@@ -13,6 +13,7 @@ import { AppHeader } from '../../components/common/AppHeader';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
 import { colors, fonts, shadows } from '@/theme';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 interface MessageThread {
   id: string;
   name: string;
@@ -68,25 +69,27 @@ export default function MessagesScreen() {
       <AppHeader showBack title="Messages" rightAction="bell" />
 
       {/* Top Demo State Switcher */}
-      <View style={styles.demoBar}>
-        <Text style={styles.demoTitle}>Messages State:</Text>
-        <TouchableOpacity
-          style={[styles.demoPill, !isEmptyMode && styles.demoPillActive]}
-          onPress={() => setIsEmptyMode(false)}
-        >
-          <Text style={[styles.demoPillText, !isEmptyMode && styles.demoPillTextActive]}>
-            Threads ({THREADS.length})
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.demoPill, isEmptyMode && styles.demoPillActive]}
-          onPress={() => setIsEmptyMode(true)}
-        >
-          <Text style={[styles.demoPillText, isEmptyMode && styles.demoPillTextActive]}>
-            State · Messages · Empty
-          </Text>
-        </TouchableOpacity>
-      </View>
+      {SHOW_DEMO_TOOLS && (
+        <View style={styles.demoBar}>
+          <Text style={styles.demoTitle}>Messages State:</Text>
+          <TouchableOpacity
+            style={[styles.demoPill, !isEmptyMode && styles.demoPillActive]}
+            onPress={() => setIsEmptyMode(false)}
+          >
+            <Text style={[styles.demoPillText, !isEmptyMode && styles.demoPillTextActive]}>
+              Threads ({THREADS.length})
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.demoPill, isEmptyMode && styles.demoPillActive]}
+            onPress={() => setIsEmptyMode(true)}
+          >
+            <Text style={[styles.demoPillText, isEmptyMode && styles.demoPillTextActive]}>
+              State · Messages · Empty
+            </Text>
+          </TouchableOpacity>
+        </View>
+      )}
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Title & Privacy Subtitle */}

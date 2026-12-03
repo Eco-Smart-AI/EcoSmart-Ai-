@@ -25,6 +25,7 @@ import { AppHeader } from '../../components/common/AppHeader';
 import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
 import { colors, fonts, shadows } from '@/theme';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 type RequestTab = 'new' | 'active' | 'done';
 
 export default function RecyclerRequestsScreen() {
@@ -91,12 +92,14 @@ export default function RecyclerRequestsScreen() {
           </Text>
         </TouchableOpacity>
 
-        <TouchableOpacity
-          style={styles.tabBtn}
-          onPress={() => router.push('/recycler/system-states' as any)}
-        >
-          <Text style={styles.tabBtnText}>States →</Text>
-        </TouchableOpacity>
+        {SHOW_DEMO_TOOLS && (
+          <TouchableOpacity
+            style={styles.tabBtn}
+            onPress={() => router.push('/recycler/system-states' as any)}
+          >
+            <Text style={styles.tabBtnText}>States →</Text>
+          </TouchableOpacity>
+        )}
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>

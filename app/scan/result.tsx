@@ -41,6 +41,7 @@ import { BottomNavBar } from '../../components/common/BottomNavBar';
 import { CorrectionSheet, WasteCategory } from '../../components/scan/CorrectionSheet';
 import { colors, fonts, shadows, type, radius } from '@/theme';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 type ScanResultMode = 'recyclable' | 'not_sure' | 'not_recyclable' | 'not_collected_yet';
 
 type AmountId = 'few' | 'bag' | 'several';
@@ -222,70 +223,72 @@ export default function ScanResultScreen() {
       <AppHeader showBack title="Your result" rightAction="bell" />
 
       {/* Demo State Switcher */}
-      <View style={styles.demoBar}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.demoScroll}
-        >
-          <Text style={styles.demoTitle}>Scan Result:</Text>
-          <TouchableOpacity
-            style={[styles.demoPill, resultMode === 'recyclable' && styles.demoPillActive]}
-            onPress={() => setResultMode('recyclable')}
+      {SHOW_DEMO_TOOLS && (
+        <View style={styles.demoBar}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.demoScroll}
           >
-            <Text
-              style={[
-                styles.demoPillText,
-                resultMode === 'recyclable' && styles.demoPillTextActive,
-              ]}
+            <Text style={styles.demoTitle}>Scan Result:</Text>
+            <TouchableOpacity
+              style={[styles.demoPill, resultMode === 'recyclable' && styles.demoPillActive]}
+              onPress={() => setResultMode('recyclable')}
             >
-              Recyclable
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.demoPill, resultMode === 'not_sure' && styles.demoPillActive]}
-            onPress={() => setResultMode('not_sure')}
-          >
-            <Text
-              style={[
-                styles.demoPillText,
-                resultMode === 'not_sure' && styles.demoPillTextActive,
-              ]}
+              <Text
+                style={[
+                  styles.demoPillText,
+                  resultMode === 'recyclable' && styles.demoPillTextActive,
+                ]}
+              >
+                Recyclable
+              </Text>
+            </TouchableOpacity>
+  
+            <TouchableOpacity
+              style={[styles.demoPill, resultMode === 'not_sure' && styles.demoPillActive]}
+              onPress={() => setResultMode('not_sure')}
             >
-              Not sure
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.demoPill, resultMode === 'not_recyclable' && styles.demoPillActive]}
-            onPress={() => setResultMode('not_recyclable')}
-          >
-            <Text
-              style={[
-                styles.demoPillText,
-                resultMode === 'not_recyclable' && styles.demoPillTextActive,
-              ]}
+              <Text
+                style={[
+                  styles.demoPillText,
+                  resultMode === 'not_sure' && styles.demoPillTextActive,
+                ]}
+              >
+                Not sure
+              </Text>
+            </TouchableOpacity>
+  
+            <TouchableOpacity
+              style={[styles.demoPill, resultMode === 'not_recyclable' && styles.demoPillActive]}
+              onPress={() => setResultMode('not_recyclable')}
             >
-              Not recyclable
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.demoPill, resultMode === 'not_collected_yet' && styles.demoPillActive]}
-            onPress={() => setResultMode('not_collected_yet')}
-          >
-            <Text
-              style={[
-                styles.demoPillText,
-                resultMode === 'not_collected_yet' && styles.demoPillTextActive,
-              ]}
+              <Text
+                style={[
+                  styles.demoPillText,
+                  resultMode === 'not_recyclable' && styles.demoPillTextActive,
+                ]}
+              >
+                Not recyclable
+              </Text>
+            </TouchableOpacity>
+  
+            <TouchableOpacity
+              style={[styles.demoPill, resultMode === 'not_collected_yet' && styles.demoPillActive]}
+              onPress={() => setResultMode('not_collected_yet')}
             >
-              Not collected yet
-            </Text>
-          </TouchableOpacity>
-        </ScrollView>
-      </View>
+              <Text
+                style={[
+                  styles.demoPillText,
+                  resultMode === 'not_collected_yet' && styles.demoPillTextActive,
+                ]}
+              >
+                Not collected yet
+              </Text>
+            </TouchableOpacity>
+          </ScrollView>
+        </View>
+      )}
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* ======================================================= */}

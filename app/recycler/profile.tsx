@@ -40,6 +40,7 @@ import { AppHeader } from '../../components/common/AppHeader';
 import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
 import { colors, fonts, shadows } from '@/theme';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 type ProfileView =
   | 'overview'
   | 'reviews'
@@ -294,25 +295,27 @@ export default function RecyclerProfileScreen() {
       </View>
 
       {/* Demo Switcher Pills */}
-      <View style={styles.demoPillsContainer}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.demoPillsScroll}
-        >
-          {demoTabs.map((t) => (
-            <TouchableOpacity
-              key={t.id}
-              style={[styles.demoPill, view === t.id && styles.demoPillActive]}
-              onPress={() => setView(t.id)}
-            >
-              <Text style={[styles.demoPillText, view === t.id && styles.demoPillTextActive]}>
-                {t.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-      </View>
+      {SHOW_DEMO_TOOLS && (
+        <View style={styles.demoPillsContainer}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.demoPillsScroll}
+          >
+            {demoTabs.map((t) => (
+              <TouchableOpacity
+                key={t.id}
+                style={[styles.demoPill, view === t.id && styles.demoPillActive]}
+                onPress={() => setView(t.id)}
+              >
+                <Text style={[styles.demoPillText, view === t.id && styles.demoPillTextActive]}>
+                  {t.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+      )}
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* ================= FRAME 1 & 5: PROFILE OVERVIEW ================= */}
@@ -541,7 +544,7 @@ export default function RecyclerProfileScreen() {
                 <ChevronRight size={18} color={colors.disabled} />
               </TouchableOpacity>
 
-              <TouchableOpacity style={[styles.menuRow, { borderBottomWidth: 0 }]}>
+              <TouchableOpacity onPress={() => router.push('/recycler/mina' as any)} style={[styles.menuRow, { borderBottomWidth: 0 }]}>
                 <Phone size={18} color={colors.action} />
                 <View style={{ flex: 1, marginLeft: 12 }}>
                   <Text style={styles.talkTitle}>Call support</Text>
