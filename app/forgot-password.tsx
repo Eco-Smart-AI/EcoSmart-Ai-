@@ -17,6 +17,7 @@ import { AppHeader } from '../components/common/AppHeader';
 import { LanguageBottomSheet } from '../components/sheets/LanguageBottomSheet';
 import { colors, fonts } from '@/theme';
 
+import { showToast } from '@/utils/toast';
 export default function ForgotPasswordScreen() {
   const router = useRouter();
   const { t } = useTranslation();
@@ -37,6 +38,11 @@ export default function ForgotPasswordScreen() {
       return;
     }
 
+    if (activeTab === 'phone' ? phoneNumber.replace(/\D/g, '').length < 10 : !emailAddress.includes('@')) {
+      showToast(activeTab === 'phone' ? 'Enter your phone number.' : 'Enter your email address.');
+      return;
+    }
+
     setHasError(false);
     // Navigates to S-10 (Reset Code)
     router.push({
@@ -50,6 +56,7 @@ export default function ForgotPasswordScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <AppHeader
+        showWave={false}
         showBack={false}
         onOpenLanguage={() => setLangSheetVisible(true)}
       />

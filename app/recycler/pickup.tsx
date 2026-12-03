@@ -10,6 +10,7 @@ import {
   Modal,
   SafeAreaView,
   Platform,
+  Linking,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
@@ -37,6 +38,8 @@ import { AppHeader } from '../../components/common/AppHeader';
 import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
 import { colors, fonts, shadows } from '@/theme';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
+import { showToast } from '@/utils/toast';
 type PickupStage =
   | 'new_request'
   | 'insufficient_funds'
@@ -85,6 +88,7 @@ export default function RecyclerPickupScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <AppHeader
+        showWave={false}
         showBack={true}
         rightAction="bell"
         onPressBell={() => router.push('/recycler/notifications' as any)}
@@ -114,21 +118,23 @@ export default function RecyclerPickupScreen() {
       </View>
 
       {/* Demo Stage Switcher Pill Bar */}
-      <View style={styles.demoPillsContainer}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.demoPillsScroll}>
-          {stagesList.map((st) => (
-            <TouchableOpacity
-              key={st.id}
-              style={[styles.demoPill, stage === st.id && styles.demoPillActive]}
-              onPress={() => setStage(st.id)}
-            >
-              <Text style={[styles.demoPillText, stage === st.id && styles.demoPillTextActive]}>
-                {st.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-      </View>
+      {SHOW_DEMO_TOOLS && (
+        <View style={styles.demoPillsContainer}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.demoPillsScroll}>
+            {stagesList.map((st) => (
+              <TouchableOpacity
+                key={st.id}
+                style={[styles.demoPill, stage === st.id && styles.demoPillActive]}
+                onPress={() => setStage(st.id)}
+              >
+                <Text style={[styles.demoPillText, stage === st.id && styles.demoPillTextActive]}>
+                  {st.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+      )}
 
       {/* Stepper (Only visible during active pickup steps) */}
       {stage !== 'new_request' && stage !== 'insufficient_funds' && (
@@ -409,7 +415,7 @@ export default function RecyclerPickupScreen() {
               <Text style={styles.primaryBtnText}>I'm on my way</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.outlineBtn}>
+            <TouchableOpacity onPress={() => Linking.openURL('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('12 Byazhin Road, Kubwa, Abuja'))} style={styles.outlineBtn}>
               <Navigation size={18} color={colors.action} />
               <Text style={styles.outlineBtnText}>Get directions</Text>
             </TouchableOpacity>
@@ -591,7 +597,7 @@ export default function RecyclerPickupScreen() {
                   <Text style={styles.scalePhotoSub}>Reading is clear</Text>
                 </View>
               </View>
-              <TouchableOpacity style={styles.retakeBtn}>
+              <TouchableOpacity onPress={() => showToast('Photo capture is coming soon.')} style={styles.retakeBtn}>
                 <RefreshCw size={14} color={colors.action} />
                 <Text style={styles.retakeBtnText}>Retake</Text>
               </TouchableOpacity>

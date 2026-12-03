@@ -17,6 +17,7 @@ import { TopGreenWave } from '../components/common/TopGreenWave';
 import { AppHeader } from '../components/common/AppHeader';
 import { LanguageBottomSheet } from '../components/sheets/LanguageBottomSheet';
 import { colors, fonts } from '@/theme';
+import { setPreferredRole } from '@/utils/session';
 
 export default function ChooseAccountScreen() {
   const router = useRouter();
@@ -24,6 +25,7 @@ export default function ChooseAccountScreen() {
   const [langSheetVisible, setLangSheetVisible] = useState(false);
 
   const handleSelectRole = (role: 'household' | 'recycler') => {
+    setPreferredRole(role);
     router.push({
       pathname: '/sign-up',
       params: { role },

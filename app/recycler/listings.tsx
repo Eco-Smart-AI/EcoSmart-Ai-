@@ -32,6 +32,7 @@ import { AppHeader } from '../../components/common/AppHeader';
 import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
 import { colors, fonts, shadows } from '@/theme';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 type ListingsViewMode =
   | 'list'
   | 'new_listing'
@@ -292,25 +293,27 @@ export default function RecyclerListingsScreen() {
       </View>
 
       {/* Demo Switcher Pills */}
-      <View style={styles.demoPillsContainer}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.demoPillsScroll}
-        >
-          {demoTabs.map((t) => (
-            <TouchableOpacity
-              key={t.id}
-              style={[styles.demoPill, viewMode === t.id && styles.demoPillActive]}
-              onPress={() => setViewMode(t.id)}
-            >
-              <Text style={[styles.demoPillText, viewMode === t.id && styles.demoPillTextActive]}>
-                {t.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-      </View>
+      {SHOW_DEMO_TOOLS && (
+        <View style={styles.demoPillsContainer}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.demoPillsScroll}
+          >
+            {demoTabs.map((t) => (
+              <TouchableOpacity
+                key={t.id}
+                style={[styles.demoPill, viewMode === t.id && styles.demoPillActive]}
+                onPress={() => setViewMode(t.id)}
+              >
+                <Text style={[styles.demoPillText, viewMode === t.id && styles.demoPillTextActive]}>
+                  {t.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+      )}
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* ================= FRAME 1 & 7: LISTINGS DASHBOARD ================= */}

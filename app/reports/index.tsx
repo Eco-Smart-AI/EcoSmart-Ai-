@@ -27,6 +27,7 @@ import { AppHeader } from '../../components/common/AppHeader';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
 import { colors, fonts, shadows } from '@/theme';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 type ReportsDemoMode =
   | '5.06_report_form'
   | '5.07_sent_sheet'
@@ -96,47 +97,50 @@ export default function ReportsAndSupportScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <AppHeader
+        showWave={false}
         showBack={false}
         rightAction="bell"
         onPressBell={() => router.push('/profile')}
       />
 
       {/* Demo Switcher for all 8 screens in Screens · 13 */}
-      <View style={styles.demoBar}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.demoScroll}
-        >
-          {(
-            [
-              { key: '5.06_report_form', label: '5.06 Report Form' },
-              { key: '5.07_sent_sheet', label: '5.07 Sent Sheet' },
-              { key: '5.07_my_reports', label: '5.07 My Reports' },
-              { key: '6.12_empty', label: '6.12 Empty' },
-              { key: '5.08_paid', label: '5.08 Solved · Paid' },
-              { key: '5.08_adjusted', label: '5.08 Solved · Adjusted' },
-              { key: '5.08_refunded', label: '5.08 Closed · Refunded' },
-              { key: '5.09_help', label: '5.09 Help & Support' },
-            ] as const
-          ).map((item) => {
-            const active =
-              (item.key === '5.07_sent_sheet' && sentModalVisible) ||
-              (!sentModalVisible && mode === item.key);
-            return (
-              <TouchableOpacity
-                key={item.key}
-                style={[styles.demoPill, active && styles.demoPillActive]}
-                onPress={() => selectDemoMode(item.key)}
-              >
-                <Text style={[styles.demoPillText, active && styles.demoPillTextActive]}>
-                  {item.label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
-      </View>
+      {SHOW_DEMO_TOOLS && (
+        <View style={styles.demoBar}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.demoScroll}
+          >
+            {(
+              [
+                { key: '5.06_report_form', label: '5.06 Report Form' },
+                { key: '5.07_sent_sheet', label: '5.07 Sent Sheet' },
+                { key: '5.07_my_reports', label: '5.07 My Reports' },
+                { key: '6.12_empty', label: '6.12 Empty' },
+                { key: '5.08_paid', label: '5.08 Solved · Paid' },
+                { key: '5.08_adjusted', label: '5.08 Solved · Adjusted' },
+                { key: '5.08_refunded', label: '5.08 Closed · Refunded' },
+                { key: '5.09_help', label: '5.09 Help & Support' },
+              ] as const
+            ).map((item) => {
+              const active =
+                (item.key === '5.07_sent_sheet' && sentModalVisible) ||
+                (!sentModalVisible && mode === item.key);
+              return (
+                <TouchableOpacity
+                  key={item.key}
+                  style={[styles.demoPill, active && styles.demoPillActive]}
+                  onPress={() => selectDemoMode(item.key)}
+                >
+                  <Text style={[styles.demoPillText, active && styles.demoPillTextActive]}>
+                    {item.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+        </View>
+      )}
 
       <ScrollView
         style={styles.scrollView}

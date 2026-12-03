@@ -26,6 +26,7 @@ export default function RecyclerNotificationsScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <AppHeader
+        showWave={false}
         showBack={true}
         rightAction="bell"
         onPressBell={() => router.push('/recycler/notifications' as any)}

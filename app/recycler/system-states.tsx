@@ -19,6 +19,7 @@ import { AppHeader } from '../../components/common/AppHeader';
 import RecyclerBottomNavBar from '../../components/common/RecyclerBottomNavBar';
 import { colors, fonts, shadows } from '@/theme';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 type SystemStateMode = 'empty' | 'loading' | 'offline' | 'error';
 
 export default function RecyclerSystemStatesScreen() {
@@ -35,6 +36,7 @@ export default function RecyclerSystemStatesScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <AppHeader
+        showWave={false}
         showBack={true}
         rightAction="bell"
         onPressBell={() => router.push('/recycler/notifications' as any)}
@@ -46,25 +48,27 @@ export default function RecyclerSystemStatesScreen() {
       </View>
 
       {/* Demo Switcher Pills */}
-      <View style={styles.demoPillsContainer}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.demoPillsScroll}
-        >
-          {states.map((s) => (
-            <TouchableOpacity
-              key={s.id}
-              style={[styles.demoPill, mode === s.id && styles.demoPillActive]}
-              onPress={() => setMode(s.id)}
-            >
-              <Text style={[styles.demoPillText, mode === s.id && styles.demoPillTextActive]}>
-                {s.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-      </View>
+      {SHOW_DEMO_TOOLS && (
+        <View style={styles.demoPillsContainer}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.demoPillsScroll}
+          >
+            {states.map((s) => (
+              <TouchableOpacity
+                key={s.id}
+                style={[styles.demoPill, mode === s.id && styles.demoPillActive]}
+                onPress={() => setMode(s.id)}
+              >
+                <Text style={[styles.demoPillText, mode === s.id && styles.demoPillTextActive]}>
+                  {s.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+      )}
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* ================= FRAME 1: EMPTY ================= */}

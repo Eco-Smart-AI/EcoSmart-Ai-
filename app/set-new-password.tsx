@@ -17,12 +17,14 @@ import { AppHeader } from '../components/common/AppHeader';
 import { LanguageBottomSheet } from '../components/sheets/LanguageBottomSheet';
 import { colors, fonts } from '@/theme';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
+import { showToast } from '@/utils/toast';
 export default function SetNewPasswordScreen() {
   const router = useRouter();
   const { t } = useTranslation();
 
-  const [password, setPassword] = useState('Kubwa#2026');
-  const [confirmPassword, setConfirmPassword] = useState('Kubwa#2026');
+  const [password, setPassword] = useState(SHOW_DEMO_TOOLS ? 'Kubwa#2026' : '');
+  const [confirmPassword, setConfirmPassword] = useState(SHOW_DEMO_TOOLS ? 'Kubwa#2026' : '');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [langSheetVisible, setLangSheetVisible] = useState(false);
@@ -34,6 +36,14 @@ export default function SetNewPasswordScreen() {
   const passwordsMatch = password.length > 0 && password === confirmPassword;
 
   const handleSave = () => {
+    if (!(hasMinLength && hasCapital && hasNumberOrSymbol)) {
+      showToast('Your password needs all three things in the list.');
+      return;
+    }
+    if (!passwordsMatch) {
+      showToast('The two passwords don’t match yet.');
+      return;
+    }
     // Navigates to S-12 (Password reset successful)
     router.replace('/password-reset-success');
   };
@@ -41,6 +51,7 @@ export default function SetNewPasswordScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <AppHeader
+        showWave={false}
         showBack={false}
         onOpenLanguage={() => setLangSheetVisible(true)}
       />
@@ -98,7 +109,13 @@ export default function SetNewPasswordScreen() {
               <View style={[styles.strengthBar, hasCapital && styles.strengthBarActive]} />
               <View style={[styles.strengthBar, hasNumberOrSymbol && styles.strengthBarActive]} />
             </View>
-            <Text style={styles.strengthLabel}>{t('setNewPassword.strong')}</Text>
+            <Text style={styles.strengthLabel}>
+              {(() => {
+                const score = [hasMinLength, hasCapital, hasNumberOrSymbol].filter(Boolean).length;
+                if (password.length === 0) return '';
+                return score === 3 ? t('setNewPassword.strong') : score === 2 ? 'Okay' : 'Weak';
+              })()}
+            </Text>
           </View>
 
           {/* Requirements list */}

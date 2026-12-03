@@ -7,6 +7,7 @@ import {
   StyleSheet,
   SafeAreaView,
   Image,
+  Linking,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
@@ -29,8 +30,8 @@ import { LanguageBottomSheet } from '../../components/sheets/LanguageBottomSheet
 import { MOCK_RECYCLERS } from '../../data/mockRecyclers';
 import { Recycler } from '../../types/recycler';
 import { colors, fonts, shadows } from '@/theme';
-import { TopGreenWave } from '@/components/common/TopGreenWave';
 
+import { showToast } from '@/utils/toast';
 export default function RecyclerDetailsScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
@@ -89,7 +90,7 @@ export default function RecyclerDetailsScreen() {
 
           <TouchableOpacity
             style={styles.bellBtn}
-            onPress={() => alert('No new notifications')}
+            onPress={() => router.push('/profile?view=notifications' as any)}
             activeOpacity={0.7}
             accessibilityLabel="Notifications"
           >
@@ -97,10 +98,6 @@ export default function RecyclerDetailsScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* 2. Small Green Tint Wave Strip directly under the white nav */}
-        <View style={styles.waveStrip} pointerEvents="none">
-          <TopGreenWave />
-        </View>
 
         {/* 3. Sub-header Bar: ← Recycler details */}
         <View style={styles.subHeaderBar}>
@@ -307,7 +304,7 @@ export default function RecyclerDetailsScreen() {
             <TouchableOpacity
               style={styles.openMapsBtn}
               activeOpacity={0.7}
-              onPress={() => alert(`Opening ${recycler.address} in Maps...`)}
+              onPress={() => Linking.openURL('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(recycler.address + ', Abuja'))}
             >
               <ExternalLink size={14} color={colors.ink} />
               <Text style={styles.openMapsBtnText}>Open in Maps</Text>
@@ -384,7 +381,7 @@ export default function RecyclerDetailsScreen() {
         recycler={recycler}
         onClose={() => setDropOffSheetVisible(false)}
         onSubmit={(data) => {
-          alert(`Drop-off scheduled with ${recycler.name} for ${data.day} (${data.timeSlot})!`);
+          showToast(`Drop-off booked with ${recycler.name}, ${data.day} (${data.timeSlot}).`);
         }}
         weightKg={userWeightKg}
       />
@@ -416,6 +413,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     zIndex: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
   },
   logoRow: {
     flexDirection: 'row',
@@ -434,7 +433,7 @@ const styles = StyleSheet.create({
   },
   waveStrip: {
     width: '100%',
-    height: 26,
+    height: 16,
     backgroundColor: 'transparent',
   },
   subHeaderBar: {

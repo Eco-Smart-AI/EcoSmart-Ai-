@@ -25,6 +25,7 @@ import { AppHeader } from '../../components/common/AppHeader';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
 import { colors, fonts } from '@/theme';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 type CallDemoState = 'G-K01' | 'G-K02' | 'G-K03' | '2.11_ended' | '2.12_missed';
 
 export default function CallScreen() {
@@ -69,39 +70,41 @@ export default function CallScreen() {
       ]}
     >
       {/* Top Demo State Switcher */}
-      <View style={styles.demoBar}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.demoScroll}
-        >
-          <Text style={styles.demoTitle}>Screen 07:</Text>
-          {(
-            [
-              { key: 'G-K01', label: 'Calling' },
-              { key: 'G-K02', label: 'Connected' },
-              { key: 'G-K03', label: 'Incoming' },
-              { key: '2.11_ended', label: '2.11 Call · Ended' },
-              { key: '2.12_missed', label: '2.12 Call · Missed' },
-            ] as const
-          ).map((item) => (
-            <TouchableOpacity
-              key={item.key}
-              style={[styles.demoPill, callState === item.key && styles.demoPillActive]}
-              onPress={() => setCallState(item.key)}
-            >
-              <Text
-                style={[
-                  styles.demoPillText,
-                  callState === item.key && styles.demoPillTextActive,
-                ]}
+      {SHOW_DEMO_TOOLS && (
+        <View style={styles.demoBar}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.demoScroll}
+          >
+            <Text style={styles.demoTitle}>Screen 07:</Text>
+            {(
+              [
+                { key: 'G-K01', label: 'Calling' },
+                { key: 'G-K02', label: 'Connected' },
+                { key: 'G-K03', label: 'Incoming' },
+                { key: '2.11_ended', label: '2.11 Call · Ended' },
+                { key: '2.12_missed', label: '2.12 Call · Missed' },
+              ] as const
+            ).map((item) => (
+              <TouchableOpacity
+                key={item.key}
+                style={[styles.demoPill, callState === item.key && styles.demoPillActive]}
+                onPress={() => setCallState(item.key)}
               >
-                {item.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-      </View>
+                <Text
+                  style={[
+                    styles.demoPillText,
+                    callState === item.key && styles.demoPillTextActive,
+                  ]}
+                >
+                  {item.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+      )}
 
       {isGreenFullScreen ? (
         /* ============================================================== */
@@ -241,7 +244,8 @@ export default function CallScreen() {
         /* 2.11 CALL · ENDED & 2.12 CALL · MISSED (White Screens)          */
         /* ============================================================== */
         <View style={styles.whiteContainer}>
-          <AppHeader showBack={false} rightAction="bell" />
+          <AppHeader
+        showWave={false} showBack={false} rightAction="bell" />
 
           <ScrollView
             contentContainerStyle={styles.whiteScroll}

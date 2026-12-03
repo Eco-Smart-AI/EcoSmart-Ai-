@@ -28,6 +28,7 @@ import { colors, fonts, shadows } from '@/theme';
 import { MinaFab } from '@/components/common/MinaFab';
 import { WalletCard } from '@/components/common/WalletCard';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 type WalletDemoMode =
   | '11.1_wallet'
   | '6.21_toast'
@@ -58,39 +59,41 @@ export default function WalletScreen() {
       />
 
       {/* Demo Switcher for all 8 screens in Screens · 11 */}
-      <View style={styles.demoBar}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.demoScroll}
-        >
-          {(
-            [
-              { key: '11.1_wallet', label: '11.1 Wallet' },
-              { key: '6.21_toast', label: '6.21 Paid Toast' },
-              { key: '11.3_cashout', label: '11.3 Cash Out' },
-              { key: '11.4_pending', label: '11.4 Pending' },
-              { key: '4.05_link_bank', label: '4.05 Link Bank' },
-              { key: '11.2_verify_high', label: '11.2 Verify >₦50k' },
-              { key: '6.16_failed', label: '6.16 Failed' },
-              { key: '6.09_empty', label: '6.09 Empty' },
-            ] as const
-          ).map((item) => {
-            const active = mode === item.key;
-            return (
-              <TouchableOpacity
-                key={item.key}
-                style={[styles.demoPill, active && styles.demoPillActive]}
-                onPress={() => setMode(item.key)}
-              >
-                <Text style={[styles.demoPillText, active && styles.demoPillTextActive]}>
-                  {item.label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
-      </View>
+      {SHOW_DEMO_TOOLS && (
+        <View style={styles.demoBar}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.demoScroll}
+          >
+            {(
+              [
+                { key: '11.1_wallet', label: '11.1 Wallet' },
+                { key: '6.21_toast', label: '6.21 Paid Toast' },
+                { key: '11.3_cashout', label: '11.3 Cash Out' },
+                { key: '11.4_pending', label: '11.4 Pending' },
+                { key: '4.05_link_bank', label: '4.05 Link Bank' },
+                { key: '11.2_verify_high', label: '11.2 Verify >₦50k' },
+                { key: '6.16_failed', label: '6.16 Failed' },
+                { key: '6.09_empty', label: '6.09 Empty' },
+              ] as const
+            ).map((item) => {
+              const active = mode === item.key;
+              return (
+                <TouchableOpacity
+                  key={item.key}
+                  style={[styles.demoPill, active && styles.demoPillActive]}
+                  onPress={() => setMode(item.key)}
+                >
+                  <Text style={[styles.demoPillText, active && styles.demoPillTextActive]}>
+                    {item.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+        </View>
+      )}
 
       <ScrollView
         style={styles.scrollView}

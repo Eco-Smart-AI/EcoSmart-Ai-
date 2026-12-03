@@ -17,6 +17,7 @@ import { MOCK_RECYCLERS } from '../../../data/mockRecyclers';
 import { Recycler } from '../../../types/recycler';
 import { colors, fonts, shadows } from '@/theme';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 export default function RecyclerReviewsScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
@@ -43,25 +44,27 @@ export default function RecyclerReviewsScreen() {
       />
 
       {/* Demo State Switcher: Populated Reviews vs Reviews · None */}
-      <View style={styles.demoBar}>
-        <Text style={styles.demoTitle}>Reviews State:</Text>
-        <TouchableOpacity
-          style={[styles.demoPill, !showEmptyReviews && styles.demoPillActive]}
-          onPress={() => setShowEmptyReviews(false)}
-        >
-          <Text style={[styles.demoPillText, !showEmptyReviews && styles.demoPillTextActive]}>
-            Reviews ({recycler.reviewCount})
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.demoPill, showEmptyReviews && styles.demoPillActive]}
-          onPress={() => setShowEmptyReviews(true)}
-        >
-          <Text style={[styles.demoPillText, showEmptyReviews && styles.demoPillTextActive]}>
-            State · Reviews · None
-          </Text>
-        </TouchableOpacity>
-      </View>
+      {SHOW_DEMO_TOOLS && (
+        <View style={styles.demoBar}>
+          <Text style={styles.demoTitle}>Reviews State:</Text>
+          <TouchableOpacity
+            style={[styles.demoPill, !showEmptyReviews && styles.demoPillActive]}
+            onPress={() => setShowEmptyReviews(false)}
+          >
+            <Text style={[styles.demoPillText, !showEmptyReviews && styles.demoPillTextActive]}>
+              Reviews ({recycler.reviewCount})
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.demoPill, showEmptyReviews && styles.demoPillActive]}
+            onPress={() => setShowEmptyReviews(true)}
+          >
+            <Text style={[styles.demoPillText, showEmptyReviews && styles.demoPillTextActive]}>
+              State · Reviews · None
+            </Text>
+          </TouchableOpacity>
+        </View>
+      )}
 
       <View style={styles.container}>
         <ScrollView

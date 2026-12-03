@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -25,6 +25,7 @@ import { AppHeader } from '../../components/common/AppHeader';
 import { BottomNavBar } from '../../components/common/BottomNavBar';
 import { colors, fonts } from '@/theme';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 type ScanDemoStep = 'permission' | 'aiming' | 'locked' | 'analyzing';
 
 export default function ScanScreen() {
@@ -33,6 +34,14 @@ export default function ScanScreen() {
   // Demo step switcher matching Content.png, Content-1.png, and Content-2.png
   const [step, setStep] = useState<ScanDemoStep>('aiming');
   const [flashOn, setFlashOn] = useState(false);
+
+  // Simulated detection: after a moment of aiming, the item is "in frame" and
+  // Take photo turns on (so the button never looks stuck for real users).
+  useEffect(() => {
+    if (step !== 'aiming') return;
+    const t = setTimeout(() => setStep('locked'), 2500);
+    return () => clearTimeout(t);
+  }, [step]);
 
   const handleCapture = () => {
     if (step === 'aiming') {
@@ -51,33 +60,35 @@ export default function ScanScreen() {
       <AppHeader showBack title="Scan" rightAction="bell" />
 
       {/* Demo Switcher */}
-      <View style={styles.demoBar}>
-        <Text style={styles.demoTitle}>Scan Design:</Text>
-        <TouchableOpacity
-          style={[styles.demoPill, step === 'permission' && styles.demoPillActive]}
-          onPress={() => setStep('permission')}
-        >
-          <Text style={[styles.demoPillText, step === 'permission' && styles.demoPillTextActive]}>
-            Content (Permission)
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.demoPill, step === 'aiming' && styles.demoPillActive]}
-          onPress={() => setStep('aiming')}
-        >
-          <Text style={[styles.demoPillText, step === 'aiming' && styles.demoPillTextActive]}>
-            Content-1 (Aim)
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.demoPill, step === 'locked' && styles.demoPillActive]}
-          onPress={() => setStep('locked')}
-        >
-          <Text style={[styles.demoPillText, step === 'locked' && styles.demoPillTextActive]}>
-            Content-2 (Locked)
-          </Text>
-        </TouchableOpacity>
-      </View>
+      {SHOW_DEMO_TOOLS && (
+        <View style={styles.demoBar}>
+          <Text style={styles.demoTitle}>Scan Design:</Text>
+          <TouchableOpacity
+            style={[styles.demoPill, step === 'permission' && styles.demoPillActive]}
+            onPress={() => setStep('permission')}
+          >
+            <Text style={[styles.demoPillText, step === 'permission' && styles.demoPillTextActive]}>
+              Content (Permission)
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.demoPill, step === 'aiming' && styles.demoPillActive]}
+            onPress={() => setStep('aiming')}
+          >
+            <Text style={[styles.demoPillText, step === 'aiming' && styles.demoPillTextActive]}>
+              Content-1 (Aim)
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.demoPill, step === 'locked' && styles.demoPillActive]}
+            onPress={() => setStep('locked')}
+          >
+            <Text style={[styles.demoPillText, step === 'locked' && styles.demoPillTextActive]}>
+              Content-2 (Locked)
+            </Text>
+          </TouchableOpacity>
+        </View>
+      )}
 
       <ScrollView
         style={styles.scrollView}
@@ -114,7 +125,7 @@ export default function ScanScreen() {
             {/* Real plastic bottle backdrop if locked */}
             {step === 'locked' || step === 'analyzing' ? (
               <Image
-                source={require('../../assets/images/scanned-bottle.png')}
+                source={require('../../assets/images/scan-result-bottle.jpg')}
                 style={styles.cameraBackdropImage}
                 resizeMode="cover"
               />
@@ -428,9 +439,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 14,
     right: 14,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: 'rgba(0, 0, 0, 0.65)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -448,28 +459,28 @@ const styles = StyleSheet.create({
     borderColor: colors.surface,
   },
   cornerTL: {
-    top: 24,
+    top: 60,
     left: 24,
     borderTopWidth: 3.5,
     borderLeftWidth: 3.5,
     borderTopLeftRadius: 18,
   },
   cornerTR: {
-    top: 24,
+    top: 60,
     right: 24,
     borderTopWidth: 3.5,
     borderRightWidth: 3.5,
     borderTopRightRadius: 18,
   },
   cornerBL: {
-    bottom: 24,
+    bottom: 64,
     left: 24,
     borderBottomWidth: 3.5,
     borderLeftWidth: 3.5,
     borderBottomLeftRadius: 18,
   },
   cornerBR: {
-    bottom: 24,
+    bottom: 64,
     right: 24,
     borderBottomWidth: 3.5,
     borderRightWidth: 3.5,
@@ -506,7 +517,7 @@ const styles = StyleSheet.create({
 
   lockedPillWrap: {
     position: 'absolute',
-    bottom: 22,
+    bottom: 18,
     left: 0,
     right: 0,
     alignItems: 'center',

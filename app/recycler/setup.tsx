@@ -26,6 +26,8 @@ import { AppHeader } from '../../components/common/AppHeader';
 import { RecyclerBottomNavBar } from '../../components/common/RecyclerBottomNavBar';
 import { colors, fonts, shadows } from '@/theme';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
+import { showToast } from '@/utils/toast';
 type SetupStep = 'step1' | 'step2' | 'step3' | 'step4' | 'live';
 type OperationSize = 'just_me' | 'small_team' | 'facility';
 
@@ -125,6 +127,7 @@ export default function RecyclerSetupScreen() {
     >
       {step !== 'live' && (
         <AppHeader
+        showWave={false}
           showBack={true}
           rightAction="bell"
           onPressBell={() => router.push('/recycler/notifications' as any)}
@@ -132,39 +135,41 @@ export default function RecyclerSetupScreen() {
       )}
 
       {/* Demo Switcher (Screens · 03 · Business profile setup.png) */}
-      <View style={styles.demoBar}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.demoScroll}
-        >
-          <Text style={styles.demoBarLabel}>Setup 03:</Text>
-          {(
-            [
-              { key: 'step1', label: 'Step 1 Business' },
-              { key: 'step2', label: 'Step 2 Where' },
-              { key: 'step3', label: 'Step 3 Materials' },
-              { key: 'step4', label: 'Step 4 Prices' },
-              { key: 'live', label: 'Profile is live' },
-            ] as const
-          ).map((item) => (
-            <TouchableOpacity
-              key={item.key}
-              style={[styles.demoPill, step === item.key && styles.demoPillActive]}
-              onPress={() => setStep(item.key)}
-            >
-              <Text
-                style={[
-                  styles.demoPillText,
-                  step === item.key && styles.demoPillTextActive,
-                ]}
+      {SHOW_DEMO_TOOLS && (
+        <View style={styles.demoBar}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.demoScroll}
+          >
+            <Text style={styles.demoBarLabel}>Setup 03:</Text>
+            {(
+              [
+                { key: 'step1', label: 'Step 1 Business' },
+                { key: 'step2', label: 'Step 2 Where' },
+                { key: 'step3', label: 'Step 3 Materials' },
+                { key: 'step4', label: 'Step 4 Prices' },
+                { key: 'live', label: 'Profile is live' },
+              ] as const
+            ).map((item) => (
+              <TouchableOpacity
+                key={item.key}
+                style={[styles.demoPill, step === item.key && styles.demoPillActive]}
+                onPress={() => setStep(item.key)}
               >
-                {item.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-      </View>
+                <Text
+                  style={[
+                    styles.demoPillText,
+                    step === item.key && styles.demoPillTextActive,
+                  ]}
+                >
+                  {item.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+      )}
 
       {step === 'live' ? (
         /* ============================================================== */
@@ -412,7 +417,7 @@ export default function RecyclerSetupScreen() {
                   })}
                   <TouchableOpacity
                     style={styles.areaChip}
-                    onPress={() => alert('Add custom Abuja area')}
+                    onPress={() => showToast('Adding your own area is coming soon.')}
                   >
                     <Text style={styles.areaChipText}>+ Add area</Text>
                   </TouchableOpacity>

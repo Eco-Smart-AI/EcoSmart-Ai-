@@ -26,6 +26,7 @@ import { AppHeader } from '../components/common/AppHeader';
 import { LanguageBottomSheet } from '../components/sheets/LanguageBottomSheet';
 import { colors, fonts } from '@/theme';
 
+import { showToast } from '@/utils/toast';
 export default function SignUpScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
@@ -262,7 +263,7 @@ export default function SignUpScreen() {
         {/* Social Buttons */}
         <View style={styles.socialRow}>
           {/* Google Button */}
-          <TouchableOpacity style={styles.socialBtn} activeOpacity={0.8}>
+          <TouchableOpacity onPress={() => showToast('Google sign-up is coming soon. Use your phone number for now.')} style={styles.socialBtn} activeOpacity={0.8}>
             <Svg width={20} height={20} viewBox="0 0 24 24">
               <Path
                 fill="#4285F4"
@@ -285,7 +286,7 @@ export default function SignUpScreen() {
           </TouchableOpacity>
 
           {/* Apple Button */}
-          <TouchableOpacity style={styles.socialBtn} activeOpacity={0.8}>
+          <TouchableOpacity onPress={() => showToast('Apple sign-up is coming soon. Use your phone number for now.')} style={styles.socialBtn} activeOpacity={0.8}>
             <Svg width={20} height={20} viewBox="0 0 24 24">
               <Path
                 fill="#000000"

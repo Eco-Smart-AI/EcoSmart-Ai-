@@ -17,13 +17,15 @@ import { AppHeader } from '../components/common/AppHeader';
 import { LanguageBottomSheet } from '../components/sheets/LanguageBottomSheet';
 import { colors, fonts } from '@/theme';
 
+import { showToast } from '@/utils/toast';
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 export default function ResetCodeScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
   const { t } = useTranslation();
 
   const target = (params.target as string) || '080•••••89';
-  const [otp, setOtp] = useState(['7', '3', '1', '9', '0', '2']);
+  const [otp, setOtp] = useState(SHOW_DEMO_TOOLS ? ['7', '3', '1', '9', '0', '2'] : ['', '', '', '', '', '']);
   const [resendTimer, setResendTimer] = useState(42);
   const [canResend, setCanResend] = useState(false);
   const [langSheetVisible, setLangSheetVisible] = useState(false);
@@ -54,6 +56,10 @@ export default function ResetCodeScreen() {
   };
 
   const handleVerify = () => {
+    if (otp.join('').length < 6) {
+      showToast('Enter all 6 digits of the code.');
+      return;
+    }
     // Navigates to S-11 (Set New Password)
     router.push('/set-new-password');
   };
@@ -64,6 +70,7 @@ export default function ResetCodeScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <AppHeader
+        showWave={false}
         showBack={false}
         onOpenLanguage={() => setLangSheetVisible(true)}
       />
@@ -150,7 +157,7 @@ export default function ResetCodeScreen() {
             </Text>
           )}
 
-          <TouchableOpacity style={styles.callLinkBtn} activeOpacity={0.7}>
+          <TouchableOpacity onPress={() => showToast('We’ll call you with the code in a moment.')} style={styles.callLinkBtn} activeOpacity={0.7}>
             <Text style={styles.callLinkText}>{t('resetCode.callInstead')}</Text>
           </TouchableOpacity>
         </View>

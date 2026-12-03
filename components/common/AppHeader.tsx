@@ -6,12 +6,15 @@ import { useTranslation } from 'react-i18next';
 import { colors, fonts } from '@/theme';
 import { TopGreenWave } from './TopGreenWave';
 
+export const WAVE_HEIGHT = 16;
+
 interface Props {
   onOpenLanguage?: () => void;
   /** Figma BrandHeader "Sub": a back row under the wave, with this page title. */
   showBack?: boolean;
   title?: string;
   onBack?: () => void;
+  /** Brand wave header (entry + main tab pages). Defaults to off on inner pages with a back title. */
   showWave?: boolean;
   rightAction?: 'lang' | 'bell' | 'none';
   onPressBell?: () => void;
@@ -22,7 +25,7 @@ export const AppHeader: React.FC<Props> = ({
   showBack = false,
   title,
   onBack,
-  showWave = true,
+  showWave,
   rightAction = 'lang',
   onPressBell,
 }) => {
@@ -30,15 +33,42 @@ export const AppHeader: React.FC<Props> = ({
   const { i18n } = useTranslation();
   const currentLangLabel = (i18n.language || 'en').toUpperCase();
 
+  const goBack =
+    onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/home' as any)));
+  // Inner pages put the back arrow and page title in the header itself (one row),
+  // instead of a second white row under the wave.
+  const isSubPage = showBack && !!title;
+  // Rule: entry and main tab pages get the tinted brand header with the wave;
+  // inner task pages (scan, chat, forms, steps) get a plain, slim header.
+  const brand = showWave ?? !isSubPage;
+
   return (
     <View style={styles.headerWrapper}>
-      {/* 1. White Navigation Bar */}
-      <View style={styles.navBar}>
-        <View style={styles.leftRow}>
+      {/* One tinted header block; the wave is its soft bottom edge into the page. */}
+      <View style={[styles.navBar, !brand && styles.navBarPlain]}>
+        {isSubPage ? (
+          <View style={styles.subTitleRow}>
+            <TouchableOpacity
+              style={styles.backBtn}
+              onPress={goBack}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="Go back"
+              hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+            >
+              <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
+            </TouchableOpacity>
+            <Text style={styles.subTitle} numberOfLines={1} accessibilityRole="header">
+              {title}
+            </Text>
+          </View>
+        ) : (
           <TouchableOpacity
             style={styles.logoRow}
             onPress={() => router.replace('/')}
             activeOpacity={0.8}
+            accessibilityRole="link"
+            accessibilityLabel="EcoSmart AI home"
           >
             <Image
               source={require('../../assets/images/logo.png')}
@@ -46,54 +76,36 @@ export const AppHeader: React.FC<Props> = ({
               resizeMode="contain"
             />
           </TouchableOpacity>
-        </View>
+        )}
 
         {rightAction === 'bell' ? (
           <TouchableOpacity
             style={styles.bellBtn}
-            onPress={onPressBell || (() => alert('No new notifications'))}
+            onPress={onPressBell || (() => router.push('/profile?view=notifications' as any))}
             activeOpacity={0.7}
+            accessibilityRole="button"
             accessibilityLabel="Notifications"
           >
-            <Bell size={21} color={colors.ink} strokeWidth={2} />
+            <Bell size={22} color={colors.ink} strokeWidth={2} />
           </TouchableOpacity>
         ) : rightAction === 'lang' && onOpenLanguage ? (
           <TouchableOpacity
-            style={styles.langPill}
+            style={[styles.langPill, !brand && styles.langPillPlain]}
             onPress={onOpenLanguage}
             activeOpacity={0.7}
+            accessibilityRole="button"
             accessibilityLabel="Select language"
           >
-            <Globe size={16} color={colors.inkMuted} />
+            <Globe size={16} color={colors.ink} />
             <Text style={styles.langPillText}>{currentLangLabel}</Text>
-            <ChevronDown size={14} color={colors.inkMuted} />
+            <ChevronDown size={14} color={colors.ink} />
           </TouchableOpacity>
         ) : null}
       </View>
 
-      {/* 2. Small Green Tint Wave Strip directly under the white nav */}
-      {showWave && (
+      {brand && (
         <View style={styles.waveContainer} pointerEvents="none">
-          <TopGreenWave />
-        </View>
-      )}
-
-      {/* Figma BrandHeader "Sub": back row under the wave (only when a title is given;
-          screens that draw their own back row keep theirs). */}
-      {showBack && !!title && (
-        <View style={styles.backRow}>
-          <TouchableOpacity
-            style={styles.backBtn}
-            onPress={onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/home' as any)))}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            accessibilityLabel="Go back"
-          >
-            <ArrowLeft size={22} color={colors.ink} strokeWidth={2} />
-          </TouchableOpacity>
-          <Text style={styles.backTitle} numberOfLines={1}>
-            {title}
-          </Text>
+          <TopGreenWave height={WAVE_HEIGHT} />
         </View>
       )}
     </View>
@@ -103,47 +115,49 @@ export const AppHeader: React.FC<Props> = ({
 const styles = StyleSheet.create({
   headerWrapper: {
     width: '100%',
-    backgroundColor: colors.surface,
+    // Transparent so the wave blends into whatever the page background is.
+    backgroundColor: 'transparent',
     zIndex: 20,
   },
   navBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    height: 60,
+    height: 56,
     paddingLeft: 16,
-    paddingRight: 4,
+    paddingRight: 6,
+    backgroundColor: colors.brandTint,
+  },
+  navBarPlain: {
     backgroundColor: colors.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
   },
-  leftRow: {
+  subTitleRow: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-  },
-  backRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-    height: 48,
-    paddingLeft: 4,
-    paddingRight: 16,
+    gap: 4,
+    marginLeft: -10,
   },
   backBtn: {
     width: 44,
     height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  backTitle: {
+  subTitle: {
     flex: 1,
-    fontFamily: fonts.interSemiBold,
-    fontSize: 15,
-    lineHeight: 22,
+    fontFamily: fonts.manropeBold,
+    fontSize: 17,
+    lineHeight: 24,
     color: colors.ink,
   },
   logoRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    height: 44,
   },
   brandLogoImage: {
     width: 112,
@@ -154,26 +168,32 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     height: 36,
-    paddingHorizontal: 8,
-    marginRight: 12,
+    paddingHorizontal: 10,
+    marginRight: 10,
     borderRadius: 999,
+    backgroundColor: 'rgba(255,255,255,0.7)',
+  },
+  langPillPlain: {
+    backgroundColor: colors.surfaceSunken,
   },
   langPillText: {
     fontSize: 13,
     lineHeight: 18,
-    fontFamily: fonts.interRegular,
-    color: colors.inkMuted,
+    fontFamily: fonts.interSemiBold,
+    color: colors.ink,
   },
   bellBtn: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
   },
   waveContainer: {
     width: '100%',
-    height: 26,
+    height: WAVE_HEIGHT,
     backgroundColor: 'transparent',
   },
 });
+
+export default AppHeader;

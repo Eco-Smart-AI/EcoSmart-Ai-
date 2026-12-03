@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -27,6 +27,7 @@ import { BottomNavBar } from '../../components/common/BottomNavBar';
 import { LanguageBottomSheet } from '../../components/sheets/LanguageBottomSheet';
 import { colors, fonts, shadows } from '@/theme';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 type RequestStep = 'form' | 'send_failed' | 'waiting' | 'match_sent' | 'no_response' | 'accepted';
 
 export default function RequestPickupScreen() {
@@ -43,6 +44,15 @@ export default function RequestPickupScreen() {
   const [day, setDay] = useState<'today' | 'tomorrow'>('today');
   const [timeSlot, setTimeSlot] = useState<'morning' | 'afternoon' | 'evening'>('morning');
   const [step, setStep] = useState<RequestStep>('form');
+
+  // Until the real backend is wired, a waiting request is "accepted" after a few
+  // seconds so the flow keeps moving for real users (demo mode keeps the manual button).
+  useEffect(() => {
+    if (SHOW_DEMO_TOOLS) return;
+    if (step !== 'waiting' && step !== 'match_sent') return;
+    const t = setTimeout(() => setStep('accepted'), 6000);
+    return () => clearTimeout(t);
+  }, [step]);
   const [cancelSheetVisible, setCancelSheetVisible] = useState(false);
   const [langSheetVisible, setLangSheetVisible] = useState(false);
 
@@ -59,48 +69,50 @@ export default function RequestPickupScreen() {
       />
 
       {/* Top Demo State Switcher */}
-      <View style={styles.demoBar}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.demoScroll}
-        >
-          <Text style={styles.demoBarLabel}>Request State:</Text>
-          {(
-            [
-              { key: 'form', label: '04 Form' },
-              { key: 'send_failed', label: '6.13 Saved draft' },
-              { key: 'waiting', label: 'Waiting' },
-              { key: 'match_sent', label: '1.09 Match sent' },
-              { key: 'no_response', label: '1.11 No reply' },
-              { key: 'accepted', label: 'Accepted' },
-            ] as const
-          ).map((item) => (
-            <TouchableOpacity
-              key={item.key}
-              style={[styles.demoPill, step === item.key && styles.demoPillActive]}
-              onPress={() => setStep(item.key)}
-            >
-              <Text
-                style={[
-                  styles.demoPillText,
-                  step === item.key && styles.demoPillTextActive,
-                ]}
+      {SHOW_DEMO_TOOLS && (
+        <View style={styles.demoBar}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.demoScroll}
+          >
+            <Text style={styles.demoBarLabel}>Request State:</Text>
+            {(
+              [
+                { key: 'form', label: '04 Form' },
+                { key: 'send_failed', label: '6.13 Saved draft' },
+                { key: 'waiting', label: 'Waiting' },
+                { key: 'match_sent', label: '1.09 Match sent' },
+                { key: 'no_response', label: '1.11 No reply' },
+                { key: 'accepted', label: 'Accepted' },
+              ] as const
+            ).map((item) => (
+              <TouchableOpacity
+                key={item.key}
+                style={[styles.demoPill, step === item.key && styles.demoPillActive]}
+                onPress={() => setStep(item.key)}
               >
-                {item.label}
+                <Text
+                  style={[
+                    styles.demoPillText,
+                    step === item.key && styles.demoPillTextActive,
+                  ]}
+                >
+                  {item.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+            <TouchableOpacity
+              style={[styles.demoPill, cancelSheetVisible && styles.demoPillActive]}
+              onPress={() => setCancelSheetVisible(true)}
+            >
+              <Text style={[styles.demoPillText, cancelSheetVisible && styles.demoPillTextActive]}>
+                Cancel sheet
               </Text>
             </TouchableOpacity>
-          ))}
-          <TouchableOpacity
-            style={[styles.demoPill, cancelSheetVisible && styles.demoPillActive]}
-            onPress={() => setCancelSheetVisible(true)}
-          >
-            <Text style={[styles.demoPillText, cancelSheetVisible && styles.demoPillTextActive]}>
-              Cancel sheet
-            </Text>
-          </TouchableOpacity>
-        </ScrollView>
-      </View>
+          </ScrollView>
+        </View>
+      )}
 
       <View style={styles.container}>
         <ScrollView
@@ -351,6 +363,7 @@ export default function RequestPickupScreen() {
                 </View>
               </View>
 
+{SHOW_DEMO_TOOLS && (
               <TouchableOpacity
                 style={styles.submitBtn}
                 onPress={() => setStep('accepted')}
@@ -358,6 +371,7 @@ export default function RequestPickupScreen() {
               >
                 <Text style={styles.submitBtnText}>Simulate: Recycler accepts →</Text>
               </TouchableOpacity>
+              )}
 
               {/* Cancel Request Button triggers Confirmation Sheet */}
               <TouchableOpacity
@@ -432,6 +446,7 @@ export default function RequestPickupScreen() {
                 We'll tell you as soon as one accepts
               </Text>
 
+              {SHOW_DEMO_TOOLS && (
               <TouchableOpacity
                 style={{
                   backgroundColor: colors.action,
@@ -446,6 +461,7 @@ export default function RequestPickupScreen() {
                   Simulate: Match found →
                 </Text>
               </TouchableOpacity>
+              )}
 
               <TouchableOpacity onPress={() => setStep('form')}>
                 <Text

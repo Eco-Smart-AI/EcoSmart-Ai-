@@ -23,6 +23,7 @@ import { BottomNavBar } from '../../components/common/BottomNavBar';
 import { colors, fonts, shadows } from '@/theme';
 import { MinaFab } from '@/components/common/MinaFab';
 
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 type RequestsDemoMode =
   | '12.1_active'
   | '4.04_completed'
@@ -54,39 +55,41 @@ export default function RequestsScreen() {
       />
 
       {/* Demo Switcher for all 8 Request states in Screens · 12 */}
-      <View style={styles.demoBar}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.demoScroll}
-        >
-          {(
-            [
-              { key: '12.1_active', label: '12.1 Active' },
-              { key: '4.04_completed', label: '4.04 Completed' },
-              { key: '4.04_closed', label: '4.04 Closed' },
-              { key: '6.05_active_empty', label: '6.05 Active Empty' },
-              { key: '6.06_completed_empty', label: '6.06 Completed Empty' },
-              { key: '6.07_closed_empty', label: '6.07 Closed Empty' },
-              { key: '12.3_cancelled', label: '12.3 Recycler Cancelled' },
-              { key: '4.02_time_passed', label: '4.02 Time Passed' },
-            ] as const
-          ).map((item) => {
-            const active = mode === item.key;
-            return (
-              <TouchableOpacity
-                key={item.key}
-                style={[styles.demoPill, active && styles.demoPillActive]}
-                onPress={() => setMode(item.key)}
-              >
-                <Text style={[styles.demoPillText, active && styles.demoPillTextActive]}>
-                  {item.label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
-      </View>
+      {SHOW_DEMO_TOOLS && (
+        <View style={styles.demoBar}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.demoScroll}
+          >
+            {(
+              [
+                { key: '12.1_active', label: '12.1 Active' },
+                { key: '4.04_completed', label: '4.04 Completed' },
+                { key: '4.04_closed', label: '4.04 Closed' },
+                { key: '6.05_active_empty', label: '6.05 Active Empty' },
+                { key: '6.06_completed_empty', label: '6.06 Completed Empty' },
+                { key: '6.07_closed_empty', label: '6.07 Closed Empty' },
+                { key: '12.3_cancelled', label: '12.3 Recycler Cancelled' },
+                { key: '4.02_time_passed', label: '4.02 Time Passed' },
+              ] as const
+            ).map((item) => {
+              const active = mode === item.key;
+              return (
+                <TouchableOpacity
+                  key={item.key}
+                  style={[styles.demoPill, active && styles.demoPillActive]}
+                  onPress={() => setMode(item.key)}
+                >
+                  <Text style={[styles.demoPillText, active && styles.demoPillTextActive]}>
+                    {item.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+        </View>
+      )}
 
       <ScrollView
         style={styles.scrollView}
