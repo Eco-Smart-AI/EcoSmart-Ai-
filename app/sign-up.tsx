@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { PasswordStrength, checkPassword } from '@/components/auth/PasswordStrength';
 import { getPreferredRole } from '@/utils/session';
 import { signInWithGoogle } from '@/utils/auth';
 import {
@@ -52,7 +53,7 @@ export default function SignUpScreen() {
   const isFormValid =
     fullName.trim().length > 0 &&
     phone.trim().length >= 8 &&
-    password.length >= 6 &&
+    (SHOW_DEMO_TOOLS ? password.length >= 6 : checkPassword(password).ok) &&
     password === confirmPassword &&
     agreedToTerms;
 
@@ -62,7 +63,9 @@ export default function SignUpScreen() {
     if (submitting) return;
     if (!fullName.trim()) return showToast('Enter your full name.');
     if (phone.replace(/\D/g, '').length < 10) return showToast('Enter your phone number.');
-    if (password.length < 6) return showToast('Use at least 6 characters for your password.');
+    if (!SHOW_DEMO_TOOLS && !checkPassword(password).ok)
+      return showToast('Use at least 8 characters with letters and numbers.');
+    if (SHOW_DEMO_TOOLS && password.length < 6) return showToast('Use at least 6 characters for your password.');
     if (password !== confirmPassword) return showToast('The two passwords don’t match.');
     if (!agreedToTerms) return showToast('Please agree to the Terms and Privacy Policy.');
 
@@ -225,6 +228,7 @@ export default function SignUpScreen() {
                 )}
               </TouchableOpacity>
             </View>
+            <PasswordStrength password={password} />
           </View>
 
           {/* 5. Confirm password */}
@@ -251,6 +255,18 @@ export default function SignUpScreen() {
                 )}
               </TouchableOpacity>
             </View>
+            {!!confirmPassword && (
+              <Text
+                style={{
+                  fontSize: 12.5,
+                  marginTop: 6,
+                  fontFamily: fonts.interMedium,
+                  color: confirmPassword === password ? colors.action : colors.errorText,
+                }}
+              >
+                {confirmPassword === password ? '✓ Passwords match' : 'Passwords don’t match yet'}
+              </Text>
+            )}
           </View>
 
           {/* Terms and Privacy Checkbox */}

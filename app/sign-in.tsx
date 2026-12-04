@@ -174,7 +174,7 @@ export default function SignInScreen() {
               <User size={18} color={colors.disabled} />
               <TextInput
                 style={styles.textInput}
-                placeholder="0803 000 0000"
+                placeholder="Phone number or email"
                 placeholderTextColor={colors.disabled}
                 value={identifier}
                 onChangeText={(val) => {

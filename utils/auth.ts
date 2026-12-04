@@ -95,7 +95,24 @@ export async function signIn(
     email = phoneLoginId(phone);
   }
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return { ok: false, message: friendlyError(error) };
+  if (error) {
+    if (!id.includes('@')) return { ok: false, message: friendlyError(error) };
+    // Households and recyclers who added an email at sign-up sign in through the server.
+    const viaEmail = await supabase.functions.invoke('signin-email', { body: { email, password } });
+    if (viaEmail.error || !viaEmail.data?.access_token) {
+      let message = 'Wrong email or password. New to EcoSmart? Tap Create account below.';
+      try {
+        const b = await (viaEmail.error as any)?.context?.json?.();
+        if (b?.message) message = b.message;
+      } catch {}
+      return { ok: false, message };
+    }
+    const set = await supabase.auth.setSession({
+      access_token: viaEmail.data.access_token,
+      refresh_token: viaEmail.data.refresh_token,
+    });
+    if (set.error) return { ok: false, message: friendlyError(set.error) };
+  }
   const profile = await fetchMyProfile();
   if (!profile) {
     await supabase.auth.signOut();
