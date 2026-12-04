@@ -18,7 +18,11 @@ export default function AuthCallbackScreen() {
       const code = url.searchParams.get('code');
       if (code) {
         const { error } = await supabase.auth.exchangeCodeForSession(code);
-        if (error) return setProblem('That sign-in link expired. Please try again.');
+        if (error) {
+          // A second tab or tap may already have signed you in.
+          const { data } = await supabase.auth.getSession();
+          if (!data.session) return setProblem('That sign-in didn’t finish. Tap Google once and wait a moment.');
+        }
       }
       const profile = await fetchMyProfile();
       if (!profile) return setProblem('We couldn’t load your account. Please try again.');

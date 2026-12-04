@@ -13,6 +13,27 @@ const json = (body: unknown, status = 200) =>
 
 const IDS = ['pet', 'hdpe', 'sachet', 'cans', 'carton', 'paper', 'glass', 'steel', 'electronics', 'batteries', 'textiles'];
 
+
+/** Ask Gemini; if the main model is busy (429/5xx), try a lighter one once. */
+async function callGemini(key: string, primary: string, payload: unknown): Promise<Response | null> {
+  const models = [primary, Deno.env.get('FALLBACK_MODEL') || 'gemini-3.5-flash-lite'].filter(
+    (m, i, a) => m && a.indexOf(m) === i
+  );
+  let last: Response | null = null;
+  for (const m of models) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify(payload),
+    });
+    if (r.ok) return r;
+    last = r;
+    if (!(r.status === 429 || r.status >= 500)) break;
+    console.error('gemini busy', m, r.status);
+  }
+  return last;
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return json({ error: 'Use POST.' }, 405);
@@ -58,16 +79,12 @@ Reply ONLY as JSON: {"material":"<id or unknown>","confidence":"high|medium|low"
 
   const model = Deno.env.get('SCAN_MODEL') || Deno.env.get('MINA_MODEL') || 'gemini-3.6-flash';
   try {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({
+    const r = await callGemini(key, model, {
         contents: [{ role: 'user', parts: [{ inlineData: { mimeType: body.mime || 'image/jpeg', data: image } }, { text: prompt }] }],
         generationConfig: { temperature: 0.1, maxOutputTokens: 200, responseMimeType: 'application/json' },
-      }),
-    });
-    if (!r.ok) {
-      console.error('gemini', r.status, (await r.text()).slice(0, 300));
+      });
+    if (!r || !r.ok) {
+      if (r) console.error('gemini', r.status, (await r.text()).slice(0, 300));
       return json({ fallback: true, reason: 'ai_error' });
     }
     const out = await r.json();

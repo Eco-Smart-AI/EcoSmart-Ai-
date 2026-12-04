@@ -11,6 +11,27 @@ const CORS = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
+
+/** Ask Gemini; if the main model is busy (429/5xx), try a lighter one once. */
+async function callGemini(key: string, primary: string, payload: unknown): Promise<Response | null> {
+  const models = [primary, Deno.env.get('FALLBACK_MODEL') || 'gemini-3.5-flash-lite'].filter(
+    (m, i, a) => m && a.indexOf(m) === i
+  );
+  let last: Response | null = null;
+  for (const m of models) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify(payload),
+    });
+    if (r.ok) return r;
+    last = r;
+    if (!(r.status === 429 || r.status >= 500)) break;
+    console.error('gemini busy', m, r.status);
+  }
+  return last;
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return json({ error: 'Use POST.' }, 405);
@@ -69,17 +90,13 @@ Never give medical, legal or financial investment advice. Stay on recycling, the
 
   const model = Deno.env.get('MINA_MODEL') || 'gemini-3.6-flash';
   try {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({
+    const r = await callGemini(key, model, {
         systemInstruction: { parts: [{ text: system }] },
         contents: history.map((m) => ({ role: m.role, parts: [{ text: m.text }] })),
         generationConfig: { maxOutputTokens: 400, temperature: 0.4 },
-      }),
-    });
-    if (!r.ok) {
-      console.error('gemini', r.status, (await r.text()).slice(0, 300));
+      });
+    if (!r || !r.ok) {
+      if (r) console.error('gemini', r.status, (await r.text()).slice(0, 300));
       return json({ fallback: true, reason: 'ai_error' });
     }
     const out = await r.json();

@@ -44,7 +44,9 @@ Deno.serve(async (req) => {
       : null;
 
   if (!phone) return json(400, { error: 'invalid_phone', message: 'Enter a valid Nigerian phone number.' });
-  if (password.length < 6) return json(400, { error: 'weak_password', message: 'Use at least 6 characters for your password.' });
+  if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+    return json(400, { error: 'weak_password', message: 'Use at least 8 characters with letters and numbers.' });
+  }
   if (!fullName) return json(400, { error: 'missing_name', message: 'Enter your full name.' });
 
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
@@ -53,6 +55,12 @@ Deno.serve(async (req) => {
 
   // One account per phone number (also covers people who first joined with Google).
   const { data: taken } = await admin.from('profiles').select('id').eq('phone', `+${phone}`).limit(1);
+  if (contactEmail) {
+    const { data: emailTaken } = await admin.from('profiles').select('id').ilike('email', contactEmail).limit(1);
+    if (emailTaken && emailTaken.length) {
+      return json(409, { error: 'email_taken', message: 'This email is already used by another account. Sign in, or leave email empty.' });
+    }
+  }
   if (taken && taken.length) {
     return json(409, { error: 'phone_taken', message: 'This phone number already has an account. Sign in instead, or continue with Google if you joined that way.' });
   }

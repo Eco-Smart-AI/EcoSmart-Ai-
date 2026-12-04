@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { showToast } from '@/utils/toast';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 
@@ -94,7 +95,24 @@ export async function signIn(
     email = phoneLoginId(phone);
   }
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return { ok: false, message: friendlyError(error) };
+  if (error) {
+    if (!id.includes('@')) return { ok: false, message: friendlyError(error) };
+    // Households and recyclers who added an email at sign-up sign in through the server.
+    const viaEmail = await supabase.functions.invoke('signin-email', { body: { email, password } });
+    if (viaEmail.error || !viaEmail.data?.access_token) {
+      let message = 'Wrong email or password. New to EcoSmart? Tap Create account below.';
+      try {
+        const b = await (viaEmail.error as any)?.context?.json?.();
+        if (b?.message) message = b.message;
+      } catch {}
+      return { ok: false, message };
+    }
+    const set = await supabase.auth.setSession({
+      access_token: viaEmail.data.access_token,
+      refresh_token: viaEmail.data.refresh_token,
+    });
+    if (set.error) return { ok: false, message: friendlyError(set.error) };
+  }
   const profile = await fetchMyProfile();
   if (!profile) {
     await supabase.auth.signOut();
@@ -183,12 +201,20 @@ export const firstName = (p: Profile | null) =>
 /* ---------------- Google sign-in ---------------- */
 
 const ROLE_KEY = 'ecosmart_google_role';
+// One Google sign-in at a time: extra taps would replace the saved code and break the sign-in.
+let googleStarting = false;
 
 /** Start "Continue with Google". role = what they picked before (sign-up), if any. */
 export async function signInWithGoogle(
   role?: 'household' | 'recycler'
 ): Promise<{ ok: true } | { ok: false; message: string }> {
   if (typeof window === 'undefined') return { ok: false, message: 'Google sign-in works in the browser.' };
+  if (googleStarting) return { ok: true };
+  googleStarting = true;
+  showToast('Opening Google…');
+  setTimeout(() => {
+    googleStarting = false;
+  }, 8000);
   try {
     if (role) window.localStorage.setItem(ROLE_KEY, role);
     else window.localStorage.removeItem(ROLE_KEY);
@@ -200,7 +226,10 @@ export async function signInWithGoogle(
       queryParams: { prompt: 'select_account' },
     },
   });
-  if (error) return { ok: false, message: 'Google sign-in isn’t available right now. Use your phone number.' };
+  if (error) {
+    googleStarting = false;
+    return { ok: false, message: 'Google sign-in isn’t available right now. Use your phone number.' };
+  }
   return { ok: true };
 }
 
