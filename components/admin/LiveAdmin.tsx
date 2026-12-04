@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Platform, StyleSheet, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { colors, fonts } from '@/theme';
 import { useLive } from '@/utils/pickups';
 import { showToast } from '@/utils/toast';
@@ -53,6 +53,9 @@ export const LIVE_SECTIONS: string[] = [
   'audit_log',
 ];
 
+/** Phones and small tablets: stack panels, drop table headers, wrap row cells. */
+export const useNarrow = () => useWindowDimensions().width < 760;
+
 const naira = (n: number | null | undefined) => (n == null ? '—' : '₦' + Math.round(n).toLocaleString('en-NG'));
 const STATUS: Record<string, string> = {
   pending: 'Waiting',
@@ -93,9 +96,10 @@ function Badge({ status, label }: { status: string; label?: string }) {
 }
 
 function Header({ title, sub, right }: { title: string; sub?: string; right?: React.ReactNode }) {
+  const n = useNarrow();
   return (
-    <View style={st.header}>
-      <View style={{ flex: 1 }}>
+    <View style={[st.header, n && { flexDirection: 'column', alignItems: 'stretch', gap: 12 }]}>
+      <View style={n ? undefined : { flex: 1 }}>
         <Text style={st.title}>{title}</Text>
         {!!sub && <Text style={st.sub}>{sub}</Text>}
       </View>
@@ -150,6 +154,8 @@ function Row({ k, v, strong }: { k: string; v: React.ReactNode; strong?: boolean
 }
 
 function Th({ cols }: { cols: [string, number | 'flex'][] }) {
+  const n = useNarrow();
+  if (n) return null;
   return (
     <View style={st.th}>
       {cols.map(([label, w]) => (
@@ -163,6 +169,7 @@ function Th({ cols }: { cols: [string, number | 'flex'][] }) {
 
 // ---------------------------------------------------------------- Overview
 function Overview({ name, go }: { name: string; go: (s: string) => void }) {
+  const n = useNarrow();
   const c = useLive(fetchCounts, 15000);
   const disputes = useLive(fetchDisputes, 15000);
   const recyclers = useLive(fetchRecyclersToCheck, 15000);
@@ -192,7 +199,7 @@ function Overview({ name, go }: { name: string; go: (s: string) => void }) {
       {c.error && <Text style={st.error}>{c.error}</Text>}
       <View style={st.kpiRow}>
         {kpis.map(([label, value, sub, to]) => (
-          <TouchableOpacity key={label} style={st.kpi} onPress={() => go(to)} activeOpacity={0.85}>
+          <TouchableOpacity key={label} style={[st.kpi, n && { minWidth: 140, padding: 14 }]} onPress={() => go(to)} activeOpacity={0.85}>
             <Text style={st.kpiLabel}>{label}</Text>
             <Text style={st.kpiValue}>{value}</Text>
             <Text style={st.kpiSub}>{sub}</Text>
@@ -210,8 +217,8 @@ function Overview({ name, go }: { name: string; go: (s: string) => void }) {
           <>
             <Th cols={[['Item', 'flex'], ['Who', 220], ['When', 130], ['Status', 110]]} />
             {attention.slice(0, 10).map((a, i) => (
-              <TouchableOpacity key={i} style={st.tr} onPress={() => go(a.to)}>
-                <Text style={[st.td, st.tdStrong, { flex: 1 }]}>{a.item}</Text>
+              <TouchableOpacity key={i} style={[st.tr, n && st.trN]} onPress={() => go(a.to)}>
+                <Text style={[st.td, st.tdStrong, n ? st.full : { flex: 1 }]}>{a.item}</Text>
                 <Text style={[st.td, { width: 220 }]} numberOfLines={1}>{a.who}</Text>
                 <Text style={[st.td, { width: 130 }]}>{when(a.at)}</Text>
                 <View style={{ width: 110 }}><Badge status={a.status} label={a.status === 'disputed' ? 'Frozen' : 'To review'} /></View>
@@ -226,6 +233,7 @@ function Overview({ name, go }: { name: string; go: (s: string) => void }) {
 
 // ---------------------------------------------------------------- Verifications
 function Verifications() {
+  const n = useNarrow();
   const feed = useLive(fetchRecyclersToCheck, 15000);
   const [sel, setSel] = useState<string | null>(null);
   const [note, setNote] = useState('');
@@ -251,8 +259,8 @@ function Verifications() {
       {list.length === 0 && !feed.loading ? (
         <Empty title="No recyclers waiting" text="New recycler sign-ups show here for you to check and approve." />
       ) : (
-        <View style={st.split}>
-          <View style={[st.card, { width: 300 }]}>
+        <View style={[st.split, n && st.splitN]}>
+          <View style={[st.card, { width: n ? '100%' : 300 }]}>
             {list.map((x) => (
               <TouchableOpacity
                 key={x.user_id}
@@ -315,6 +323,7 @@ function Verifications() {
 
 // ---------------------------------------------------------------- Disputes
 function Disputes() {
+  const n = useNarrow();
   const feed = useLive(fetchDisputes, 15000);
   const [sel, setSel] = useState<string | null>(null);
   const [decision, setDecision] = useState<'pay_as_weighed' | 'adjust' | 'cancel'>('adjust');
@@ -345,8 +354,8 @@ function Disputes() {
       {list.length === 0 && !feed.loading ? (
         <Empty title="No disputes" text="When a household or recycler reports a problem with a pickup, it shows here." />
       ) : (
-        <View style={st.split}>
-          <View style={[st.card, { width: 300 }]}>
+        <View style={[st.split, n && st.splitN]}>
+          <View style={[st.card, { width: n ? '100%' : 300 }]}>
             {list.map((x) => (
               <TouchableOpacity key={x.id} style={[st.listItem, d?.id === x.id && st.listItemActive]} onPress={() => setSel(x.id)}>
                 <View style={{ flex: 1 }}>
@@ -437,6 +446,7 @@ function Disputes() {
 
 // ---------------------------------------------------------------- Pickups (lookup)
 function Pickups() {
+  const n = useNarrow();
   const [search, setSearch] = useState('');
   const feed = useLive(() => fetchPickups(search), 15000);
   const [sel, setSel] = useState<string | null>(null);
@@ -463,13 +473,13 @@ function Pickups() {
       {list.length === 0 && !feed.loading ? (
         <Empty title="No pickups yet" text="Requests from households show here as soon as they’re sent." />
       ) : (
-        <View style={st.split}>
+        <View style={[st.split, n && st.splitN]}>
           <View style={[st.card, { flex: 1 }]}>
             <Th cols={[['Request', 100], ['Household', 'flex'], ['Recycler', 180], ['Amount', 100], ['Status', 110]]} />
             {list.map((x) => (
-              <TouchableOpacity key={x.id} style={[st.tr, sel === x.id && st.listItemActive]} onPress={() => setSel(x.id)}>
+              <TouchableOpacity key={x.id} style={[st.tr, n && st.trN, sel === x.id && st.listItemActive]} onPress={() => setSel(x.id)}>
                 <Text style={[st.td, st.tdStrong, { width: 100 }]}>{x.request_code}</Text>
-                <Text style={[st.td, { flex: 1 }]} numberOfLines={1}>{x.household_name}</Text>
+                <Text style={[st.td, n ? st.full : { flex: 1 }]} numberOfLines={1}>{x.household_name}</Text>
                 <Text style={[st.td, { width: 180 }]} numberOfLines={1}>{x.recycler_name}</Text>
                 <Text style={[st.td, { width: 100 }]}>{naira(x.final_payout_naira ?? x.estimated_payout_naira)}</Text>
                 <View style={{ width: 110 }}><Badge status={x.status} /></View>
@@ -477,7 +487,7 @@ function Pickups() {
             ))}
           </View>
           {p && (
-            <View style={[st.card, { width: 340, padding: 20 }]}>
+            <View style={[st.card, { width: n ? '100%' : 340, padding: 20 }]}>
               <Text style={st.cardTitle}>Pickup · {p.request_code}</Text>
               <Text style={[st.sub, { marginBottom: 10 }]}>Sent {when(p.created_at)}</Text>
               <Row k="Status" v={<Badge status={p.status} />} />
@@ -501,6 +511,7 @@ function Pickups() {
 
 // ---------------------------------------------------------------- Users
 function Users() {
+  const n = useNarrow();
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<'all' | 'household' | 'recycler' | 'suspended'>('all');
   const feed = useLive(() => fetchUsers(search), 15000);
@@ -576,7 +587,7 @@ function Users() {
             return (
               <TouchableOpacity
                 key={r.id}
-                style={st.tr}
+                style={[st.tr, n && st.trN]}
                 onPress={() => {
                   if (match) {
                     setFilter('all');
@@ -585,22 +596,22 @@ function Users() {
                 }}
               >
                 <Text style={[st.td, st.tdStrong, { width: 170 }]}>{r.phone.replace('+234', '0')}</Text>
-                <Text style={[st.td, { flex: 1 }]} numberOfLines={1}>{match?.full_name || 'Open account'}</Text>
+                <Text style={[st.td, n ? st.full : { flex: 1 }]} numberOfLines={1}>{match?.full_name || 'Open account'}</Text>
                 <Text style={[st.td, { width: 140 }]}>{when(r.created_at)}</Text>
               </TouchableOpacity>
             );
           })}
         </View>
       )}
-      <View style={st.split}>
+      <View style={[st.split, n && st.splitN]}>
         <View style={[st.card, { flex: 1 }]}>
           <Th cols={[['Name', 'flex'], ['Type', 110], ['Phone', 160], ['Joined', 120], ['Status', 110]]} />
           {list.length === 0 ? (
             <Text style={[st.sub, { padding: 20 }]}>No accounts here yet.</Text>
           ) : (
             list.map((x) => (
-              <TouchableOpacity key={x.id} style={[st.tr, sel === x.id && st.listItemActive]} onPress={() => setSel(x.id)}>
-                <Text style={[st.td, st.tdStrong, { flex: 1 }]} numberOfLines={1}>{x.full_name || '—'}</Text>
+              <TouchableOpacity key={x.id} style={[st.tr, n && st.trN, sel === x.id && st.listItemActive]} onPress={() => setSel(x.id)}>
+                <Text style={[st.td, st.tdStrong, n ? st.full : { flex: 1 }]} numberOfLines={1}>{x.full_name || '—'}</Text>
                 <Text style={[st.td, { width: 110, textTransform: 'capitalize' }]}>{x.role}</Text>
                 <Text style={[st.td, { width: 160 }]}>{x.phone || x.email || '—'}</Text>
                 <Text style={[st.td, { width: 120 }]}>{new Date(x.created_at).toLocaleDateString('en-NG', { day: 'numeric', month: 'short' })}</Text>
@@ -610,7 +621,7 @@ function Users() {
           )}
         </View>
         {u && (
-          <View style={[st.card, { width: 340, padding: 20, gap: 12 }]}>
+          <View style={[st.card, { width: n ? '100%' : 340, padding: 20, gap: 12 }]}>
             <View>
               <Text style={st.cardTitle}>{u.full_name || '—'}</Text>
               <Text style={[st.sub, { textTransform: 'capitalize' }]}>{u.role} · joined {when(u.created_at)}</Text>
@@ -669,6 +680,7 @@ function Users() {
 
 // ---------------------------------------------------------------- Market rates
 function Rates() {
+  const n = useNarrow();
   const feed = useLive(fetchRates, 30000);
   const [sel, setSel] = useState<string | null>(null);
   const [min, setMin] = useState('');
@@ -694,12 +706,12 @@ function Rates() {
     <View style={st.page}>
       <Header title="Market rates" sub="Guide prices households see. Each recycler still sets their own price." />
       {feed.error && <Text style={st.error}>{feed.error}</Text>}
-      <View style={st.split}>
+      <View style={[st.split, n && st.splitN]}>
         <View style={[st.card, { flex: 1 }]}>
           <Th cols={[['Material', 'flex'], ['Guide range', 160], ['Average', 110], ['Changed', 140]]} />
           {list.map((x) => (
-            <TouchableOpacity key={x.bucket_id} style={[st.tr, sel === x.bucket_id && st.listItemActive]} onPress={() => pick(x)}>
-              <View style={{ flex: 1 }}>
+            <TouchableOpacity key={x.bucket_id} style={[st.tr, n && st.trN, sel === x.bucket_id && st.listItemActive]} onPress={() => pick(x)}>
+              <View style={n ? st.full : { flex: 1 }}>
                 <Text style={[st.td, st.tdStrong]}>{x.material_name}</Text>
                 <Text style={st.small} numberOfLines={1}>{x.local_examples}</Text>
               </View>
@@ -710,7 +722,7 @@ function Rates() {
           ))}
         </View>
         {r ? (
-          <View style={[st.card, { width: 340, padding: 20, gap: 12 }]}>
+          <View style={[st.card, { width: n ? '100%' : 340, padding: 20, gap: 12 }]}>
             <Text style={st.cardTitle}>Edit · {r.material_name}</Text>
             <View style={st.btnRow}>
               <View style={{ flex: 1 }}>
@@ -730,7 +742,7 @@ function Rates() {
             <Btn label={busy ? 'Saving…' : 'Save new range'} onPress={save} disabled={busy} />
           </View>
         ) : (
-          <View style={[st.card, { width: 340, padding: 20 }]}>
+          <View style={[st.card, { width: n ? '100%' : 340, padding: 20 }]}>
             <Text style={st.sub}>Pick a material to change its guide range.</Text>
           </View>
         )}
@@ -741,6 +753,7 @@ function Rates() {
 
 // ---------------------------------------------------------------- Payments (cash-outs)
 function Payments() {
+  const n = useNarrow();
   const feed = useLive(fetchCashouts, 15000);
   const [sel, setSel] = useState<string | null>(null);
   const [note, setNote] = useState('');
@@ -767,15 +780,15 @@ function Payments() {
         sub={`Cash-outs to bank accounts · ${waiting.length} waiting. Test mode: marking paid sends no real money.`}
       />
       {feed.error && <Text style={st.error}>{feed.error}</Text>}
-      <View style={st.split}>
+      <View style={[st.split, n && st.splitN]}>
         <View style={[st.card, { flex: 1 }]}>
           <Th cols={[['Person', 'flex'], ['Amount', 110], ['Bank', 170], ['Status', 110], ['Asked', 130]]} />
           {list.length === 0 ? (
             <Text style={[st.sub, { padding: 16 }]}>No cash-outs yet.</Text>
           ) : (
             list.map((x) => (
-              <TouchableOpacity key={x.id} style={[st.tr, sel === x.id && st.listItemActive]} onPress={() => setSel(x.id)}>
-                <View style={{ flex: 1 }}>
+              <TouchableOpacity key={x.id} style={[st.tr, n && st.trN, sel === x.id && st.listItemActive]} onPress={() => setSel(x.id)}>
+                <View style={n ? st.full : { flex: 1 }}>
                   <Text style={[st.td, st.tdStrong]}>{x.name}</Text>
                   <Text style={st.small}>{x.role}{x.is_test ? ' · test' : ''}</Text>
                 </View>
@@ -795,7 +808,7 @@ function Payments() {
           )}
         </View>
         {c ? (
-          <View style={[st.card, { width: 340, padding: 20, gap: 10 }]}>
+          <View style={[st.card, { width: n ? '100%' : 340, padding: 20, gap: 10 }]}>
             <Text style={st.cardTitle}>Cash-out · {naira(c.amount_naira)}</Text>
             <Row k="Person" v={`${c.name} (${c.role})`} />
             <Row k="Phone" v={c.phone || '—'} />
@@ -827,7 +840,7 @@ function Payments() {
             )}
           </View>
         ) : (
-          <View style={[st.card, { width: 340, padding: 20 }]}>
+          <View style={[st.card, { width: n ? '100%' : 340, padding: 20 }]}>
             <Text style={st.sub}>Pick a cash-out to see the bank details and decide.</Text>
           </View>
         )}
@@ -838,6 +851,7 @@ function Payments() {
 
 // ---------------------------------------------------------------- Audit log
 function Audit() {
+  const n = useNarrow();
   const feed = useLive(fetchAudit, 20000);
   const list = feed.data || [];
   const detail = (d: Record<string, any>) =>
@@ -854,10 +868,10 @@ function Audit() {
           <Text style={[st.sub, { padding: 20 }]}>No admin actions yet.</Text>
         ) : (
           list.map((a) => (
-            <View key={a.id} style={st.tr}>
+            <View key={a.id} style={[st.tr, n && st.trN]}>
               <Text style={[st.td, { width: 150 }]}>{when(a.created_at)}</Text>
               <Text style={[st.td, { width: 140 }]} numberOfLines={1}>{a.actor_name}</Text>
-              <Text style={[st.td, st.tdStrong, { flex: 1 }]} numberOfLines={1}>{a.action}</Text>
+              <Text style={[st.td, st.tdStrong, n ? st.full : { flex: 1 }]} numberOfLines={1}>{a.action}</Text>
               <Text style={[st.td, { width: 160 }]} numberOfLines={1}>{a.target_type} {a.target_type === 'pickup' ? a.target_id : ''}</Text>
               <Text style={[st.td, { width: 260 }]} numberOfLines={1}>{detail(a.details || {})}</Text>
             </View>
@@ -951,6 +965,9 @@ const st = StyleSheet.create({
   },
   cardTitle: { fontFamily: fonts.interSemiBold, fontSize: 16, lineHeight: 22, color: colors.ink },
   split: { flexDirection: 'row', gap: 16, alignItems: 'flex-start' },
+  splitN: { flexDirection: 'column', alignItems: 'stretch' },
+  trN: { flexWrap: 'wrap', columnGap: 14, rowGap: 4, paddingHorizontal: 14, paddingVertical: 12, alignItems: 'flex-start' },
+  full: { width: '100%' },
   th: {
     flexDirection: 'row',
     alignItems: 'center',
