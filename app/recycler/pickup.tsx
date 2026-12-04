@@ -335,7 +335,7 @@ export default function RecyclerPickupScreen() {
               <View style={styles.p01Footnote}>
                 <Info size={16} color={colors.inkMuted} />
                 <Text style={[styles.p01Muted, { flex: 1 }]}>
-                  {live ? 'You pay for the real weight, up to this amount.' : 'You pay for the real weight. Unused money comes back to you.'}
+                  {live ? 'This estimate is held from your wallet when you accept. You pay for the real weight; unused money comes back to you.' : 'You pay for the real weight. Unused money comes back to you.'}
                 </Text>
               </View>
             </View>
@@ -717,9 +717,9 @@ export default function RecyclerPickupScreen() {
                   <Text style={styles.guideNumText}>4</Text>
                 </View>
                 <View style={{ flex: 1, marginLeft: 12 }}>
-                  <Text style={styles.guideItemTitle}>{live ? `Pay ${hhFirst}` : `Enter ${hhFirst}'s code`}</Text>
+                  <Text style={styles.guideItemTitle}>{live ? `${hhFirst} accepts` : `Enter ${hhFirst}'s code`}</Text>
                   <Text style={styles.guideItemSub}>
-                    {live ? 'Cash or transfer, then take the waste' : 'This pays him. Then take the bottles.'}
+                    {live ? 'They tap Accept and the held money pays them. Then take the waste.' : 'This pays him. Then take the bottles.'}
                   </Text>
                 </View>
                 <View style={styles.guideRoleBadge}>
@@ -883,7 +883,7 @@ export default function RecyclerPickupScreen() {
             <Text style={styles.checkingTitle}>{hhFirst} is checking the amount</Text>
             <Text style={styles.checkingSub}>
               {live
-                ? `They see ₦${shownFinal.toLocaleString('en-NG')} on their phone. Ask them to tap Accept, then pay them.`
+                ? `They see ₦${shownFinal.toLocaleString('en-NG')} on their phone. When they tap Accept, the held money goes to their wallet.`
                 : `He sees your scale photo and ₦${finalAmount} on his phone. Ask him to tap Accept.`}
             </Text>
 

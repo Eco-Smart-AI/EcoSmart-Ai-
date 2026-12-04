@@ -17,7 +17,10 @@ import {
   setUserStatus,
   resetUserPassword,
   fetchResetRequests,
+  fetchCashouts,
+  decideCashout,
   when,
+  type AdminCashout,
   type AdminDispute,
   type AdminPickup,
   type AdminUser,
@@ -36,6 +39,7 @@ export type LiveSection =
   | 'pickup_detail'
   | 'users'
   | 'market_rates'
+  | 'payments'
   | 'audit_log';
 
 export const LIVE_SECTIONS: string[] = [
@@ -45,6 +49,7 @@ export const LIVE_SECTIONS: string[] = [
   'pickup_detail',
   'users',
   'market_rates',
+  'payments',
   'audit_log',
 ];
 
@@ -734,6 +739,103 @@ function Rates() {
   );
 }
 
+// ---------------------------------------------------------------- Payments (cash-outs)
+function Payments() {
+  const feed = useLive(fetchCashouts, 15000);
+  const [sel, setSel] = useState<string | null>(null);
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const list = feed.data || [];
+  const c: AdminCashout | undefined = list.find((x) => x.id === sel);
+  const waiting = list.filter((x) => x.status === 'pending');
+  const decide = async (paid: boolean) => {
+    if (!c) return;
+    if (!paid && !note.trim()) return showToast('Add a reason the user will see.');
+    setBusy(true);
+    const r = await decideCashout(c.id, paid, note.trim());
+    setBusy(false);
+    if (!r.ok) return showToast(r.message);
+    showToast(paid ? 'Marked as paid.' : 'Failed. The money is back in their wallet.');
+    setNote('');
+    setSel(null);
+    feed.refresh();
+  };
+  return (
+    <View style={st.page}>
+      <Header
+        title="Payments"
+        sub={`Cash-outs to bank accounts · ${waiting.length} waiting. Test mode: marking paid sends no real money.`}
+      />
+      {feed.error && <Text style={st.error}>{feed.error}</Text>}
+      <View style={st.split}>
+        <View style={[st.card, { flex: 1 }]}>
+          <Th cols={[['Person', 'flex'], ['Amount', 110], ['Bank', 170], ['Status', 110], ['Asked', 130]]} />
+          {list.length === 0 ? (
+            <Text style={[st.sub, { padding: 16 }]}>No cash-outs yet.</Text>
+          ) : (
+            list.map((x) => (
+              <TouchableOpacity key={x.id} style={[st.tr, sel === x.id && st.listItemActive]} onPress={() => setSel(x.id)}>
+                <View style={{ flex: 1 }}>
+                  <Text style={[st.td, st.tdStrong]}>{x.name}</Text>
+                  <Text style={st.small}>{x.role}{x.is_test ? ' · test' : ''}</Text>
+                </View>
+                <Text style={[st.td, { width: 110 }]}>{naira(x.amount_naira)}</Text>
+                <Text style={[st.td, { width: 170 }]} numberOfLines={1}>
+                  {x.bank_name ? `${x.bank_name} ····${(x.account_number || '').slice(-4)}` : '—'}
+                </Text>
+                <View style={{ width: 110 }}>
+                  <Badge
+                    status={x.status === 'completed' ? 'completed' : x.status === 'failed' ? 'cancelled' : 'pending'}
+                    label={x.status === 'completed' ? 'Paid' : x.status === 'failed' ? 'Failed' : 'Waiting'}
+                  />
+                </View>
+                <Text style={[st.td, { width: 130 }]}>{when(x.created_at)}</Text>
+              </TouchableOpacity>
+            ))
+          )}
+        </View>
+        {c ? (
+          <View style={[st.card, { width: 340, padding: 20, gap: 10 }]}>
+            <Text style={st.cardTitle}>Cash-out · {naira(c.amount_naira)}</Text>
+            <Row k="Person" v={`${c.name} (${c.role})`} />
+            <Row k="Phone" v={c.phone || '—'} />
+            <Row k="Bank" v={c.bank_name || '—'} />
+            <Row k="Account" v={c.account_number || '—'} strong />
+            <Row k="Name on account" v={c.account_name || '—'} />
+            <Row k="Asked" v={when(c.created_at)} />
+            {c.status === 'pending' ? (
+              <>
+                <View style={st.notice}>
+                  <Text style={st.small}>
+                    {c.is_test
+                      ? 'Test mode: “Mark paid” only updates the app. No real transfer is made.'
+                      : 'Send the transfer first, then mark it paid with the transfer reference.'}
+                  </Text>
+                </View>
+                <Text style={st.label}>{c.is_test ? 'Note (optional to pay, needed to fail)' : 'Transfer reference or reason'}</Text>
+                <TextInput style={st.input} value={note} onChangeText={setNote} placeholder="e.g. Wrong account name" />
+                <View style={st.btnRow}>
+                  <Btn label="Fail · return money" kind="danger" onPress={() => decide(false)} disabled={busy} />
+                  <Btn label={busy ? 'Saving…' : 'Mark paid'} onPress={() => decide(true)} disabled={busy} />
+                </View>
+              </>
+            ) : (
+              <Text style={st.sub}>
+                {c.status === 'completed' ? 'Paid' : `Failed · ${c.failure_reason || ''}`}
+                {c.decided_at ? ` · ${when(c.decided_at)}` : ''}
+              </Text>
+            )}
+          </View>
+        ) : (
+          <View style={[st.card, { width: 340, padding: 20 }]}>
+            <Text style={st.sub}>Pick a cash-out to see the bank details and decide.</Text>
+          </View>
+        )}
+      </View>
+    </View>
+  );
+}
+
 // ---------------------------------------------------------------- Audit log
 function Audit() {
   const feed = useLive(fetchAudit, 20000);
@@ -770,7 +872,6 @@ function Audit() {
 export function NotConnected({ title }: { title: string }) {
   const why: Record<string, string> = {
     Approvals: 'Second-admin approvals are for big money decisions. They come with wallets and payouts.',
-    Payments: 'Payments show once wallets are connected to a payment provider (Paystack or Flutterwave).',
     'Failed payout': 'Failed payouts show once cash-outs go through a payment provider.',
     Support: 'The support inbox needs its own chat setup. Until then, households and recyclers reach you by phone.',
     Reports: 'Private reports from users need their own form and table. Disputes about pickups are already live.',
@@ -806,6 +907,8 @@ export default function LiveAdmin({
       return <Users />;
     case 'market_rates':
       return <Rates />;
+    case 'payments':
+      return <Payments />;
     case 'audit_log':
       return <Audit />;
   }

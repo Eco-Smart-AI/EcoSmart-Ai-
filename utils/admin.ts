@@ -324,3 +324,59 @@ export const when = (iso: string) => {
   const time = d.toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit' });
   return sameDay ? `Today, ${time}` : `${d.toLocaleDateString('en-NG', { day: 'numeric', month: 'short' })}, ${time}`;
 };
+
+// ---------------------------------------------------------------- Payments (cash-outs)
+export interface AdminCashout {
+  id: string;
+  user_id: string;
+  amount_naira: number;
+  status: 'pending' | 'completed' | 'failed';
+  is_test: boolean;
+  note: string | null;
+  failure_reason: string | null;
+  created_at: string;
+  decided_at: string | null;
+  name: string;
+  role: string;
+  phone: string | null;
+  bank_name: string | null;
+  account_number: string | null;
+  account_name: string | null;
+}
+
+export async function fetchCashouts(): Promise<Result<AdminCashout[]>> {
+  const { data, error } = await supabase
+    .from('wallet_transactions')
+    .select('id, user_id, amount_naira, status, is_test, note, failure_reason, created_at, decided_at')
+    .eq('tx_type', 'cashout')
+    .order('created_at', { ascending: false })
+    .limit(100);
+  if (error) return fail(error);
+  const ids = (data || []).map((t: any) => t.user_id);
+  const [n, w] = await Promise.all([
+    names(ids),
+    ids.length
+      ? supabase.from('wallets').select('user_id, bank_name, account_number, account_name').in('user_id', Array.from(new Set(ids)))
+      : Promise.resolve({ data: [] as any[] }),
+  ]);
+  const banks: Record<string, any> = {};
+  ((w as any).data || []).forEach((b: any) => (banks[b.user_id] = b));
+  return {
+    ok: true,
+    data: (data || []).map((t: any) => ({
+      ...t,
+      name: n[t.user_id]?.full_name || 'User',
+      role: n[t.user_id]?.role || '',
+      phone: n[t.user_id]?.phone || null,
+      bank_name: banks[t.user_id]?.bank_name || null,
+      account_number: banks[t.user_id]?.account_number || null,
+      account_name: banks[t.user_id]?.account_name || null,
+    })),
+  };
+}
+
+export async function decideCashout(id: string, paid: boolean, note?: string): Promise<Result<true>> {
+  const { error } = await supabase.rpc('decide_cashout', { p_tx: id, p_paid: paid, p_note: note || null });
+  if (error) return fail(error);
+  return { ok: true, data: true };
+}

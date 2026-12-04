@@ -14,7 +14,8 @@ export default function PrivacyScreen() {
             'Account: your name, phone number, password (stored scrambled, we can’t read it), and your email if you add it or sign in with Google.',
             'Pickups: what you recycle, rough and weighed amounts, prices, your area and pickup address, times, chats with your recycler, reviews and reports.',
             'Recyclers only: business details, NIN, a selfie, licence or CAC documents and a payout account, used to verify you. Households never see these.',
-            'Scan and Mina: photos you take with Scan and questions you ask Mina.',
+            'Wallet: your balance, money held for pickups, payments, cash-outs and the bank account you add to cash out.',
+            'Scan and Mina: photos you take with Scan, what Scan said and what you picked, and questions you ask Mina.',
           ],
         },
         {
@@ -37,7 +38,7 @@ export default function PrivacyScreen() {
           h: 'Service providers',
           p: [
             'Supabase hosts our database, files and sign-in (servers in the EU). Render hosts the website.',
-            'Google provides “Sign in with Google”, and Google Gemini identifies waste in Scan photos and answers Mina’s questions. Photos and questions are sent to Google for that answer; EcoSmart does not keep Scan photos. On Google’s free tier, Google may use this content to improve its products, so please don’t include personal details in photos or questions.',
+            'Google provides “Sign in with Google”, and Google Gemini identifies waste in Scan photos and answers Mina’s questions. Photos and questions are sent to Google for that answer. EcoSmart keeps your Scan photos and the result in private storage (only you and EcoSmart staff can see them) to check and improve Scan’s accuracy; you can ask us to delete them. On Google’s free tier, Google may use this content to improve its products, so please don’t include personal details in photos or questions.',
           ],
         },
         {

@@ -1,6 +1,7 @@
 // Scan: recognise the waste in one photo (Google Gemini) and suggest material + rough weight.
 // Needs the GEMINI_API_KEY secret (same key as Mina). Without it, the app falls back to "pick from a list".
-// The photo is sent to Google for this one answer and not stored by EcoSmart.
+// Each scan is saved to waste_scans (with the photo in the private scan-photos bucket) so EcoSmart
+// can see where Scan is right or wrong and later train its own model. Saving never blocks the answer.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const CORS = {
@@ -32,6 +33,48 @@ async function callGemini(key: string, primary: string, payload: unknown): Promi
     console.error('gemini busy', m, r.status);
   }
   return last;
+}
+
+/** Save the photo + Gemini's answer. Returns the scan id, or null if saving failed. */
+async function saveScan(
+  supa: any,
+  userId: string,
+  image: string,
+  mime: string,
+  model: string,
+  r: { material: string; confidence: string; kg: number; count: number; label: string }
+): Promise<string | null> {
+  try {
+    const ext = mime.includes('png') ? 'png' : mime.includes('webp') ? 'webp' : 'jpg';
+    const path = `${userId}/${crypto.randomUUID()}.${ext}`;
+    const bytes = Uint8Array.from(atob(image), (c) => c.charCodeAt(0));
+    const up = await supa.storage.from('scan-photos').upload(path, bytes, { contentType: mime, upsert: false });
+    if (up.error) console.error('scan photo', up.error.message);
+    const { data, error } = await supa
+      .from('waste_scans')
+      .insert({
+        user_id: userId,
+        image_url: up.error ? null : `scan-photos/${path}`,
+        primary_bucket_id: r.material === 'unknown' ? null : r.material,
+        detections: [{ source: 'gemini', ...r }],
+        total_items: r.count,
+        estimated_weight_kg: r.kg,
+        capture_source: 'camera',
+        ai_confidence: r.confidence,
+        ai_label: r.label,
+        ai_model: model,
+      })
+      .select('id')
+      .single();
+    if (error) {
+      console.error('save scan', error.message);
+      return null;
+    }
+    return data.id as string;
+  } catch (e) {
+    console.error('save scan', String(e));
+    return null;
+  }
 }
 
 Deno.serve(async (req) => {
@@ -94,14 +137,16 @@ Reply ONLY as JSON: {"material":"<id or unknown>","confidence":"high|medium|low"
     if (!res) return json({ fallback: true, reason: 'empty' });
     const material = IDS.includes(res.material) ? res.material : 'unknown';
     const kg = Math.min(500, Math.max(0, Math.round((Number(res.kg) || 0) * 10) / 10));
-    return json({
+    const answer = {
       material,
       confidence: ['high', 'medium', 'low'].includes(res.confidence) ? res.confidence : 'low',
       kg,
       count: Math.max(0, Math.round(Number(res.count) || 0)),
       label: String(res.label || '').slice(0, 60),
-      tip: String(res.tip || '').slice(0, 120),
-    });
+    };
+    const mime = ['image/png', 'image/webp'].includes(body.mime || '') ? body.mime! : 'image/jpeg';
+    const scan_id = await saveScan(supa, u.user.id, image, mime, model, answer);
+    return json({ ...answer, tip: String(res.tip || '').slice(0, 120), scan_id });
   } catch (e) {
     console.error('scan', String(e));
     return json({ fallback: true, reason: 'ai_error' });

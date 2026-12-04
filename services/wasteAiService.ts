@@ -106,23 +106,8 @@ export async function submitCustomNigerianLabel(payload: {
   itemCount: number;
   imageFilename?: string;
 }) {
-  try {
-    const res = await fetch(`${PYTHONANYWHERE_API_BASE}/api/scan/custom-label`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        custom_name: payload.customName,
-        bucket_id: payload.bucketId,
-        item_count: payload.itemCount,
-        image_filename: payload.imageFilename || '',
-      }),
-    });
-    if (res.ok) {
-      return await res.json();
-    }
-  } catch {
-    // Offline or backend not yet started — return local active-learning confirmation
-  }
+  // Demo only: the old PythonAnywhere server is retired (Scan now runs on Gemini), so nothing is sent.
+  void payload.bucketId;
   return {
     success: true,
     learned_custom_name: payload.customName,
