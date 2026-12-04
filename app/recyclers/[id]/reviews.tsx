@@ -18,7 +18,65 @@ import { Recycler } from '../../../types/recycler';
 import { colors, fonts, shadows } from '@/theme';
 
 import { SHOW_DEMO_TOOLS } from '@/utils/demo';
+import { useLive } from '@/utils/pickups';
+import { fetchRecycler, fetchRecyclerReviews } from '@/utils/recyclers';
+import { when } from '@/utils/admin';
+import { Card, Empty, Note, ui } from '@/components/live/ui';
+
+/** Real reviews left by households after completed pickups. */
+function RecyclerReviewsLive() {
+  const params = useLocalSearchParams();
+  const id = String(params.id || '');
+  const reviews = useLive(() => fetchRecyclerReviews(id), 60000, !!id);
+  const info = useLive(() => fetchRecycler(id), 120000, !!id);
+  const list = reviews.data || [];
+  const avg = list.length ? list.reduce((n, r) => n + Number(r.rating || 0), 0) / list.length : 0;
+  const name = info.data?.business_name || 'This recycler';
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <AppHeader showBack title="Reviews" />
+      <ScrollView contentContainerStyle={ui.scroll}>
+        <Text style={liveStyles.name}>{name}</Text>
+        {list.length > 0 && (
+          <View style={liveStyles.summary}>
+            <Star size={18} color="#E8A317" fill="#E8A317" />
+            <Text style={liveStyles.avg}>{avg.toFixed(1)}</Text>
+            <Text style={liveStyles.count}>· {list.length} review{list.length === 1 ? '' : 's'} from completed pickups</Text>
+          </View>
+        )}
+        {reviews.error && <Note>{reviews.error}</Note>}
+        {list.length === 0 ? (
+          <Card>
+            <Empty
+              title="No reviews yet"
+              text="Households can review a recycler after a completed pickup. Be the first."
+            />
+          </Card>
+        ) : (
+          <Card>
+            {list.map((r, i) => (
+              <View key={i} style={[liveStyles.item, i === list.length - 1 && { borderBottomWidth: 0 }]}>
+                <View style={liveStyles.row}>
+                  <Text style={liveStyles.author}>{r.author || 'Household'}</Text>
+                  <Text style={liveStyles.stars}>{'★'.repeat(Math.round(r.rating))}{'☆'.repeat(5 - Math.round(r.rating))}</Text>
+                </View>
+                {!!r.comment && <Text style={liveStyles.comment}>{r.comment}</Text>}
+                <Text style={liveStyles.date}>{when(r.created_at)}</Text>
+              </View>
+            ))}
+          </Card>
+        )}
+      </ScrollView>
+      <BottomNavBar activeTab="home" />
+    </SafeAreaView>
+  );
+}
+
 export default function RecyclerReviewsScreen() {
+  return SHOW_DEMO_TOOLS ? <RecyclerReviewsDemo /> : <RecyclerReviewsLive />;
+}
+
+function RecyclerReviewsDemo() {
   const router = useRouter();
   const params = useLocalSearchParams();
   const recyclerId = (params.id as string) || 'kubwa-green-hub';
@@ -506,4 +564,17 @@ const styles = StyleSheet.create({
     color: colors.ink,
     lineHeight: 16,
   },
+});
+
+const liveStyles = StyleSheet.create({
+  name: { fontFamily: fonts.interSemiBold, fontSize: 18, color: colors.ink, marginBottom: 6 },
+  summary: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 12 },
+  avg: { fontFamily: fonts.interSemiBold, fontSize: 16, color: colors.ink },
+  count: { fontFamily: fonts.interRegular, fontSize: 14, color: colors.inkMuted },
+  item: { paddingVertical: 12, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: colors.border, gap: 4 },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  author: { fontFamily: fonts.interSemiBold, fontSize: 14, color: colors.ink },
+  stars: { fontSize: 14, color: '#E8A317' },
+  comment: { fontFamily: fonts.interRegular, fontSize: 14, color: colors.ink, lineHeight: 20 },
+  date: { fontFamily: fonts.interRegular, fontSize: 12, color: colors.inkMuted },
 });
