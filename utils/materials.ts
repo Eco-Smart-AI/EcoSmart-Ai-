@@ -131,3 +131,29 @@ export function setSelection(patch: Partial<Selection>): Selection {
   }
   return next;
 }
+
+/**
+ * Rough weight of one everyday item, so people can picture "3 kg" (e.g. ≈ 120 water bottles).
+ * Guides only; the recycler's scale decides. Materials that vary too much (scrap metal,
+ * electronics) have none.
+ */
+const ITEM_GUIDE: Record<string, { kg: number; one: string; many: string }> = {
+  pet: { kg: 0.025, one: 'plastic bottle (50cl–1L)', many: 'plastic bottles (50cl–1L)' },
+  hdpe: { kg: 0.15, one: 'detergent bottle or small jerrycan', many: 'detergent bottles or small jerrycans' },
+  sachet: { kg: 0.003, one: 'pure water sachet', many: 'pure water sachets' },
+  cans: { kg: 0.015, one: 'drink can', many: 'drink cans' },
+  carton: { kg: 0.25, one: 'Indomie-size carton', many: 'Indomie-size cartons' },
+  paper: { kg: 0.15, one: 'newspaper', many: 'newspapers' },
+  glass: { kg: 0.35, one: 'glass bottle', many: 'glass bottles' },
+  batteries: { kg: 0.025, one: 'AA battery', many: 'AA batteries' },
+  textiles: { kg: 0.25, one: 'shirt or trouser', many: 'shirts or trousers' },
+};
+
+/** "about 120 plastic bottles (50cl–1L)" for this weight, or null if there's no good guide. */
+export function itemsForKg(materialId: string, kg: number): string | null {
+  const g = ITEM_GUIDE[materialId];
+  if (!g || !(kg > 0)) return null;
+  const raw = kg / g.kg;
+  const n = raw >= 100 ? Math.round(raw / 10) * 10 : raw >= 20 ? Math.round(raw / 5) * 5 : Math.max(1, Math.round(raw));
+  return `about ${n.toLocaleString('en-NG')} ${n === 1 ? g.one : g.many}`;
+}

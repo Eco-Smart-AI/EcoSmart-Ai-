@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { Check, Minus, Plus } from 'lucide-react-native';
 import { colors, fonts } from '@/theme';
-import { MATERIALS, useMarketRates } from '@/utils/materials';
+import { MATERIALS, useMarketRates, itemsForKg } from '@/utils/materials';
 
 interface Props {
   visible: boolean;
@@ -101,6 +101,7 @@ export const MaterialPickerSheet: React.FC<Props> = ({
             </TouchableOpacity>
           </View>
           <Text style={styles.hint}>
+            {kgNum > 0 && itemsForKg(picked, kgNum) ? `${kgNum} kg is ${itemsForKg(picked, kgNum)}.\n` : ''}
             {'A guess is fine — the recycler weighs it in front of you.'}
             {r ? `\nMarket price: ₦${r.min}–₦${r.max} per kg.` : ''}
           </Text>
