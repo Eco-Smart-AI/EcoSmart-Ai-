@@ -19,11 +19,24 @@ async function callGemini(key: string, primary: string, payload: unknown): Promi
   );
   let last: Response | null = null;
   for (const m of models) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+    // Keep thinking low so short answers come back fast and aren't cut off; drop it if a model refuses.
+    const withThinking = JSON.parse(JSON.stringify(payload));
+    withThinking.generationConfig = { ...(withThinking.generationConfig || {}), thinkingConfig: { thinkingLevel: 'low' } };
+    let r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify(payload),
-    });
+      body: JSON.stringify(withThinking),
+      signal: AbortSignal.timeout(25_000),
+    }).catch((e) => new Response(String(e), { status: 504 }));
+    if (r.status === 400) {
+      console.error('gemini thinking refused', m, (await r.text()).slice(0, 200));
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(25_000),
+      }).catch((e) => new Response(String(e), { status: 504 }));
+    }
     if (r.ok) return r;
     last = r;
     if (!(r.status === 429 || r.status >= 500)) break;
@@ -94,14 +107,14 @@ Never give medical, legal or financial investment advice. Stay on recycling, the
     const r = await callGemini(key, model, {
         systemInstruction: { parts: [{ text: system }] },
         contents: history.map((m) => ({ role: m.role, parts: [{ text: m.text }] })),
-        generationConfig: { maxOutputTokens: 400, temperature: 0.4 },
+        generationConfig: { maxOutputTokens: 1024, temperature: 0.4 },
       });
     if (!r || !r.ok) {
       if (r) console.error('gemini', r.status, (await r.text()).slice(0, 300));
       return json({ fallback: true, reason: 'ai_error' });
     }
     const out = await r.json();
-    const text = (out?.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || '').join('').trim();
+    const text = (out?.candidates?.[0]?.content?.parts || []).filter((p: any) => !p.thought).map((p: any) => p.text || '').join('').trim();
     if (!text) return json({ fallback: true, reason: 'empty' });
     return json({ reply: text });
   } catch (e) {

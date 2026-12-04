@@ -61,9 +61,14 @@ async function recognise(
 ): Promise<{ r: ScanResult | null; scanId: string | null; note?: string }> {
   try {
     const image = await toBase64(photo.blob);
-    const { data, error } = await supabase.functions.invoke('scan', {
-      body: { image, mime: photo.type || 'image/jpeg' },
-    });
+    // Don't keep people waiting: after 45 s, let them pick from the list instead.
+    const timeout = new Promise<{ data: any; error: any }>((resolve) =>
+      setTimeout(() => resolve({ data: null, error: new Error('timeout') }), 45_000)
+    );
+    const { data, error } = await Promise.race([
+      supabase.functions.invoke('scan', { body: { image, mime: photo.type || 'image/jpeg' } }),
+      timeout,
+    ]);
     const scanId = (data && typeof data.scan_id === 'string' && data.scan_id) || null;
     if (error || !data || data.fallback || !data.material || data.material === 'unknown')
       return { r: null, scanId, note: (data && typeof data.note === 'string' && data.note) || undefined };
