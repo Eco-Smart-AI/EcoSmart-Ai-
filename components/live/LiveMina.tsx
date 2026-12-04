@@ -40,8 +40,8 @@ function builtIn(q: string, role: 'household' | 'recycler', market: MarketRates)
   }
   if (/paid|payment|money|cash|transfer|wallet/.test(s)) {
     return role === 'household'
-      ? 'The recycler weighs your waste in front of you and sends the amount to your phone. Check it, tap Accept, and they pay you there — cash or transfer. If the amount looks wrong, tap "Something\'s wrong" and EcoSmart will check.'
-      : 'Weigh the waste in front of the household and enter the weight. They check the amount and tap Accept, then you pay them at handover — cash or transfer.';
+      ? 'When a recycler accepts your request, the estimate is held for you from their wallet. They weigh your waste in front of you and the amount shows on your phone. Tap Accept and the money goes into your EcoSmart wallet, then you can cash out to your bank. If the amount looks wrong, tap "Something\'s wrong" and EcoSmart will check.'
+      : 'Add money to your wallet first. When you accept a pickup, the estimate is held from it. Weigh the waste in front of the household and enter the weight; when they tap Accept, the held money pays them and anything unused comes back to you.';
   }
   if (/clean|wash|sort|prepare|ready|store/.test(s)) {
     return 'Empty and rinse bottles and cans, flatten cartons, and keep each type in its own bag. Store it dry and out of the rain. Clean, sorted waste gets a better price.';

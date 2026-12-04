@@ -90,6 +90,8 @@ export interface Selection {
   materialId: string;
   kg: number;
   area: string;
+  /** The Scan this choice came from (links the pickup to it). Cleared once a pickup is made. */
+  scanId?: string | null;
 }
 
 const KEY = 'ecosmart_selection';
@@ -107,6 +109,7 @@ export function getSelection(): Selection {
             materialId: materialById(s.materialId).id,
             kg: Math.max(0.5, Number(s.kg) || 3),
             area: typeof s.area === 'string' && s.area ? s.area : 'Kubwa',
+            scanId: typeof s.scanId === 'string' ? s.scanId : null,
           };
           return memorySelection;
         }
@@ -117,7 +120,9 @@ export function getSelection(): Selection {
 }
 
 export function setSelection(patch: Partial<Selection>): Selection {
-  const next = { ...getSelection(), ...patch };
+  // A new choice made without Scan isn't linked to an older scan.
+  const fresh = 'materialId' in patch && !('scanId' in patch) ? { scanId: null } : {};
+  const next = { ...getSelection(), ...fresh, ...patch };
   memorySelection = next;
   if (Platform.OS === 'web' && typeof window !== 'undefined') {
     try {

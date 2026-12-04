@@ -273,7 +273,7 @@ export default function PickupDetailScreen() {
             <Text style={styles.payingHeadline}>Paying you</Text>
             <Text style={styles.payingSub}>
               {live
-                ? `Sale complete. ${recyclerName} pays you this amount as agreed.`
+                ? `Sale complete. The money ${recyclerName} held for you is now in your wallet.`
                 : "Code confirmed. Kubwa Green Hub's money is moving to your wallet."}
             </Text>
             <Text style={styles.payingBigAmount}>₦{finalPayout}</Text>

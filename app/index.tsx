@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -9,6 +9,9 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { supabase } from '@/lib/supabase';
+import { fetchMyProfile, homeFor } from '@/utils/auth';
+import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 import Svg, { Path, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { Leaf, ArrowRight } from 'lucide-react-native';
 
@@ -30,6 +33,22 @@ export default function LandingScreen() {
   const [langSheetVisible, setLangSheetVisible] = useState(false);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [howItWorksY, setHowItWorksY] = useState(0);
+
+  // Already signed in? Skip the landing page and open your home.
+  useEffect(() => {
+    if (SHOW_DEMO_TOOLS) return;
+    let alive = true;
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (!alive || !data.session) return;
+      const p = await fetchMyProfile();
+      if (!alive || !p) return;
+      if (!p.phone && p.role !== 'admin') router.replace('/complete-profile' as any);
+      else router.replace(homeFor(p.role) as any);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const handleGetStarted = () => {
     router.push('/choose-account' as any);

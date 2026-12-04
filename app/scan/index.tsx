@@ -53,17 +53,18 @@ interface ScanResult {
   tip: string;
 }
 
-/** Ask the scan function what's in the photo. null = pick from the list instead. */
-async function recognise(photo: PickedPhoto): Promise<ScanResult | null> {
+/** Ask the scan function what's in the photo. r = null means pick from the list instead. */
+async function recognise(photo: PickedPhoto): Promise<{ r: ScanResult | null; scanId: string | null }> {
   try {
     const image = await toBase64(photo.blob);
     const { data, error } = await supabase.functions.invoke('scan', {
       body: { image, mime: photo.type || 'image/jpeg' },
     });
-    if (error || !data || data.fallback || !data.material || data.material === 'unknown') return null;
-    return data as ScanResult;
+    const scanId = (data && typeof data.scan_id === 'string' && data.scan_id) || null;
+    if (error || !data || data.fallback || !data.material || data.material === 'unknown') return { r: null, scanId };
+    return { r: data as ScanResult, scanId };
   } catch {
-    return null;
+    return { r: null, scanId: null };
   }
 }
 
@@ -78,6 +79,7 @@ export default function ScanScreen() {
   const [pickerVisible, setPickerVisible] = useState(false);
   const [identifying, setIdentifying] = useState(false);
   const [result, setResult] = useState<ScanResult | null>(null);
+  const [scanId, setScanId] = useState<string | null>(null);
   const [unsure, setUnsure] = useState(false);
   const market = useMarketRates();
   const sel = getSelection();
@@ -89,10 +91,12 @@ export default function ScanScreen() {
     if (!p) return;
     setPhoto(p.previewUrl);
     setResult(null);
+    setScanId(null);
     setUnsure(false);
     setIdentifying(true);
-    const r = await recognise(p);
+    const { r, scanId: id } = await recognise(p);
     setIdentifying(false);
+    setScanId(id);
     if (r) {
       setResult(r);
       setPickMaterial(r.material);
@@ -104,7 +108,11 @@ export default function ScanScreen() {
   };
 
   const findRecyclers = (materialId: string, kg: number) => {
-    setSelection({ materialId, kg });
+    // Record what the household says it really is (teaches us where Scan is wrong).
+    if (scanId) {
+      supabase.rpc('confirm_scan', { p_scan_id: scanId, p_material: materialId, p_kg: kg }).then(() => {});
+    }
+    setSelection({ materialId, kg, scanId });
     router.push({ pathname: '/recyclers', params: { material: materialId, kg: String(kg) } } as any);
   };
 

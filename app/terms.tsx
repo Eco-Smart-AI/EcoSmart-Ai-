@@ -26,8 +26,8 @@ export default function TermsScreen() {
           h: 'Prices, weighing and payment',
           p: [
             'Prices shown are estimates. The final amount is the agreed price per kilogram times the weight on the recycler’s scale, weighed in front of the household.',
-            'During the pilot, the recycler pays the household at handover by cash or transfer after the household accepts the amount in the app. In-app payments are not available yet.',
-            'If you disagree with an amount, tap “Something’s wrong” or use Report a problem. EcoSmart will review it and may adjust the recorded amount; we do not hold or transfer money during the pilot.',
+            'When a recycler accepts a request, the estimated amount is held from their EcoSmart wallet. When the household accepts the weighed amount, the held money is paid to the household’s wallet and any leftover goes back to the recycler. If the pickup is cancelled, the held money goes back to the recycler. During testing, wallets use test money only and no real money is moved until EcoSmart connects a licensed payment partner.',
+            'If you disagree with an amount, tap “Something’s wrong” or use Report a problem. The held money stays held while EcoSmart reviews it, and EcoSmart may adjust the amount paid.',
           ],
         },
         {

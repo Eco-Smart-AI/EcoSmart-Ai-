@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { friendlyError } from '@/utils/auth';
+import { getSelection, setSelection } from '@/utils/materials';
 
 export type PickupStatus =
   | 'pending'
@@ -71,7 +72,9 @@ export async function createPickup(input: {
   area?: string;
   scheduledWindow: string;
   notes?: string;
+  scanId?: string | null;
 }): Promise<Result<{ id: string; request_code: string }>> {
+  const scanId = input.scanId !== undefined ? input.scanId : getSelection().scanId;
   const { data: u } = await supabase.auth.getUser();
   if (!u.user) return { ok: false, message: 'Please sign in to request a pickup.' };
   const { data, error } = await supabase
@@ -89,10 +92,12 @@ export async function createPickup(input: {
       area: input.area || 'Kubwa',
       scheduled_window: input.scheduledWindow,
       notes: input.notes?.trim() || null,
+      ...(isUuid(scanId) ? { scan_id: scanId } : {}),
     })
     .select('id, request_code')
     .single();
   if (error || !data) return { ok: false, message: friendlyError(error) };
+  if (scanId) setSelection({ scanId: null });
   return { ok: true, data };
 }
 
@@ -113,6 +118,7 @@ export async function acceptPickup(id: string): Promise<Result<true>> {
   if (error) {
     const m = String(error.message || '');
     if (m.includes('already taken')) return { ok: false, message: 'Another recycler already took this request.' };
+    if (m.includes('Wallet needs')) return { ok: false, message: m.replace(/^.*?(Wallet needs)/, '$1') };
     if (m.includes('approved recyclers')) return { ok: false, message: 'Your account must be approved by EcoSmart before you can accept pickups.' };
     return { ok: false, message: friendlyError(error) };
   }
@@ -131,6 +137,8 @@ export async function updatePickup(
 ): Promise<Result<true>> {
   const { error } = await supabase.from('pickup_requests').update(change).eq('id', id);
   if (error) {
+    const m = String(error.message || '');
+    if (m.includes('Wallet needs')) return { ok: false, message: m.replace(/^.*?(Wallet needs)/, '$1') };
     if (String(error.message).includes('step')) {
       return { ok: false, message: 'This can’t be done at this step. Pull down to refresh.' };
     }
