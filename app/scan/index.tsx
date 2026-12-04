@@ -200,20 +200,29 @@ export default function ScanScreen() {
               </Text>
             </View>
 
-            <View style={styles.cameraCard}>
+            <View style={[styles.cameraCard, !photo && styles.readyCard]}>
               {photo ? (
                 <Image source={{ uri: photo }} style={styles.cameraBackdropImage} resizeMode="cover" />
               ) : (
-                <View style={styles.darkCameraBackground} />
-              )}
-              {!photo && (
-                <View style={styles.aimingCenter}>
-                  <View style={styles.targetIconWrap}>
-                    <Camera size={34} color={colors.onAction} strokeWidth={2.2} />
+                // Ready to scan: tap anywhere to open the camera.
+                <TouchableOpacity
+                  style={styles.readyTap}
+                  onPress={() => takeOrUpload(true)}
+                  activeOpacity={0.85}
+                  accessibilityRole="button"
+                  accessibilityLabel="Take a photo"
+                >
+                  <View style={[styles.cornerBracket, styles.cornerTL, styles.readyCorner, styles.readyTop]} />
+                  <View style={[styles.cornerBracket, styles.cornerTR, styles.readyCorner, styles.readyTop]} />
+                  <View style={[styles.cornerBracket, styles.cornerBL, styles.readyCorner, styles.readyBottom]} />
+                  <View style={[styles.cornerBracket, styles.cornerBR, styles.readyCorner, styles.readyBottom]} />
+                  <View style={styles.readyIcon}>
+                    <Camera size={30} color={colors.onAction} strokeWidth={2.2} />
                   </View>
-                  <Text style={styles.targetTitle}>One type of waste per photo</Text>
-                  <Text style={styles.targetSub}>Bottles, cans, cartons, paper…</Text>
-                </View>
+                  <Text style={styles.readyTitle}>Ready to scan</Text>
+                  <Text style={styles.readySub}>Tap here to take a photo of one type of waste</Text>
+                  <Text style={styles.readyHint}>Bottles · cans · cartons · paper · glass · metal</Text>
+                </TouchableOpacity>
               )}
               {photo && !identifying && (result || unsure) && (
                 <View style={styles.lockedPillWrap}>
@@ -350,7 +359,7 @@ export default function ScanScreen() {
             <View style={styles.privacyRow}>
               <Lock size={13} color={colors.inkMuted} />
               <Text style={styles.privacyText}>
-                Your photo is only used to identify the waste. EcoSmart doesn't keep it.
+                Your photo is kept privately to check and improve Scan. Only you and EcoSmart can see it.
               </Text>
             </View>
           </>
@@ -786,6 +795,23 @@ const styles = StyleSheet.create({
     borderRightWidth: 3.5,
     borderBottomRightRadius: 18,
   },
+  readyCard: { backgroundColor: colors.brandWash, borderWidth: 1, borderColor: colors.border },
+  readyTap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 },
+  readyCorner: { borderColor: colors.action },
+  readyTop: { top: 24 },
+  readyBottom: { bottom: 24 },
+  readyIcon: {
+    width: 68,
+    height: 68,
+    borderRadius: 34,
+    backgroundColor: colors.action,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 14,
+  },
+  readyTitle: { fontSize: 20, fontFamily: fonts.manropeBold, color: colors.ink },
+  readySub: { fontSize: 14, fontFamily: fonts.interRegular, color: colors.inkMuted, textAlign: 'center', marginTop: 4 },
+  readyHint: { fontSize: 12, fontFamily: fonts.interMedium, color: colors.action, textAlign: 'center', marginTop: 10 },
   cornerLocked: {
     borderColor: '#4ADE80',
   },
