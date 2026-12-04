@@ -28,7 +28,7 @@ import { colors, fonts } from '@/theme';
 
 import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 import { MaterialPickerSheet } from '../../components/sheets/MaterialPickerSheet';
-import { getSelection, setSelection, materialById, useMarketRates } from '@/utils/materials';
+import { getSelection, setSelection, materialById, useMarketRates, itemsForKg } from '@/utils/materials';
 import { pickPhoto, type PickedPhoto } from '@/utils/photo';
 import { supabase } from '@/lib/supabase';
 
@@ -268,7 +268,7 @@ export default function ScanScreen() {
                 </Text>
                 {!!market[result.material] && (() => {
                   const r = market[result.material];
-                  const kg = pickKg;
+                  const kg = result.kg > 0 ? result.kg : pickKg;
                   const lo = Math.round(kg * r.min);
                   const hi = Math.round(kg * r.max);
                   return (
@@ -280,11 +280,15 @@ export default function ScanScreen() {
                       <Text style={styles.valueSub}>
                         {`Recyclers in Abuja pay ₦${r.min}–₦${r.max} per kg. The final amount is the weight on their scale.`}
                       </Text>
-                      {kg < 2 && (
+                      {kg < 2 ? (
                         <Text style={styles.valueSub}>
-                          Small amount for now. Keep collecting: most recyclers prefer a few kg per pickup.
+                          {`Small amount for now. Keep collecting: most recyclers prefer a few kg per pickup.${
+                            itemsForKg(result.material, 3) ? ` 3 kg is ${itemsForKg(result.material, 3)}.` : ''
+                          }`}
                         </Text>
-                      )}
+                      ) : itemsForKg(result.material, kg) ? (
+                        <Text style={styles.valueSub}>{`${kg} kg is ${itemsForKg(result.material, kg)}.`}</Text>
+                      ) : null}
                     </View>
                   );
                 })()}

@@ -17,10 +17,11 @@ const IDS = ['pet', 'hdpe', 'sachet', 'cans', 'carton', 'paper', 'glass', 'steel
 /**
  * Ask Gemini for a short JSON answer. Thinking is kept LOW: with the default (medium) thinking the
  * model spent ~50 s and used up the output budget before writing the answer (empty reply).
- * If the main model is busy, slow, or returns nothing usable, try the lighter one once.
+ * Order: the fast Flash-Lite model first (answered photos in ~2 s in testing, while 3.6 Flash
+ * timed out at 25 s), then the bigger model as a backup.
  */
 async function askGemini(key: string, primary: string, parts: unknown[]): Promise<{ text: string; model: string } | null> {
-  const models = [primary, Deno.env.get('FALLBACK_MODEL') || 'gemini-3.5-flash-lite'].filter(
+  const models = ['gemini-3.5-flash-lite', primary].filter(
     (m, i, a) => m && a.indexOf(m) === i
   );
   for (const m of models) {
@@ -40,7 +41,7 @@ async function askGemini(key: string, primary: string, parts: unknown[]): Promis
               ...(thinking ? { thinkingConfig: thinking } : {}),
             },
           }),
-          signal: AbortSignal.timeout(25_000),
+          signal: AbortSignal.timeout(20_000),
         });
         if (!r.ok) {
           const err = (await r.text()).slice(0, 300);
@@ -182,7 +183,7 @@ Reply ONLY as JSON: {"material":"<id or unknown>","confidence":"high|medium|low"
       .slice(0, 3);
     const note = String(res.note || '').slice(0, 160);
     const material = IDS.includes(res.material) ? res.material : 'unknown';
-    const kg = Math.min(500, Math.max(0, Math.round((Number(res.kg) || 0) * 10) / 10));
+    const kg = Math.min(500, Math.max(0, Math.round((Number(res.kg) || 0) * 100) / 100));
     const answer = {
       material,
       confidence: ['high', 'medium', 'low'].includes(res.confidence) ? res.confidence : 'low',

@@ -26,7 +26,7 @@ async function callGemini(key: string, primary: string, payload: unknown): Promi
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify(withThinking),
-      signal: AbortSignal.timeout(25_000),
+      signal: AbortSignal.timeout(12_000),
     }).catch((e) => new Response(String(e), { status: 504 }));
     if (r.status === 400) {
       console.error('gemini thinking refused', m, (await r.text()).slice(0, 200));
@@ -34,7 +34,7 @@ async function callGemini(key: string, primary: string, payload: unknown): Promi
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
         body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(25_000),
+        signal: AbortSignal.timeout(12_000),
       }).catch((e) => new Response(String(e), { status: 504 }));
     }
     if (r.ok) return r;
