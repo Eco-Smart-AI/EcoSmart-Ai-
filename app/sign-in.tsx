@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { signInWithGoogle } from '@/utils/auth';
 import {
   View,
   Text,
@@ -259,7 +260,7 @@ export default function SignInScreen() {
 
         {/* Social Buttons */}
         <View style={styles.socialRow}>
-          <TouchableOpacity onPress={() => showToast('Google sign-in is coming soon. Use your phone number for now.')} style={styles.socialBtn} activeOpacity={0.8}>
+          <TouchableOpacity onPress={() => (SHOW_DEMO_TOOLS ? showToast('Google sign-in is off in demo mode.') : signInWithGoogle(undefined).then((r) => !r.ok && showToast(r.message)))} style={styles.socialBtn} activeOpacity={0.8}>
             <Svg width={20} height={20} viewBox="0 0 24 24">
               <Path
                 fill="#4285F4"
@@ -281,7 +282,7 @@ export default function SignInScreen() {
             <Text style={styles.socialBtnText}>Google</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={() => showToast('Apple sign-in is coming soon. Use your phone number for now.')} style={styles.socialBtn} activeOpacity={0.8}>
+          <TouchableOpacity onPress={() => showToast('Apple sign-in comes with the iPhone app. Use Google or your phone number.')} style={styles.socialBtn} activeOpacity={0.8}>
             <Svg width={20} height={20} viewBox="0 0 24 24">
               <Path
                 fill="#000000"

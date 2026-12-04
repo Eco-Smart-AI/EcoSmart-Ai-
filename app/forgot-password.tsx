@@ -19,6 +19,7 @@ import { colors, fonts } from '@/theme';
 
 import { showToast } from '@/utils/toast';
 import { SHOW_DEMO_TOOLS } from '@/utils/demo';
+import { requestPasswordReset } from '@/utils/auth';
 export default function ForgotPasswordScreen() {
   const router = useRouter();
   const { t } = useTranslation();
@@ -29,10 +30,18 @@ export default function ForgotPasswordScreen() {
   const [hasError, setHasError] = useState(false);
   const [langSheetVisible, setLangSheetVisible] = useState(false);
 
-  const handleSendCode = () => {
-    if (!SHOW_DEMO_TOOLS) {
-      // Reset codes need SMS, which isn't set up yet.
-      showToast('Password reset by SMS is coming soon. Contact EcoSmart support to reset it for now.');
+  const live = !SHOW_DEMO_TOOLS;
+  const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+
+  const handleSendCode = async () => {
+    if (live) {
+      // No SMS yet: the request goes to EcoSmart, who phone you with a temporary password.
+      setSending(true);
+      const r = await requestPasswordReset(phoneNumber);
+      setSending(false);
+      if (!r.ok) return showToast(r.message);
+      setSent(true);
       return;
     }
     // For demo purposes: if input contains '0000' or 'notfound', trigger S-09c error state
@@ -82,10 +91,27 @@ export default function ForgotPasswordScreen() {
         {/* Headings */}
         <View style={styles.headingSection}>
           <Text style={styles.mainTitle}>{t('forgotPassword.title')}</Text>
-          <Text style={styles.subTitle}>{t('forgotPassword.subtitle')}</Text>
+          <Text style={styles.subTitle}>
+            {live
+              ? 'Enter the phone number you signed up with. EcoSmart will call you on it with a new temporary password.'
+              : t('forgotPassword.subtitle')}
+          </Text>
         </View>
 
-        {/* Tab Switcher: Phone vs Email */}
+        {live && sent ? (
+          <View style={styles.formCard}>
+            <Text style={[styles.inputLabel, { fontSize: 17 }]}>Request sent</Text>
+            <Text style={[styles.helperText, { fontSize: 14, lineHeight: 20 }]}>
+              If this number has an EcoSmart account, we’ll call you on it — usually the same day — with a temporary password. Sign in with it, then you can keep using the app.
+            </Text>
+            <TouchableOpacity style={styles.sendBtn} onPress={() => router.replace('/sign-in' as any)} activeOpacity={0.85}>
+              <Text style={styles.sendBtnText}>Back to sign in</Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+        <>
+        {/* Tab Switcher: Phone vs Email (demo only) */}
+        {!live && (
         <View style={styles.tabContainer}>
           <TouchableOpacity
             style={[styles.tabBtn, activeTab === 'phone' && styles.tabBtnActive]}
@@ -123,6 +149,7 @@ export default function ForgotPasswordScreen() {
             </Text>
           </TouchableOpacity>
         </View>
+        )}
 
         {/* Form Card */}
         <View style={styles.formCard}>
@@ -157,7 +184,7 @@ export default function ForgotPasswordScreen() {
                 </View>
               ) : (
                 <Text style={styles.helperText}>
-                  {t('forgotPassword.phoneHelper')}
+                  {live ? 'Joined with Google? Go back and tap Google instead — no password needed.' : t('forgotPassword.phoneHelper')}
                 </Text>
               )}
             </View>
@@ -198,9 +225,13 @@ export default function ForgotPasswordScreen() {
             onPress={handleSendCode}
             activeOpacity={0.85}
           >
-            <Text style={styles.sendBtnText}>{t('forgotPassword.sendCode')}</Text>
+            <Text style={styles.sendBtnText}>
+              {live ? (sending ? 'Sending…' : 'Ask EcoSmart to reset it') : t('forgotPassword.sendCode')}
+            </Text>
           </TouchableOpacity>
         </View>
+        </>
+        )}
 
         {/* Back to sign in link */}
         <View style={styles.signInRow}>

@@ -15,6 +15,8 @@ import {
   saveRate,
   setRecyclerVerification,
   setUserStatus,
+  resetUserPassword,
+  fetchResetRequests,
   when,
   type AdminDispute,
   type AdminPickup,
@@ -500,7 +502,18 @@ function Users() {
   const [sel, setSel] = useState<string | null>(null);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
+  const [tempPw, setTempPw] = useState<{ id: string; pw: string } | null>(null);
+  const resets = useLive(fetchResetRequests, 20000);
   const all = feed.data || [];
+  const resetPw = async () => {
+    if (!u) return;
+    setBusy(true);
+    const r = await resetUserPassword(u.id);
+    setBusy(false);
+    if (!r.ok) return showToast(r.message);
+    setTempPw({ id: u.id, pw: r.data.temp_password });
+    resets.refresh();
+  };
   const list = all.filter((u) =>
     filter === 'all' ? true : filter === 'suspended' ? u.status === 'suspended' : u.role === filter
   );
@@ -547,6 +560,33 @@ function Users() {
         {tab('suspended', 'Suspended', all.filter((x) => x.status === 'suspended').length)}
       </View>
       {feed.error && <Text style={st.error}>{feed.error}</Text>}
+      {(resets.data || []).length > 0 && (
+        <View style={[st.card, { padding: 16, marginBottom: 12, gap: 8 }]}>
+          <Text style={st.cardTitle}>Forgot password · {(resets.data || []).length} waiting</Text>
+          <Text style={st.small}>
+            Call each number from the account phone, check it's really them (name, area, a recent pickup), then open the account below and tap Reset password.
+          </Text>
+          {(resets.data || []).map((r) => {
+            const match = all.find((x) => x.phone === r.phone);
+            return (
+              <TouchableOpacity
+                key={r.id}
+                style={st.tr}
+                onPress={() => {
+                  if (match) {
+                    setFilter('all');
+                    setSel(match.id);
+                  } else setSearch(r.phone.replace('+234', '0'));
+                }}
+              >
+                <Text style={[st.td, st.tdStrong, { width: 170 }]}>{r.phone.replace('+234', '0')}</Text>
+                <Text style={[st.td, { flex: 1 }]} numberOfLines={1}>{match?.full_name || 'Open account'}</Text>
+                <Text style={[st.td, { width: 140 }]}>{when(r.created_at)}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      )}
       <View style={st.split}>
         <View style={[st.card, { flex: 1 }]}>
           <Th cols={[['Name', 'flex'], ['Type', 110], ['Phone', 160], ['Joined', 120], ['Status', 110]]} />
@@ -591,6 +631,21 @@ function Users() {
                     />
                   </View>
                 )}
+                <View style={{ gap: 8, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+                  <Text style={st.label}>Forgot their password?</Text>
+                  {tempPw?.id === u.id ? (
+                    <View style={{ gap: 4 }}>
+                      <Text style={st.small}>New temporary password — read it to them on the phone now. It won't be shown again:</Text>
+                      <Text selectable style={[st.cardTitle, { fontSize: 22, letterSpacing: 1 }]}>{tempPw.pw}</Text>
+                      <Text style={st.small}>They sign in with their phone number and this password.</Text>
+                    </View>
+                  ) : (
+                    <>
+                      <Text style={st.small}>Only after you've called them on {u.phone || 'their number'} and checked it's them.</Text>
+                      <Btn label={busy ? 'Working…' : 'Reset password'} kind="outline" onPress={resetPw} disabled={busy} />
+                    </>
+                  )}
+                </View>
                 <Text style={st.small}>Suspending stops them signing in. Saved to the audit log.</Text>
                 <Btn
                   label={busy ? 'Saving…' : u.status === 'active' ? 'Suspend account' : 'Reactivate account'}

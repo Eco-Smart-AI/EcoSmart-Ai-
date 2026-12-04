@@ -131,6 +131,38 @@ export async function setUserStatus(id: string, status: 'active' | 'suspended', 
   return error ? fail(error) : { ok: true, data: true };
 }
 
+/** Admin: give a household/recycler a new temporary password (server function, admin only). */
+export async function resetUserPassword(id: string): Promise<Result<{ temp_password: string; phone: string | null; name: string }>> {
+  const { data, error } = await supabase.functions.invoke('admin-reset-password', { body: { user_id: id } });
+  if (error) {
+    let message = 'Could not reset the password.';
+    try {
+      const b = await (error as any).context?.json?.();
+      if (b?.message) message = b.message;
+    } catch {}
+    return { ok: false, message };
+  }
+  return { ok: true, data };
+}
+
+export interface ResetRequest {
+  id: string;
+  phone: string;
+  note: string | null;
+  created_at: string;
+}
+
+/** Open "forgot password" requests (people waiting for a call). */
+export async function fetchResetRequests(): Promise<Result<ResetRequest[]>> {
+  const { data, error } = await supabase
+    .from('password_reset_requests')
+    .select('id, phone, note, created_at')
+    .is('handled_at', null)
+    .order('created_at', { ascending: false })
+    .limit(50);
+  return error ? fail(error) : { ok: true, data: (data || []) as ResetRequest[] };
+}
+
 export interface AdminPickup {
   id: string;
   request_code: string;

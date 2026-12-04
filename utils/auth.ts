@@ -178,3 +178,67 @@ export function useProfile() {
 /** First name for greetings ("Good morning, Amina"). */
 export const firstName = (p: Profile | null) =>
   (p?.full_name || '').trim().split(/\s+/)[0] || '';
+
+
+/* ---------------- Google sign-in ---------------- */
+
+const ROLE_KEY = 'ecosmart_google_role';
+
+/** Start "Continue with Google". role = what they picked before (sign-up), if any. */
+export async function signInWithGoogle(
+  role?: 'household' | 'recycler'
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  if (typeof window === 'undefined') return { ok: false, message: 'Google sign-in works in the browser.' };
+  try {
+    if (role) window.localStorage.setItem(ROLE_KEY, role);
+    else window.localStorage.removeItem(ROLE_KEY);
+  } catch {}
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: `${window.location.origin}/auth-callback`,
+      queryParams: { prompt: 'select_account' },
+    },
+  });
+  if (error) return { ok: false, message: 'Google sign-in isn’t available right now. Use your phone number.' };
+  return { ok: true };
+}
+
+export function googleRoleChoice(): 'household' | 'recycler' | null {
+  try {
+    const r = window.localStorage.getItem(ROLE_KEY);
+    return r === 'household' || r === 'recycler' ? r : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Once, after the first Google sign-in: household or recycler, and a phone number. */
+export async function completeProfile(
+  role: 'household' | 'recycler',
+  phone: string,
+  fullName: string
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  const { error } = await supabase.rpc('complete_profile', { p_role: role, p_phone: phone, p_full_name: fullName });
+  if (error) {
+    const m = String(error.message || '');
+    return { ok: false, message: /phone|household|name|already|sign in/i.test(m) ? m : friendlyError(error) };
+  }
+  try {
+    window.localStorage.removeItem(ROLE_KEY);
+  } catch {}
+  return { ok: true };
+}
+
+/* ---------------- Forgot password (phone accounts) ---------------- */
+
+/** Ask EcoSmart to reset the password. Never says whether the number has an account. */
+export async function requestPasswordReset(
+  phone: string,
+  note?: string
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  if (!normalisePhone(phone)) return { ok: false, message: 'Enter a valid Nigerian phone number.' };
+  const { error } = await supabase.rpc('request_password_reset', { p_phone: phone, p_note: note || null });
+  if (error) return { ok: false, message: friendlyError(error) };
+  return { ok: true };
+}
