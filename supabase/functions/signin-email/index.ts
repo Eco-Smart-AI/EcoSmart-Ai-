@@ -56,6 +56,14 @@ Deno.serve(async (req) => {
   }
   const { data: user } = await admin.auth.admin.getUserById(prof[0].id);
   const loginId = user?.user?.email;
+  // Account made with "Continue with Google" has no password: say so instead of "wrong password".
+  const providers: string[] = (user?.user?.app_metadata?.providers as string[]) || [];
+  if (loginId && providers.length && !providers.includes('email')) {
+    return json(400, {
+      code: 'use_google',
+      message: 'This email signs in with Google. Tap “Continue with Google” below (no password needed).',
+    });
+  }
   if (!loginId) {
     await admin.from('signin_attempts').insert({ email, ok: false });
     return json(400, WRONG);
