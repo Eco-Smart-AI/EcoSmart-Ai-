@@ -9,6 +9,7 @@ import {
   SafeAreaView,
   Modal,
   Platform,
+  useWindowDimensions,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import {
@@ -70,6 +71,8 @@ export type AdminPopupModal =
 
 export default function EcoSmartAdminPortal() {
   const router = useRouter();
+  // Phones / small tablets: sidebar becomes a top bar with scrollable section tabs.
+  const narrow = useWindowDimensions().width < 900;
 
   // Current active view across all 15 frames of Copy 9
   // ?section=disputes etc. opens a section directly (handy for review and links).
@@ -430,8 +433,51 @@ export default function EcoSmartAdminPortal() {
     <SafeAreaView style={styles.desktopRoot}>
       {SHOW_DEMO_TOOLS && renderTopSwitcher()}
 
-      <View style={styles.workspaceRow}>
+      <View style={[styles.workspaceRow, narrow && { flexDirection: 'column' }]}>
+        {narrow && (
+          <View style={styles.mBar}>
+            <View style={styles.mBarTop}>
+              <View>
+                <Text style={styles.sidebarBrandName}>EcoSmart AI</Text>
+                <Text style={styles.sidebarBrandSub}>Admin · Abuja pilot</Text>
+              </View>
+              <TouchableOpacity
+                style={styles.mSignOut}
+                onPress={async () => {
+                  if (!SHOW_DEMO_TOOLS) await signOut();
+                  setAdmin(null);
+                  setSection('sign_in');
+                }}
+              >
+                <Text style={styles.mSignOutText}>Sign out</Text>
+              </TouchableOpacity>
+            </View>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.mTabs}>
+              {sidebarItems.map((item) => {
+                const on = activeSidebarId === item.id;
+                const IconComp = item.Icon;
+                return (
+                  <TouchableOpacity
+                    key={item.id}
+                    style={[styles.mTab, on && styles.mTabOn]}
+                    onPress={() => setSection(item.id)}
+                    activeOpacity={0.8}
+                  >
+                    <IconComp size={16} color={on ? colors.action : colors.ink} strokeWidth={on ? 2.2 : 1.8} />
+                    <Text style={[styles.mTabText, on && styles.mTabTextOn]}>{item.label}</Text>
+                    {item.badge !== undefined && (
+                      <View style={[styles.navBadge, styles.navBadgeAmber]}>
+                        <Text style={[styles.navBadgeText, styles.navBadgeTextAmber]}>{item.badge}</Text>
+                      </View>
+                    )}
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          </View>
+        )}
         {/* ================= LEFT SIDEBAR ================= */}
+        {!narrow && (
         <View style={styles.sidebar}>
           <View style={styles.sidebarBrandBox}>
             <Text style={styles.sidebarBrandName}>EcoSmart AI</Text>
@@ -493,11 +539,12 @@ export default function EcoSmartAdminPortal() {
             </Text>
           </TouchableOpacity>
         </View>
+        )}
 
         {/* ================= MAIN CONTENT PANE ================= */}
         <ScrollView
           style={styles.mainScroll}
-          contentContainerStyle={styles.mainContent}
+          contentContainerStyle={[styles.mainContent, narrow && styles.mainContentN]}
           showsVerticalScrollIndicator={false}
         >
           {liveMode ? (
@@ -2940,6 +2987,44 @@ const styles = StyleSheet.create({
   mainScroll: {
     flex: 1,
   },
+  mainContentN: { paddingHorizontal: 14, paddingTop: 16, paddingBottom: 40, gap: 16 },
+  mBar: {
+    backgroundColor: colors.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+    paddingTop: 12,
+  },
+  mBarTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingBottom: 10,
+  },
+  mSignOut: {
+    paddingHorizontal: 12,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: colors.border,
+    justifyContent: 'center',
+  },
+  mSignOutText: { fontFamily: fonts.interMedium, fontSize: 13, color: colors.ink },
+  mTabs: { paddingHorizontal: 12, paddingBottom: 10, gap: 8 },
+  mTab: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    height: 38,
+    paddingHorizontal: 12,
+    borderRadius: 19,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  mTabOn: { backgroundColor: colors.brandWash, borderColor: colors.action },
+  mTabText: { fontFamily: fonts.interMedium, fontSize: 14, color: colors.ink },
+  mTabTextOn: { color: colors.action, fontFamily: fonts.interSemiBold },
   mainContent: {
     paddingHorizontal: 32,
     paddingTop: 28,
