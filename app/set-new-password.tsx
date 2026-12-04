@@ -19,7 +19,13 @@ import { colors, fonts } from '@/theme';
 
 import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 import { showToast } from '@/utils/toast';
+import { LiveSetPassword } from '@/components/auth/LiveSetPassword';
+
 export default function SetNewPasswordScreen() {
+  return SHOW_DEMO_TOOLS ? <SetNewPasswordDemo /> : <LiveSetPassword />;
+}
+
+function SetNewPasswordDemo() {
   const router = useRouter();
   const { t } = useTranslation();
 

@@ -1,3 +1,4 @@
+import { captureRecoveryLink } from '@/utils/recovery';
 import React from 'react';
 import { Stack, usePathname, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -42,8 +43,8 @@ if (Platform.OS === 'web' && typeof document !== 'undefined' && !document.getEle
   document.head.appendChild(style);
 }
 
-let pendingRedirect: string | null = null;
-if (Platform.OS === 'web' && typeof window !== 'undefined') {
+let pendingRedirect: string | null = captureRecoveryLink();
+if (!pendingRedirect && Platform.OS === 'web' && typeof window !== 'undefined') {
   const target = new URLSearchParams(window.location.search).get('redirect');
   if (target && target.startsWith('/') && !target.startsWith('//')) {
     pendingRedirect = target;
