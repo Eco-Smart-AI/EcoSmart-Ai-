@@ -271,3 +271,42 @@ export async function requestPasswordReset(
   if (error) return { ok: false, message: friendlyError(error) };
   return { ok: true };
 }
+
+/* ---------------- Google sign-in for a number that already has an account ---------------- */
+
+/**
+ * Signed in with Google but the phone number already has an account: prove it with that
+ * account's password. The empty Google-only account is removed, the phone account is signed in,
+ * and Google is connected to it (if "manual linking" is on in Supabase) so Google works next time.
+ */
+export async function joinExistingPhoneAccount(
+  phone: string,
+  password: string
+): Promise<{ ok: true; linking: boolean } | { ok: false; message: string }> {
+  const r = await supabase.functions.invoke('merge-google', { body: { phone, password } });
+  if (r.error || !r.data?.access_token) {
+    let message = 'Couldn’t use that account. Check the password and try again.';
+    try {
+      const b = await (r.error as any)?.context?.json?.();
+      if (b?.message) message = b.message;
+    } catch {}
+    return { ok: false, message };
+  }
+  const set = await supabase.auth.setSession({
+    access_token: r.data.access_token,
+    refresh_token: r.data.refresh_token,
+  });
+  if (set.error) return { ok: false, message: friendlyError(set.error) };
+  try {
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    const { error } = await (supabase.auth as any).linkIdentity({
+      provider: 'google',
+      options: { redirectTo: `${origin}/auth-callback`, queryParams: { prompt: 'select_account' } },
+    });
+    if (!error) return { ok: true, linking: true };
+    console.warn('linkIdentity', error.message);
+  } catch (e) {
+    console.warn('linkIdentity', String(e));
+  }
+  return { ok: true, linking: false };
+}
