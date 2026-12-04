@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { showToast } from '@/utils/toast';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 
@@ -183,12 +184,20 @@ export const firstName = (p: Profile | null) =>
 /* ---------------- Google sign-in ---------------- */
 
 const ROLE_KEY = 'ecosmart_google_role';
+// One Google sign-in at a time: extra taps would replace the saved code and break the sign-in.
+let googleStarting = false;
 
 /** Start "Continue with Google". role = what they picked before (sign-up), if any. */
 export async function signInWithGoogle(
   role?: 'household' | 'recycler'
 ): Promise<{ ok: true } | { ok: false; message: string }> {
   if (typeof window === 'undefined') return { ok: false, message: 'Google sign-in works in the browser.' };
+  if (googleStarting) return { ok: true };
+  googleStarting = true;
+  showToast('Opening Google…');
+  setTimeout(() => {
+    googleStarting = false;
+  }, 8000);
   try {
     if (role) window.localStorage.setItem(ROLE_KEY, role);
     else window.localStorage.removeItem(ROLE_KEY);
@@ -200,7 +209,10 @@ export async function signInWithGoogle(
       queryParams: { prompt: 'select_account' },
     },
   });
-  if (error) return { ok: false, message: 'Google sign-in isn’t available right now. Use your phone number.' };
+  if (error) {
+    googleStarting = false;
+    return { ok: false, message: 'Google sign-in isn’t available right now. Use your phone number.' };
+  }
   return { ok: true };
 }
 
