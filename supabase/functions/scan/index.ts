@@ -14,25 +14,57 @@ const json = (body: unknown, status = 200) =>
 
 const IDS = ['pet', 'hdpe', 'sachet', 'cans', 'carton', 'paper', 'glass', 'steel', 'electronics', 'batteries', 'textiles'];
 
-
-/** Ask Gemini; if the main model is busy (429/5xx), try a lighter one once. */
-async function callGemini(key: string, primary: string, payload: unknown): Promise<Response | null> {
+/**
+ * Ask Gemini for a short JSON answer. Thinking is kept LOW: with the default (medium) thinking the
+ * model spent ~50 s and used up the output budget before writing the answer (empty reply).
+ * If the main model is busy, slow, or returns nothing usable, try the lighter one once.
+ */
+async function askGemini(key: string, primary: string, parts: unknown[]): Promise<{ text: string; model: string } | null> {
   const models = [primary, Deno.env.get('FALLBACK_MODEL') || 'gemini-3.5-flash-lite'].filter(
     (m, i, a) => m && a.indexOf(m) === i
   );
-  let last: Response | null = null;
   for (const m of models) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify(payload),
-    });
-    if (r.ok) return r;
-    last = r;
-    if (!(r.status === 429 || r.status >= 500)) break;
-    console.error('gemini busy', m, r.status);
+    // If this model rejects the thinking setting (400), ask again without it.
+    for (const thinking of [{ thinkingLevel: 'low' }, null]) {
+      const started = Date.now();
+      try {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts }],
+            generationConfig: {
+              temperature: 0.1,
+              maxOutputTokens: thinking ? 1024 : 4096,
+              responseMimeType: 'application/json',
+              ...(thinking ? { thinkingConfig: thinking } : {}),
+            },
+          }),
+          signal: AbortSignal.timeout(25_000),
+        });
+        if (!r.ok) {
+          const err = (await r.text()).slice(0, 300);
+          console.error('gemini', m, r.status, thinking ? 'low' : 'default', err);
+          if (r.status === 400 && thinking) continue;
+          break;
+        }
+        const out = await r.json();
+        const cand = out?.candidates?.[0];
+        const text = (cand?.content?.parts || [])
+          .filter((p: any) => !p.thought)
+          .map((p: any) => p.text || '')
+          .join('')
+          .trim();
+        console.log('gemini', m, `${Date.now() - started}ms`, cand?.finishReason, text ? 'ok' : 'empty');
+        if (text) return { text, model: m };
+        break;
+      } catch (e) {
+        console.error('gemini', m, `${Date.now() - started}ms`, String(e));
+        break;
+      }
+    }
   }
-  return last;
+  return null;
 }
 
 /** Save the photo + Gemini's answer. Returns the scan id, or null if saving failed. */
@@ -88,7 +120,10 @@ Deno.serve(async (req) => {
   if (!u?.user) return json({ error: 'Please sign in to scan.' }, 401);
 
   const key = Deno.env.get('GEMINI_API_KEY');
-  if (!key) return json({ fallback: true, reason: 'not_configured' });
+  if (!key) {
+    console.error('scan: GEMINI_API_KEY missing');
+    return json({ fallback: true, reason: 'not_configured' });
+  }
 
   let body: { image?: string; mime?: string };
   try {
@@ -101,7 +136,10 @@ Deno.serve(async (req) => {
 
   // Shares the daily limit with Mina (40 per person).
   const { data: allowed } = await supa.rpc('mina_take', { p_limit: 40 });
-  if (allowed === false) return json({ fallback: true, reason: 'limit' });
+  if (allowed === false) {
+    console.log('scan: daily limit reached');
+    return json({ fallback: true, reason: 'limit' });
+  }
 
   const prompt = `You identify recyclable waste in photos for a Nigerian recycling app.
 Pick the ONE main material from this list of ids:
@@ -121,21 +159,23 @@ If it is not recyclable waste or you cannot tell, use "unknown" and say in "note
 Give 2 or 3 short practical tips (max 14 words each) for a Nigerian household: how to prepare it (empty, rinse, flatten, remove caps or labels), how to store it until pickup, and anything unsafe (batteries, broken glass).
 Reply ONLY as JSON: {"material":"<id or unknown>","confidence":"high|medium|low","kg":<number>,"count":<items seen or 0>,"label":"<what you see, max 6 words>","tips":["<tip>","<tip>"],"note":"<only when unknown>"}`;
 
-  const model = Deno.env.get('SCAN_MODEL') || Deno.env.get('MINA_MODEL') || 'gemini-3.6-flash';
+  const primary = Deno.env.get('SCAN_MODEL') || Deno.env.get('MINA_MODEL') || 'gemini-3.6-flash';
   try {
-    const r = await callGemini(key, model, {
-        contents: [{ role: 'user', parts: [{ inlineData: { mimeType: body.mime || 'image/jpeg', data: image } }, { text: prompt }] }],
-        generationConfig: { temperature: 0.1, maxOutputTokens: 400, responseMimeType: 'application/json' },
-      });
-    if (!r || !r.ok) {
-      if (r) console.error('gemini', r.status, (await r.text()).slice(0, 300));
-      return json({ fallback: true, reason: 'ai_error' });
+    const mimeIn = ['image/png', 'image/webp'].includes(body.mime || '') ? body.mime! : 'image/jpeg';
+    const got = await askGemini(key, primary, [{ inlineData: { mimeType: mimeIn, data: image } }, { text: prompt }]);
+    if (!got) return json({ fallback: true, reason: 'ai_error' });
+    const model = got.model;
+    const m = got.text.match(/\{[\s\S]*\}/);
+    let res: any = null;
+    try {
+      res = m ? JSON.parse(m[0]) : null;
+    } catch {
+      res = null;
     }
-    const out = await r.json();
-    const text = (out?.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || '').join('').trim();
-    const m = text.match(/\{[\s\S]*\}/);
-    const res = m ? JSON.parse(m[0]) : null;
-    if (!res) return json({ fallback: true, reason: 'empty' });
+    if (!res) {
+      console.error('scan bad json', got.text.slice(0, 200));
+      return json({ fallback: true, reason: 'empty' });
+    }
     const tips = (Array.isArray(res.tips) ? res.tips : res.tip ? [res.tip] : [])
       .map((t: unknown) => String(t || '').trim().slice(0, 120))
       .filter(Boolean)
@@ -150,8 +190,7 @@ Reply ONLY as JSON: {"material":"<id or unknown>","confidence":"high|medium|low"
       count: Math.max(0, Math.round(Number(res.count) || 0)),
       label: String(res.label || '').slice(0, 60),
     };
-    const mime = ['image/png', 'image/webp'].includes(body.mime || '') ? body.mime! : 'image/jpeg';
-    const scan_id = await saveScan(supa, u.user.id, image, mime, model, answer);
+    const scan_id = await saveScan(supa, u.user.id, image, mimeIn, model, answer);
     return json({ ...answer, tip: tips[0] || '', tips, note, scan_id });
   } catch (e) {
     console.error('scan', String(e));
