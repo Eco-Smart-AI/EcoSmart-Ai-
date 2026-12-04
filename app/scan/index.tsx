@@ -268,7 +268,7 @@ export default function ScanScreen() {
                 </Text>
                 {!!market[result.material] && (() => {
                   const r = market[result.material];
-                  const kg = pickKg;
+                  const kg = result.kg > 0 ? result.kg : pickKg;
                   const lo = Math.round(kg * r.min);
                   const hi = Math.round(kg * r.max);
                   return (
