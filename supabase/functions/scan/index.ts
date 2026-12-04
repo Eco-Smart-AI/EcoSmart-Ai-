@@ -117,14 +117,15 @@ electronics = phones, laptops, fans, circuit boards;
 batteries = any batteries, power banks;
 textiles = clothes, shoes, fabric.
 Estimate the total weight in kg of what is visible (a 50cl PET bottle ≈ 0.02 kg, a drink can ≈ 0.015 kg, an Indomie carton ≈ 0.25 kg).
-If it is not recyclable waste or you cannot tell, use "unknown".
-Reply ONLY as JSON: {"material":"<id or unknown>","confidence":"high|medium|low","kg":<number>,"count":<items seen or 0>,"label":"<what you see, max 6 words>","tip":"<one short tip to prepare it, max 15 words>"}`;
+If it is not recyclable waste or you cannot tell, use "unknown" and say in "note" what you see and why it can't be sold here (max 20 words).
+Give 2 or 3 short practical tips (max 14 words each) for a Nigerian household: how to prepare it (empty, rinse, flatten, remove caps or labels), how to store it until pickup, and anything unsafe (batteries, broken glass).
+Reply ONLY as JSON: {"material":"<id or unknown>","confidence":"high|medium|low","kg":<number>,"count":<items seen or 0>,"label":"<what you see, max 6 words>","tips":["<tip>","<tip>"],"note":"<only when unknown>"}`;
 
   const model = Deno.env.get('SCAN_MODEL') || Deno.env.get('MINA_MODEL') || 'gemini-3.6-flash';
   try {
     const r = await callGemini(key, model, {
         contents: [{ role: 'user', parts: [{ inlineData: { mimeType: body.mime || 'image/jpeg', data: image } }, { text: prompt }] }],
-        generationConfig: { temperature: 0.1, maxOutputTokens: 200, responseMimeType: 'application/json' },
+        generationConfig: { temperature: 0.1, maxOutputTokens: 400, responseMimeType: 'application/json' },
       });
     if (!r || !r.ok) {
       if (r) console.error('gemini', r.status, (await r.text()).slice(0, 300));
@@ -135,6 +136,11 @@ Reply ONLY as JSON: {"material":"<id or unknown>","confidence":"high|medium|low"
     const m = text.match(/\{[\s\S]*\}/);
     const res = m ? JSON.parse(m[0]) : null;
     if (!res) return json({ fallback: true, reason: 'empty' });
+    const tips = (Array.isArray(res.tips) ? res.tips : res.tip ? [res.tip] : [])
+      .map((t: unknown) => String(t || '').trim().slice(0, 120))
+      .filter(Boolean)
+      .slice(0, 3);
+    const note = String(res.note || '').slice(0, 160);
     const material = IDS.includes(res.material) ? res.material : 'unknown';
     const kg = Math.min(500, Math.max(0, Math.round((Number(res.kg) || 0) * 10) / 10));
     const answer = {
@@ -146,7 +152,7 @@ Reply ONLY as JSON: {"material":"<id or unknown>","confidence":"high|medium|low"
     };
     const mime = ['image/png', 'image/webp'].includes(body.mime || '') ? body.mime! : 'image/jpeg';
     const scan_id = await saveScan(supa, u.user.id, image, mime, model, answer);
-    return json({ ...answer, tip: String(res.tip || '').slice(0, 120), scan_id });
+    return json({ ...answer, tip: tips[0] || '', tips, note, scan_id });
   } catch (e) {
     console.error('scan', String(e));
     return json({ fallback: true, reason: 'ai_error' });

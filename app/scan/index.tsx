@@ -51,17 +51,22 @@ interface ScanResult {
   count: number;
   label: string;
   tip: string;
+  tips?: string[];
+  note?: string;
 }
 
 /** Ask the scan function what's in the photo. r = null means pick from the list instead. */
-async function recognise(photo: PickedPhoto): Promise<{ r: ScanResult | null; scanId: string | null }> {
+async function recognise(
+  photo: PickedPhoto
+): Promise<{ r: ScanResult | null; scanId: string | null; note?: string }> {
   try {
     const image = await toBase64(photo.blob);
     const { data, error } = await supabase.functions.invoke('scan', {
       body: { image, mime: photo.type || 'image/jpeg' },
     });
     const scanId = (data && typeof data.scan_id === 'string' && data.scan_id) || null;
-    if (error || !data || data.fallback || !data.material || data.material === 'unknown') return { r: null, scanId };
+    if (error || !data || data.fallback || !data.material || data.material === 'unknown')
+      return { r: null, scanId, note: (data && typeof data.note === 'string' && data.note) || undefined };
     return { r: data as ScanResult, scanId };
   } catch {
     return { r: null, scanId: null };
@@ -81,6 +86,7 @@ export default function ScanScreen() {
   const [result, setResult] = useState<ScanResult | null>(null);
   const [scanId, setScanId] = useState<string | null>(null);
   const [unsure, setUnsure] = useState(false);
+  const [notRecyclable, setNotRecyclable] = useState('');
   const market = useMarketRates();
   const sel = getSelection();
   const [pickMaterial, setPickMaterial] = useState(sel.materialId);
@@ -93,14 +99,18 @@ export default function ScanScreen() {
     setResult(null);
     setScanId(null);
     setUnsure(false);
+    setNotRecyclable('');
     setIdentifying(true);
-    const { r, scanId: id } = await recognise(p);
+    const { r, scanId: id, note } = await recognise(p);
     setIdentifying(false);
     setScanId(id);
     if (r) {
       setResult(r);
       setPickMaterial(r.material);
       setPickKg(r.kg > 0 ? Math.max(0.5, r.kg) : sel.kg);
+    } else if (note) {
+      // Gemini saw something it can't be sold here (food, nappies…): explain instead of the list.
+      setNotRecyclable(note);
     } else {
       setUnsure(true);
       setPickerVisible(true);
@@ -218,6 +228,28 @@ export default function ScanScreen() {
               )}
             </View>
 
+            {!!notRecyclable && !identifying && (
+              <View style={styles.resultCard}>
+                <Text style={styles.resultSmall}>Not something recyclers buy</Text>
+                <Text style={styles.resultMeta}>{notRecyclable}</Text>
+                <Text style={styles.resultTip}>
+                  💡 Try a photo of plastic bottles, cans, cartons, paper, glass, metal, electronics or old clothes.
+                </Text>
+                <View style={styles.actionsRow}>
+                  <TouchableOpacity
+                    style={styles.uploadBtn}
+                    onPress={() => {
+                      setNotRecyclable('');
+                      setPickerVisible(true);
+                    }}
+                    activeOpacity={0.75}
+                  >
+                    <Text style={styles.uploadBtnText}>Pick it myself</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            )}
+
             {result && !identifying && (
               <View style={styles.resultCard}>
                 <Text style={styles.resultSmall}>
@@ -229,12 +261,38 @@ export default function ScanScreen() {
                   {result.kg > 0 ? `about ${result.kg} kg` : 'weight not clear'}
                   {result.count ? ` (${result.count} items)` : ''}
                 </Text>
-                {!!market[result.material] && (
-                  <Text style={styles.resultMeta}>
-                    {`Worth about ₦${market[result.material].min}–₦${market[result.material].max} per kg`}
-                  </Text>
+                {!!market[result.material] && (() => {
+                  const r = market[result.material];
+                  const kg = pickKg;
+                  const lo = Math.round(kg * r.min);
+                  const hi = Math.round(kg * r.max);
+                  return (
+                    <View style={styles.valueBox}>
+                      <Text style={styles.valueLabel}>Estimated value · about {kg} kg</Text>
+                      <Text style={styles.valueAmount}>
+                        ₦{lo.toLocaleString('en-NG')}–₦{hi.toLocaleString('en-NG')}
+                      </Text>
+                      <Text style={styles.valueSub}>
+                        {`Recyclers in Abuja pay ₦${r.min}–₦${r.max} per kg. The final amount is the weight on their scale.`}
+                      </Text>
+                      {kg < 2 && (
+                        <Text style={styles.valueSub}>
+                          Small amount for now. Keep collecting: most recyclers prefer a few kg per pickup.
+                        </Text>
+                      )}
+                    </View>
+                  );
+                })()}
+                {(result.tips && result.tips.length ? result.tips : result.tip ? [result.tip] : []).length > 0 && (
+                  <View style={styles.tipsBox}>
+                    <Text style={styles.tipsTitle}>Recycling tips</Text>
+                    {(result.tips && result.tips.length ? result.tips : [result.tip]).map((t, i) => (
+                      <Text key={i} style={styles.resultTip}>
+                        💡 {t}
+                      </Text>
+                    ))}
+                  </View>
                 )}
-                {!!result.tip && <Text style={styles.resultTip}>💡 {result.tip}</Text>}
                 {result.confidence !== 'high' && (
                   <Text style={styles.resultTip}>Not sure? Tap “Not right” to change it.</Text>
                 )}
@@ -512,6 +570,18 @@ const styles = StyleSheet.create({
   resultSmall: { fontSize: 12.5, fontFamily: fonts.interMedium, color: colors.inkMuted },
   resultTitle: { fontSize: 22, fontFamily: fonts.manropeBold, color: colors.ink, marginTop: 2 },
   resultMeta: { fontSize: 14, fontFamily: fonts.interRegular, color: colors.ink, marginTop: 4 },
+  valueBox: {
+    backgroundColor: colors.brandWash,
+    borderRadius: 12,
+    padding: 12,
+    marginTop: 10,
+    gap: 2,
+  },
+  valueLabel: { fontSize: 12, fontFamily: fonts.interMedium, color: colors.inkMuted },
+  valueAmount: { fontSize: 22, fontFamily: fonts.manropeBold, color: colors.action },
+  valueSub: { fontSize: 12, fontFamily: fonts.interRegular, color: colors.inkMuted, lineHeight: 17, marginTop: 2 },
+  tipsBox: { marginTop: 6 },
+  tipsTitle: { fontSize: 13, fontFamily: fonts.interSemiBold, color: colors.ink, marginTop: 6 },
   resultTip: { fontSize: 13, fontFamily: fonts.interRegular, color: colors.inkMuted, marginTop: 8, lineHeight: 18 },
   safeArea: {
     flex: 1,
