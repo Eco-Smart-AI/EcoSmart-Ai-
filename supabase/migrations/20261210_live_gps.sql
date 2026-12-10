@@ -82,7 +82,11 @@ as $$
   select p.household_lat, p.household_lng, p.driver_lat, p.driver_lng, p.driver_location_updated_at
   from public.pickup_requests p
   where p.id = p_pickup_id
-    and (p.household_id = auth.uid() or p.recycler_id = auth.uid() or public.is_admin());
+    and (
+      p.household_id = auth.uid()
+      or p.recycler_id = auth.uid()
+      or exists (select 1 from public.profiles where id = auth.uid() and role = 'admin')
+    );
 $$;
 
 grant execute on function public.get_pickup_gps(uuid) to authenticated;
