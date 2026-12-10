@@ -36,21 +36,41 @@
       return d.toLocaleString('en-NG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     };
 
+    function downloadCsv(filename, headers, rows) {
+      const esc = (v) => {
+        const s = v == null ? '' : String(v);
+        return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      const lines = [headers.map(esc).join(','), ...rows.map((r) => r.map(esc).join(','))];
+      const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
     const STATUS_COLORS = {
       completed: 'bg-emerald-100 text-emerald-800',
       approved: 'bg-emerald-100 text-emerald-800',
       active: 'bg-emerald-100 text-emerald-800',
       resolved: 'bg-emerald-100 text-emerald-800',
       accepted: 'bg-emerald-100 text-emerald-800',
+      pass: 'bg-emerald-100 text-emerald-800',
       en_route: 'bg-sky-100 text-sky-800',
       pending: 'bg-amber-100 text-amber-800',
       weighed: 'bg-amber-100 text-amber-800',
       sent_back: 'bg-amber-100 text-amber-800',
       open: 'bg-amber-100 text-amber-800',
+      warning: 'bg-amber-100 text-amber-800',
       disputed: 'bg-red-100 text-red-800',
       suspended: 'bg-red-100 text-red-800',
       rejected: 'bg-red-100 text-red-800',
       failed: 'bg-red-100 text-red-800',
+      blocked: 'bg-red-100 text-red-800',
       cancelled: 'bg-slate-200 text-slate-700',
     };
 
@@ -70,6 +90,18 @@
       const map = {};
       (data || []).forEach((p) => { map[p.id] = p; });
       return map;
+    }
+
+    async function logAudit(actorId, action, targetType, targetId, details = {}) {
+      try {
+        await sb.from('audit_logs').insert({
+          actor_id: actorId,
+          action,
+          target_type: targetType,
+          target_id: targetId ? String(targetId) : null,
+          details,
+        });
+      } catch {}
     }
 
     function AdminApp() {
@@ -96,7 +128,15 @@
       const [rates, setRates] = useState([]);
       const [rateEdits, setRateEdits] = useState({});
       const [cashouts, setCashouts] = useState([]);
+      const [scans, setScans] = useState([]);
       const [auditLogs, setAuditLogs] = useState([]);
+
+      // Clean inline modals
+      const [modal, setModal] = useState(null);
+      const [modalInput, setModalInput] = useState('');
+      const [modalAmount, setModalAmount] = useState('');
+      const [modalBusy, setModalBusy] = useState(false);
+      const [photoLightbox, setPhotoLightbox] = useState(null);
 
       const notify = (msg) => {
         setToast(msg);
@@ -165,33 +205,39 @@
         setPassword('');
       };
 
+      const loadCounts = useCallback(async () => {
+        if (!adminProfile) return;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const head = { count: 'exact', head: true };
+        const [r1, r2, r3, r4, r5, r6, r7, r8] = await Promise.all([
+          sb.from('recycler_profiles').select('user_id', head).eq('verification_status', 'pending'),
+          sb.from('disputes').select('id', head).eq('status', 'open'),
+          sb.from('pickup_requests').select('id', head).in('status', ['pending', 'accepted', 'en_route', 'weighed', 'disputed']),
+          sb.from('pickup_requests').select('id', head).eq('status', 'completed').gte('updated_at', today.toISOString()),
+          sb.from('profiles').select('id', head).eq('role', 'household'),
+          sb.from('profiles').select('id', head).eq('role', 'recycler'),
+          sb.from('wallet_transactions').select('id', head).eq('tx_type', 'cashout').eq('status', 'pending'),
+          sb.from('password_reset_requests').select('id', head).is('handled_at', null),
+        ]);
+        setCounts({
+          pendingRecyclers: r1.count || 0,
+          openDisputes: r2.count || 0,
+          activePickups: r3.count || 0,
+          completedToday: r4.count || 0,
+          households: r5.count || 0,
+          recyclers: r6.count || 0,
+          pendingCashouts: r7.count || 0,
+          openResets: r8.count || 0,
+        });
+      }, [adminProfile]);
+
       const loadSectionData = useCallback(async (sec) => {
         if (!adminProfile) return;
         setLoading(true);
         try {
-          if (sec === 'overview') {
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            const head = { count: 'exact', head: true };
-            const [r1, r2, r3, r4, r5, r6, r7] = await Promise.all([
-              sb.from('recycler_profiles').select('user_id', head).eq('verification_status', 'pending'),
-              sb.from('disputes').select('id', head).eq('status', 'open'),
-              sb.from('pickup_requests').select('id', head).in('status', ['pending', 'accepted', 'en_route', 'weighed', 'disputed']),
-              sb.from('pickup_requests').select('id', head).eq('status', 'completed').gte('updated_at', today.toISOString()),
-              sb.from('profiles').select('id', head).eq('role', 'household'),
-              sb.from('profiles').select('id', head).eq('role', 'recycler'),
-              sb.from('wallet_transactions').select('id', head).eq('tx_type', 'cashout').eq('status', 'pending'),
-            ]);
-            setCounts({
-              pendingRecyclers: r1.count || 0,
-              openDisputes: r2.count || 0,
-              activePickups: r3.count || 0,
-              completedToday: r4.count || 0,
-              households: r5.count || 0,
-              recyclers: r6.count || 0,
-              pendingCashouts: r7.count || 0,
-            });
-          } else if (sec === 'verifications') {
+          await loadCounts();
+          if (sec === 'verifications') {
             const { data } = await sb
               .from('recycler_profiles')
               .select('*')
@@ -217,7 +263,7 @@
               pickup: pkById[d.pickup_id] || null,
             })));
           } else if (sec === 'pickups') {
-            let q = sb.from('pickup_requests').select('*').order('created_at', { ascending: false }).limit(100);
+            let q = sb.from('pickup_requests').select('*').order('created_at', { ascending: false }).limit(150);
             if (pickupSearch.trim()) {
               q = q.ilike('request_code', `%${pickupSearch.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '')}%`);
             }
@@ -252,7 +298,7 @@
               .select('id, user_id, amount_naira, status, is_test, note, failure_reason, created_at, decided_at')
               .eq('tx_type', 'cashout')
               .order('created_at', { ascending: false })
-              .limit(100);
+              .limit(150);
             const uids = (data || []).map((t) => t.user_id);
             const [pMap, wRes] = await Promise.all([
               fetchProfileMap(uids),
@@ -265,72 +311,109 @@
               user: pMap[t.user_id] || {},
               bank: banks[t.user_id] || {},
             })));
+          } else if (sec === 'scans') {
+            const { data } = await sb.from('waste_scans').select('*').order('created_at', { ascending: false }).limit(100);
+            const pMap = await fetchProfileMap((data || []).map((s) => s.user_id));
+            setScans((data || []).map((s) => ({ ...s, user: pMap[s.user_id] || {} })));
           } else if (sec === 'audit_log') {
-            const { data } = await sb.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(100);
+            const { data } = await sb.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(150);
             const pMap = await fetchProfileMap((data || []).map((a) => a.actor_id));
             setAuditLogs((data || []).map((a) => ({ ...a, actor_name: pMap[a.actor_id]?.full_name || 'Admin' })));
           }
         } finally {
           setLoading(false);
         }
-      }, [adminProfile, pickupSearch, userSearch]);
+      }, [adminProfile, loadCounts, pickupSearch, userSearch]);
 
       useEffect(() => {
         if (adminProfile) loadSectionData(section);
       }, [adminProfile, section, loadSectionData]);
 
-      // Actions
-      const updateVerification = async (userId, status) => {
-        let note = null;
-        if (status === 'sent_back') {
-          note = window.prompt('Reason for sending back (shown to recycler):', 'Please upload a clearer licence photo.');
-          if (note === null) return;
+      // Open private scan-photos image via signed URL
+      const openScanPhoto = async (scan) => {
+        const path = scan.image_url;
+        if (!path) return notify('No photo saved for this scan.');
+        if (path.startsWith('http://') || path.startsWith('https://')) {
+          setPhotoLightbox({ url: path, title: `${scan.primary_bucket_id || 'Scan'} · ${scan.user?.full_name || 'User'}` });
+          return;
         }
-        const { error } = await sb.from('recycler_profiles').update({ verification_status: status, verification_note: note }).eq('user_id', userId);
+        const { data, error } = await sb.storage.from('scan-photos').createSignedUrl(path, 300);
+        if (error || !data?.signedUrl) return notify('Could not load photo: ' + (error?.message || 'Storage error'));
+        setPhotoLightbox({ url: data.signedUrl, title: `${scan.primary_bucket_id || 'Scan'} · ${scan.user?.full_name || 'User'}` });
+      };
+
+      // Actions
+      const approveRecycler = async (r) => {
+        const { error } = await sb.from('recycler_profiles').update({ verification_status: 'approved', verification_note: null }).eq('user_id', r.user_id);
         if (error) return notify('Error: ' + error.message);
-        notify(`Recycler marked as ${status}.`);
+        await logAudit(adminProfile.id, 'recycler_approved', 'recycler_profile', r.user_id, { business_name: r.business_name });
+        notify(`${r.business_name || 'Recycler'} approved!`);
         loadSectionData('verifications');
       };
 
-      const handleResolveDispute = async (d, decision) => {
-        let amount = null;
-        if (decision === 'adjust') {
-          const val = window.prompt('Enter adjusted payout amount in Naira (₦):', String(d.pickup?.estimated_payout_naira || 500));
-          if (val === null) return;
-          amount = Math.round(Number(val));
-          if (!Number.isFinite(amount) || amount < 0) return notify('Enter a valid amount.');
+      const submitModal = async () => {
+        if (!modal || modalBusy) return;
+        setModalBusy(true);
+        try {
+          if (modal.type === 'send_back') {
+            const note = modalInput.trim();
+            if (!note) return notify('Enter a reason for sending back.');
+            const { error } = await sb.from('recycler_profiles').update({ verification_status: 'sent_back', verification_note: note }).eq('user_id', modal.item.user_id);
+            if (error) return notify('Error: ' + error.message);
+            await logAudit(adminProfile.id, 'recycler_sent_back', 'recycler_profile', modal.item.user_id, { note });
+            notify('Recycler sent back with note.');
+            setModal(null);
+            loadSectionData('verifications');
+          } else if (modal.type === 'dispute') {
+            const note = modalInput.trim();
+            if (!note) return notify('Add a resolution note.');
+            const amount = modal.decision === 'adjust' ? Math.round(Number(modalAmount)) : null;
+            if (modal.decision === 'adjust' && (!Number.isFinite(amount) || amount < 0)) {
+              return notify('Enter a valid Naira amount.');
+            }
+            const { error } = await sb.rpc('resolve_dispute', {
+              p_dispute_id: modal.item.id,
+              p_decision: modal.decision,
+              p_amount_naira: amount,
+              p_note: note,
+            });
+            if (error) return notify('Error: ' + error.message);
+            notify('Dispute resolved.');
+            setModal(null);
+            loadSectionData('disputes');
+          } else if (modal.type === 'suspend') {
+            const reason = modalInput.trim() || 'Policy violation';
+            const { error } = await sb.from('profiles').update({ status: 'suspended', suspended_reason: reason }).eq('id', modal.item.id);
+            if (error) return notify('Error: ' + error.message);
+            await logAudit(adminProfile.id, 'user_suspended', 'profile', modal.item.id, { reason });
+            notify(`${modal.item.full_name} suspended.`);
+            setModal(null);
+            loadSectionData('users');
+          } else if (modal.type === 'cashout') {
+            const note = modalInput.trim() || null;
+            const { error } = await sb.rpc('decide_cashout', { p_tx: modal.item.id, p_paid: modal.paid, p_note: note });
+            if (error) return notify('Error: ' + error.message);
+            notify(modal.paid ? 'Cashout marked paid.' : 'Cashout rejected.');
+            setModal(null);
+            loadSectionData('payments');
+          }
+        } finally {
+          setModalBusy(false);
         }
-        const note = window.prompt('Resolution note (required):', 'Reviewed evidence and resolved.');
-        if (!note || !note.trim()) return;
-        const { error } = await sb.rpc('resolve_dispute', {
-          p_dispute_id: d.id,
-          p_decision: decision,
-          p_amount_naira: amount,
-          p_note: note.trim(),
-        });
-        if (error) return notify('Error: ' + error.message);
-        notify('Dispute resolved.');
-        loadSectionData('disputes');
       };
 
-      const toggleUserStatus = async (u) => {
-        const next = u.status === 'suspended' ? 'active' : 'suspended';
-        let reason = null;
-        if (next === 'suspended') {
-          reason = window.prompt(`Reason for suspending ${u.full_name}:`, 'Policy violation');
-          if (reason === null) return;
-        }
-        const { error } = await sb.from('profiles').update({ status: next, suspended_reason: reason }).eq('id', u.id);
+      const unsuspendUser = async (u) => {
+        const { error } = await sb.from('profiles').update({ status: 'active', suspended_reason: null }).eq('id', u.id);
         if (error) return notify('Error: ' + error.message);
-        notify(`${u.full_name} is now ${next}.`);
+        await logAudit(adminProfile.id, 'user_unsuspended', 'profile', u.id, {});
+        notify(`${u.full_name} reactivated.`);
         loadSectionData('users');
       };
 
       const handleResetPassword = async (u) => {
-        if (!window.confirm(`Generate a new temporary password for ${u.full_name}?`)) return;
         const { data, error } = await sb.functions.invoke('admin-reset-password', { body: { user_id: u.id } });
         if (error || !data?.temp_password) return notify('Could not reset password.');
-        window.alert(`Temporary password for ${data.name || u.full_name} (${data.phone || u.phone || ''}):\n\n${data.temp_password}`);
+        setModal({ type: 'temp_password', name: data.name || u.full_name, phone: data.phone || u.phone, tempPassword: data.temp_password });
         loadSectionData('users');
       };
 
@@ -341,17 +424,46 @@
         if (!(min >= 0) || !(max >= min)) return notify('Max rate must be >= min rate.');
         const { error } = await sb.from('market_rates').update({ min_rate_naira: min, max_rate_naira: max, updated_at: new Date().toISOString() }).eq('bucket_id', bucketId);
         if (error) return notify('Error: ' + error.message);
+        await logAudit(adminProfile.id, 'market_rate_updated', 'market_rate', bucketId, { min, max });
         notify(`Saved ${bucketId} rate: ₦${min}–₦${max}/kg.`);
         loadSectionData('market_rates');
       };
 
-      const handleDecideCashout = async (tx, paid) => {
-        const note = window.prompt(paid ? 'Optional transfer ref / note:' : 'Reason for rejecting cashout:', paid ? 'Paid via bank transfer' : 'Invalid account details');
-        if (note === null) return;
-        const { error } = await sb.rpc('decide_cashout', { p_tx: tx.id, p_paid: paid, p_note: note.trim() || null });
-        if (error) return notify('Error: ' + error.message);
-        notify(paid ? 'Cashout marked paid.' : 'Cashout rejected.');
-        loadSectionData('payments');
+      // CSV Exports
+      const exportPickupsCsv = () => {
+        downloadCsv(
+          `ecosmart-pickups-${new Date().toISOString().slice(0, 10)}.csv`,
+          ['Code', 'Household', 'Recycler', 'Area', 'Est Weight (kg)', 'Scale Weight (kg)', 'Est Payout (NGN)', 'Final Payout (NGN)', 'Status', 'Created At'],
+          pickups.map((p) => [p.request_code, p.household_name, p.recycler_name, p.area, p.estimated_weight_kg, p.verified_scale_weight_kg ?? '', p.estimated_payout_naira, p.final_payout_naira ?? '', p.status, p.created_at])
+        );
+      };
+      const exportUsersCsv = () => {
+        downloadCsv(
+          `ecosmart-users-${new Date().toISOString().slice(0, 10)}.csv`,
+          ['Name', 'Role', 'Phone', 'Email', 'Area', 'Status', 'Created At'],
+          users.map((u) => [u.full_name, u.role, u.phone || '', u.email || '', u.area || '', u.status, u.created_at])
+        );
+      };
+      const exportPaymentsCsv = () => {
+        downloadCsv(
+          `ecosmart-cashouts-${new Date().toISOString().slice(0, 10)}.csv`,
+          ['User', 'Role', 'Amount (NGN)', 'Status', 'Test Mode', 'Bank', 'Account Number', 'Account Name', 'Created At'],
+          cashouts.map((t) => [t.user?.full_name || '', t.user?.role || '', t.amount_naira, t.status, t.is_test ? 'yes' : 'no', t.bank?.bank_name || '', t.bank?.account_number || '', t.bank?.account_name || '', t.created_at])
+        );
+      };
+      const exportScansCsv = () => {
+        downloadCsv(
+          `ecosmart-scans-${new Date().toISOString().slice(0, 10)}.csv`,
+          ['User', 'Primary Material', 'Confirmed Material', 'Items', 'Est Weight (kg)', 'Est Payout (NGN)', 'Fraud Status', 'Created At'],
+          scans.map((s) => [s.user?.full_name || '', s.primary_bucket_id || '', s.confirmed_bucket_id || '', s.total_items, s.estimated_weight_kg, s.estimated_payout_naira, s.fraud_status || 'pass', s.created_at])
+        );
+      };
+      const exportAuditCsv = () => {
+        downloadCsv(
+          `ecosmart-audit-${new Date().toISOString().slice(0, 10)}.csv`,
+          ['Actor', 'Action', 'Target Type', 'Target ID', 'Details', 'Created At'],
+          auditLogs.map((a) => [a.actor_name, a.action, a.target_type, a.target_id || '', JSON.stringify(a.details || {}), a.created_at])
+        );
       };
 
       if (checkingAuth) {
@@ -376,31 +488,13 @@
               )}
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Staff Email</label>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@ecosmart.ng"
-                  className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm"
-                />
+                <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="admin@ecosmart.ng" className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm" />
               </div>
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Password</label>
-                <input
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter password"
-                  className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm"
-                />
+                <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter password" className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm" />
               </div>
-              <button
-                type="submit"
-                disabled={signingIn}
-                className="w-full eco-btn font-bold text-sm py-2.5 rounded-lg disabled:opacity-60"
-              >
+              <button type="submit" disabled={signingIn} className="w-full eco-btn font-bold text-sm py-2.5 rounded-lg disabled:opacity-60">
                 {signingIn ? 'Signing in…' : 'Sign in to Admin'}
               </button>
             </form>
@@ -410,25 +504,26 @@
 
       const navItems = [
         { id: 'overview', label: 'Overview' },
-        { id: 'verifications', label: 'Verifications' },
-        { id: 'disputes', label: 'Disputes' },
+        { id: 'verifications', label: 'Verifications', badge: counts?.pendingRecyclers || 0 },
+        { id: 'disputes', label: 'Disputes', badge: counts?.openDisputes || 0 },
         { id: 'pickups', label: 'Pickups' },
-        { id: 'users', label: 'Users' },
+        { id: 'scans', label: 'Scan Photos' },
+        { id: 'users', label: 'Users', badge: counts?.openResets || 0 },
         { id: 'market_rates', label: 'Market Rates' },
-        { id: 'payments', label: 'Payments' },
+        { id: 'payments', label: 'Payments', badge: counts?.pendingCashouts || 0 },
         { id: 'audit_log', label: 'Audit Log' },
       ];
 
       return (
         <div className="min-h-screen flex flex-col md:flex-row bg-slate-50">
           {/* Sidebar (Desktop) / Top Tabs (Mobile) */}
-          <aside className="bg-white border-b md:border-b-0 md:border-r border-slate-200 md:w-60 shrink-0 flex flex-col">
+          <aside className="bg-white border-b md:border-b-0 md:border-r border-slate-200 md:w-64 shrink-0 flex flex-col">
             <div className="p-4 border-b border-slate-100 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-emerald-800 text-white flex items-center justify-center font-bold text-sm">♻️</div>
                 <div>
                   <div className="text-sm font-extrabold text-slate-900">EcoSmart Admin</div>
-                  <div className="text-[11px] text-slate-500">{adminProfile.full_name || adminProfile.email}</div>
+                  <div className="text-[11px] text-slate-500 truncate max-w-[140px]">{adminProfile.full_name || adminProfile.email}</div>
                 </div>
               </div>
               <button onClick={handleSignOut} className="md:hidden text-xs font-bold text-red-700">Sign out</button>
@@ -438,11 +533,16 @@
                 <button
                   key={it.id}
                   onClick={() => setSection(it.id)}
-                  className={`px-3 py-2 rounded-lg text-xs text-left shrink-0 transition ${
+                  className={`px-3 py-2 rounded-lg text-xs text-left shrink-0 flex items-center justify-between gap-2 transition ${
                     section === it.id ? 'eco-pill-active' : 'text-slate-600 hover:bg-slate-100 font-medium'
                   }`}
                 >
-                  {it.label}
+                  <span>{it.label}</span>
+                  {it.badge > 0 && (
+                    <span className="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500 text-white">
+                      {it.badge}
+                    </span>
+                  )}
                 </button>
               ))}
             </nav>
@@ -455,14 +555,31 @@
 
           {/* Main Content */}
           <main className="flex-1 p-4 md:p-7 max-w-6xl w-full mx-auto space-y-5">
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-xl font-extrabold text-slate-900 capitalize">{section.replace('_', ' ')}</h2>
-              <button
-                onClick={() => loadSectionData(section)}
-                className="text-xs font-bold px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100"
-              >
-                {loading ? 'Refreshing…' : '↻ Refresh'}
-              </button>
+              <div className="flex items-center gap-2">
+                {section === 'pickups' && pickups.length > 0 && (
+                  <button onClick={exportPickupsCsv} className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100">⬇ Export CSV</button>
+                )}
+                {section === 'users' && users.length > 0 && (
+                  <button onClick={exportUsersCsv} className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100">⬇ Export CSV</button>
+                )}
+                {section === 'payments' && cashouts.length > 0 && (
+                  <button onClick={exportPaymentsCsv} className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100">⬇ Export CSV</button>
+                )}
+                {section === 'scans' && scans.length > 0 && (
+                  <button onClick={exportScansCsv} className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100">⬇ Export CSV</button>
+                )}
+                {section === 'audit_log' && auditLogs.length > 0 && (
+                  <button onClick={exportAuditCsv} className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100">⬇ Export CSV</button>
+                )}
+                <button
+                  onClick={() => loadSectionData(section)}
+                  className="text-xs font-bold px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100"
+                >
+                  {loading ? 'Refreshing…' : '↻ Refresh'}
+                </button>
+              </div>
             </div>
 
             {toast && (
@@ -478,6 +595,7 @@
                   ['Pending KYC', counts.pendingRecyclers, 'verifications'],
                   ['Open Disputes', counts.openDisputes, 'disputes'],
                   ['Pending Cashouts', counts.pendingCashouts, 'payments'],
+                  ['Password Resets', counts.openResets, 'users'],
                   ['Active Pickups', counts.activePickups, 'pickups'],
                   ['Completed Today', counts.completedToday, 'pickups'],
                   ['Households', counts.households, 'users'],
@@ -508,10 +626,13 @@
                       </div>
                       <div className="text-xs text-slate-600">{r.owner?.phone || '—'} · {r.yard_address || 'No yard address'} · Areas: {(r.covered_areas || []).join(', ')}</div>
                       <div className="text-xs text-slate-500">Materials: {(r.materials_bought || []).join(', ')} · Min pickup: {r.min_pickup_kg} kg</div>
+                      {r.yard_lat && r.yard_lng && (
+                        <div className="text-[11px] text-emerald-700 font-semibold">GPS pinned: {Number(r.yard_lat).toFixed(4)}, {Number(r.yard_lng).toFixed(4)}</div>
+                      )}
                     </div>
                     <div className="flex gap-2">
-                      <button onClick={() => updateVerification(r.user_id, 'approved')} className="eco-btn text-xs font-bold px-3.5 py-2 rounded-lg">Approve</button>
-                      <button onClick={() => updateVerification(r.user_id, 'sent_back')} className="bg-amber-100 text-amber-900 text-xs font-bold px-3.5 py-2 rounded-lg">Send Back</button>
+                      <button onClick={() => approveRecycler(r)} className="eco-btn text-xs font-bold px-3.5 py-2 rounded-lg">Approve</button>
+                      <button onClick={() => { setModalInput('Please upload a clearer licence photo.'); setModal({ type: 'send_back', item: r }); }} className="bg-amber-100 text-amber-900 text-xs font-bold px-3.5 py-2 rounded-lg">Send Back</button>
                     </div>
                   </div>
                 ))}
@@ -539,9 +660,9 @@
                     )}
                     {d.status === 'open' && (
                       <div className="flex flex-wrap gap-2 pt-2">
-                        <button onClick={() => handleResolveDispute(d, 'pay_as_weighed')} className="eco-btn text-xs font-bold px-3 py-1.5 rounded-lg">Pay as weighed</button>
-                        <button onClick={() => handleResolveDispute(d, 'adjust')} className="bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1.5 rounded-lg">Adjust payout</button>
-                        <button onClick={() => handleResolveDispute(d, 'cancel')} className="bg-red-100 text-red-800 text-xs font-bold px-3 py-1.5 rounded-lg">Cancel pickup</button>
+                        <button onClick={() => { setModalInput('Paid as weighed on scale.'); setModal({ type: 'dispute', decision: 'pay_as_weighed', item: d }); }} className="eco-btn text-xs font-bold px-3 py-1.5 rounded-lg">Pay as weighed</button>
+                        <button onClick={() => { setModalAmount(String(d.pickup?.estimated_payout_naira || 500)); setModalInput('Adjusted payout after review.'); setModal({ type: 'dispute', decision: 'adjust', item: d }); }} className="bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1.5 rounded-lg">Adjust payout</button>
+                        <button onClick={() => { setModalInput('Cancelled pickup after review.'); setModal({ type: 'dispute', decision: 'cancel', item: d }); }} className="bg-red-100 text-red-800 text-xs font-bold px-3 py-1.5 rounded-lg">Cancel pickup</button>
                       </div>
                     )}
                   </div>
@@ -553,12 +674,7 @@
             {section === 'pickups' && (
               <div className="space-y-3">
                 <div className="flex gap-2">
-                  <input
-                    value={pickupSearch}
-                    onChange={(e) => setPickupSearch(e.target.value)}
-                    placeholder="Search REQ-001..."
-                    className="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white w-60"
-                  />
+                  <input value={pickupSearch} onChange={(e) => setPickupSearch(e.target.value)} placeholder="Search REQ-001..." className="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white w-60" />
                   <button onClick={() => loadSectionData('pickups')} className="eco-btn text-xs font-bold px-4 py-2 rounded-lg">Search</button>
                 </div>
                 <div className="bg-white border border-slate-200 rounded-xl overflow-x-auto">
@@ -586,7 +702,40 @@
               </div>
             )}
 
-            {/* 5. USERS & PASSWORD RESETS */}
+            {/* 5. SCAN PHOTOS (Private Storage Viewer) */}
+            {section === 'scans' && (
+              <div className="bg-white border border-slate-200 rounded-xl overflow-x-auto">
+                <table className="w-full text-xs text-left">
+                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500">
+                    <tr>
+                      <th className="p-3">User</th><th className="p-3">Detected</th><th className="p-3">Confirmed</th><th className="p-3">Est. Weight</th><th className="p-3">Fraud Check</th><th className="p-3">When</th><th className="p-3">Photo</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {scans.length === 0 && <tr><td colSpan="7" className="p-6 text-slate-500">No saved scans yet.</td></tr>}
+                    {scans.map((s) => (
+                      <tr key={s.id}>
+                        <td className="p-3 font-bold">{s.user?.full_name || 'User'}</td>
+                        <td className="p-3 uppercase font-mono">{s.primary_bucket_id || '—'}</td>
+                        <td className="p-3 uppercase font-mono text-emerald-700">{s.confirmed_bucket_id || '—'}</td>
+                        <td className="p-3">{s.estimated_weight_kg} kg</td>
+                        <td className="p-3"><Badge status={s.fraud_status || 'pass'} /></td>
+                        <td className="p-3 text-slate-500">{fmtWhen(s.created_at)}</td>
+                        <td className="p-3">
+                          {s.image_url ? (
+                            <button onClick={() => openScanPhoto(s)} className="px-2.5 py-1 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold hover:bg-emerald-100">
+                              View Photo
+                            </button>
+                          ) : <span className="text-slate-400">None</span>}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {/* 6. USERS & PASSWORD RESETS */}
             {section === 'users' && (
               <div className="space-y-4">
                 {resetRequests.length > 0 && (
@@ -601,12 +750,7 @@
                   </div>
                 )}
                 <div className="flex gap-2">
-                  <input
-                    value={userSearch}
-                    onChange={(e) => setUserSearch(e.target.value)}
-                    placeholder="Search name or phone..."
-                    className="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white w-64"
-                  />
+                  <input value={userSearch} onChange={(e) => setUserSearch(e.target.value)} placeholder="Search name or phone..." className="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white w-64" />
                   <button onClick={() => loadSectionData('users')} className="eco-btn text-xs font-bold px-4 py-2 rounded-lg">Search</button>
                 </div>
                 <div className="bg-white border border-slate-200 rounded-xl overflow-x-auto">
@@ -626,12 +770,12 @@
                           <td className="p-3 flex flex-wrap gap-1.5">
                             {u.role !== 'admin' && (
                               <>
-                                <button onClick={() => toggleUserStatus(u)} className="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 font-bold">
-                                  {u.status === 'suspended' ? 'Unsuspend' : 'Suspend'}
-                                </button>
-                                <button onClick={() => handleResetPassword(u)} className="px-2.5 py-1 rounded bg-amber-100 text-amber-900 font-bold">
-                                  Reset PW
-                                </button>
+                                {u.status === 'suspended' ? (
+                                  <button onClick={() => unsuspendUser(u)} className="px-2.5 py-1 rounded bg-emerald-100 text-emerald-900 font-bold">Unsuspend</button>
+                                ) : (
+                                  <button onClick={() => { setModalInput('Policy violation'); setModal({ type: 'suspend', item: u }); }} className="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 font-bold">Suspend</button>
+                                )}
+                                <button onClick={() => handleResetPassword(u)} className="px-2.5 py-1 rounded bg-amber-100 text-amber-900 font-bold">Reset PW</button>
                               </>
                             )}
                           </td>
@@ -643,7 +787,7 @@
               </div>
             )}
 
-            {/* 6. MARKET RATES */}
+            {/* 7. MARKET RATES */}
             {section === 'market_rates' && (
               <div className="bg-white border border-slate-200 rounded-xl overflow-x-auto">
                 <table className="w-full text-xs text-left">
@@ -660,20 +804,10 @@
                           <div className="text-[11px] text-slate-400">{r.bucket_id}</div>
                         </td>
                         <td className="p-3">
-                          <input
-                            type="number"
-                            value={rateEdits[r.bucket_id]?.min ?? ''}
-                            onChange={(e) => setRateEdits({ ...rateEdits, [r.bucket_id]: { ...rateEdits[r.bucket_id], min: e.target.value } })}
-                            className="border border-slate-300 rounded px-2 py-1 w-24"
-                          />
+                          <input type="number" value={rateEdits[r.bucket_id]?.min ?? ''} onChange={(e) => setRateEdits({ ...rateEdits, [r.bucket_id]: { ...rateEdits[r.bucket_id], min: e.target.value } })} className="border border-slate-300 rounded px-2 py-1 w-24" />
                         </td>
                         <td className="p-3">
-                          <input
-                            type="number"
-                            value={rateEdits[r.bucket_id]?.max ?? ''}
-                            onChange={(e) => setRateEdits({ ...rateEdits, [r.bucket_id]: { ...rateEdits[r.bucket_id], max: e.target.value } })}
-                            className="border border-slate-300 rounded px-2 py-1 w-24"
-                          />
+                          <input type="number" value={rateEdits[r.bucket_id]?.max ?? ''} onChange={(e) => setRateEdits({ ...rateEdits, [r.bucket_id]: { ...rateEdits[r.bucket_id], max: e.target.value } })} className="border border-slate-300 rounded px-2 py-1 w-24" />
                         </td>
                         <td className="p-3">
                           <button onClick={() => handleSaveRate(r.bucket_id)} className="eco-btn font-bold px-3 py-1.5 rounded-lg">Save</button>
@@ -685,7 +819,7 @@
               </div>
             )}
 
-            {/* 7. PAYMENTS / CASHOUTS */}
+            {/* 8. PAYMENTS / CASHOUTS */}
             {section === 'payments' && (
               <div className="space-y-3">
                 {cashouts.length === 0 && <div className="bg-white border border-slate-200 rounded-xl p-6 text-xs text-slate-500">No cashout requests yet.</div>}
@@ -704,8 +838,8 @@
                     </div>
                     {tx.status === 'pending' && (
                       <div className="flex gap-2">
-                        <button onClick={() => handleDecideCashout(tx, true)} className="eco-btn text-xs font-bold px-3 py-1.5 rounded-lg">Mark Paid</button>
-                        <button onClick={() => handleDecideCashout(tx, false)} className="bg-red-100 text-red-800 text-xs font-bold px-3 py-1.5 rounded-lg">Reject</button>
+                        <button onClick={() => { setModalInput('Paid via bank transfer'); setModal({ type: 'cashout', paid: true, item: tx }); }} className="eco-btn text-xs font-bold px-3 py-1.5 rounded-lg">Mark Paid</button>
+                        <button onClick={() => { setModalInput('Invalid account details'); setModal({ type: 'cashout', paid: false, item: tx }); }} className="bg-red-100 text-red-800 text-xs font-bold px-3 py-1.5 rounded-lg">Reject</button>
                       </div>
                     )}
                   </div>
@@ -713,7 +847,7 @@
               </div>
             )}
 
-            {/* 8. AUDIT LOG */}
+            {/* 9. AUDIT LOG */}
             {section === 'audit_log' && (
               <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-100">
                 {auditLogs.length === 0 && <div className="p-6 text-xs text-slate-500">No audit entries yet.</div>}
@@ -728,6 +862,70 @@
               </div>
             )}
           </main>
+
+          {/* Action Modal */}
+          {modal && (
+            <div className="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+                {modal.type === 'temp_password' ? (
+                  <>
+                    <h3 className="text-base font-extrabold text-slate-900">Temporary Password Generated</h3>
+                    <p className="text-xs text-slate-600">Share this password with <strong>{modal.name}</strong> ({modal.phone || 'no phone'}):</p>
+                    <div className="bg-slate-100 border border-slate-200 rounded-xl p-3 font-mono text-lg font-extrabold text-center tracking-wider select-all">
+                      {modal.tempPassword}
+                    </div>
+                    <div className="flex justify-end gap-2">
+                      <button
+                        onClick={() => { navigator.clipboard?.writeText(modal.tempPassword); notify('Copied temporary password!'); }}
+                        className="eco-btn text-xs font-bold px-4 py-2 rounded-lg"
+                      >
+                        Copy Password
+                      </button>
+                      <button onClick={() => setModal(null)} className="bg-slate-100 text-slate-700 text-xs font-bold px-4 py-2 rounded-lg">Close</button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <h3 className="text-base font-extrabold text-slate-900">
+                      {modal.type === 'send_back' && `Send Back ${modal.item.business_name || 'Recycler'}`}
+                      {modal.type === 'dispute' && `Resolve Dispute (${modal.decision.replace('_', ' ')})`}
+                      {modal.type === 'suspend' && `Suspend ${modal.item.full_name}`}
+                      {modal.type === 'cashout' && (modal.paid ? 'Mark Cashout as Paid' : 'Reject Cashout')}
+                    </h3>
+                    {modal.type === 'dispute' && modal.decision === 'adjust' && (
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1">Adjusted Payout (₦)</label>
+                        <input type="number" value={modalAmount} onChange={(e) => setModalAmount(e.target.value)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+                      </div>
+                    )}
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">Reason / Note</label>
+                      <textarea rows="3" value={modalInput} onChange={(e) => setModalInput(e.target.value)} className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs" />
+                    </div>
+                    <div className="flex justify-end gap-2">
+                      <button onClick={() => setModal(null)} className="bg-slate-100 text-slate-700 text-xs font-bold px-4 py-2 rounded-lg">Cancel</button>
+                      <button onClick={submitModal} disabled={modalBusy} className="eco-btn text-xs font-bold px-4 py-2 rounded-lg disabled:opacity-60">
+                        {modalBusy ? 'Saving…' : 'Confirm'}
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Photo Lightbox Modal */}
+          {photoLightbox && (
+            <div className="fixed inset-0 bg-slate-900/75 z-50 flex items-center justify-center p-4" onClick={() => setPhotoLightbox(null)}>
+              <div className="bg-white rounded-2xl max-w-2xl w-full p-4 space-y-3" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between">
+                  <div className="text-sm font-extrabold text-slate-900">{photoLightbox.title}</div>
+                  <button onClick={() => setPhotoLightbox(null)} className="text-xs font-bold px-2.5 py-1 rounded bg-slate-100">✕ Close</button>
+                </div>
+                <img src={photoLightbox.url} alt="Scan evidence" className="w-full max-h-[70vh] object-contain rounded-xl bg-slate-900" />
+              </div>
+            </div>
+          )}
         </div>
       );
     }
