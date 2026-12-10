@@ -42,6 +42,7 @@ import { colors, fonts, shadows } from '@/theme';
 import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 import { showToast } from '@/utils/toast';
 import { acceptPickup, fetchMyPickups, fetchOpenPickups, isUuid, materialText, updatePickup, useLive, type MyPickup, type OpenPickup } from '@/utils/pickups';
+import { getCurrentGps, updateDriverLocation } from '@/utils/gps';
 type PickupStage =
   | 'new_request'
   | 'insufficient_funds'
@@ -178,9 +179,38 @@ export default function RecyclerPickupScreen() {
     const r = await updatePickup(pickupId, { status: 'en_route' });
     setBusy(false);
     if (!r.ok) return showToast(r.message);
+    // Push initial GPS fix immediately when starting the trip
+    getCurrentGps().then((coords) => {
+      if (coords) updateDriverLocation(pickupId, coords);
+    });
     feed.refresh();
     setStage('on_the_way');
   };
+
+  // Stream live GPS every ~10 seconds while recycler is en_route
+  useEffect(() => {
+    if (!live || !isUuid(pickupId) || stage !== 'on_the_way') return;
+    if (typeof navigator === 'undefined' || !navigator.geolocation) return;
+    let lastSent = 0;
+    const watchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        const now = Date.now();
+        if (now - lastSent < 10_000) return;
+        lastSent = now;
+        updateDriverLocation(pickupId, {
+          lat: Number(pos.coords.latitude.toFixed(6)),
+          lng: Number(pos.coords.longitude.toFixed(6)),
+        });
+      },
+      () => {},
+      { enableHighAccuracy: true, maximumAge: 8000 }
+    );
+    return () => {
+      try {
+        navigator.geolocation.clearWatch(watchId);
+      } catch {}
+    };
+  }, [live, pickupId, stage]);
   const sendWeight = async () => {
     if (!live) return setStage('checking');
     if (!(weightNum > 0)) return showToast('Enter the weight from your scale.');

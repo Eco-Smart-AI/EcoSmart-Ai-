@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { friendlyError } from '@/utils/auth';
+import { fetchRecyclerCoordsMap } from '@/utils/gps';
 import type { Result } from '@/utils/pickups';
 import type { Recycler } from '@/types/recycler';
 
@@ -27,6 +28,8 @@ export interface RecyclerRow {
   rating_avg: number | null;
   completed_pickups_count: number | null;
   review_count: number | null;
+  yard_lat?: number | null;
+  yard_lng?: number | null;
 }
 
 /** The signed-in recycler's own business profile (all fields they can edit). */
@@ -54,6 +57,8 @@ export interface MyRecyclerProfile {
   licence_verified: boolean;
   rating_avg: number | null;
   completed_pickups_count: number | null;
+  yard_lat?: number | null;
+  yard_lng?: number | null;
 }
 
 export type RecyclerProfilePatch = Partial<
@@ -70,15 +75,28 @@ export type RecyclerProfilePatch = Partial<
 >;
 
 export async function fetchRecyclers(): Promise<Result<RecyclerRow[]>> {
-  const { data, error } = await supabase.rpc('list_recyclers');
+  const [{ data, error }, coordsMap] = await Promise.all([
+    supabase.rpc('list_recyclers'),
+    fetchRecyclerCoordsMap(),
+  ]);
   if (error) return { ok: false, message: friendlyError(error) };
-  return { ok: true, data: (data || []) as RecyclerRow[] };
+  const rows = ((data || []) as RecyclerRow[]).map((r) => {
+    const c = coordsMap[r.user_id];
+    return c ? { ...r, yard_lat: c.lat, yard_lng: c.lng } : r;
+  });
+  return { ok: true, data: rows };
 }
 
 export async function fetchRecycler(id: string): Promise<Result<RecyclerRow | null>> {
-  const { data, error } = await supabase.rpc('list_recyclers', { p_id: id });
+  const [{ data, error }, coordsMap] = await Promise.all([
+    supabase.rpc('list_recyclers', { p_id: id }),
+    fetchRecyclerCoordsMap(),
+  ]);
   if (error) return { ok: false, message: friendlyError(error) };
-  return { ok: true, data: ((data || []) as RecyclerRow[])[0] || null };
+  const row = ((data || []) as RecyclerRow[])[0] || null;
+  if (!row) return { ok: true, data: null };
+  const c = coordsMap[row.user_id];
+  return { ok: true, data: c ? { ...row, yard_lat: c.lat, yard_lng: c.lng } : row };
 }
 
 export interface RecyclerReviewRow {
@@ -147,7 +165,12 @@ export function toRecycler(row: RecyclerRow, materialId: string, homeArea?: stri
     address: row.yard_address || areas.join(', '),
     replyTime: '',
     completedPickups: row.completed_pickups_count || 0,
-    coordinates: { lat: 0, lng: 0, x: 50, y: 50 },
+    coordinates: {
+      lat: Number(row.yard_lat) || 0,
+      lng: Number(row.yard_lng) || 0,
+      x: 50,
+      y: 50,
+    },
     rates: { pet: rate, hdpe: Number(rates.hdpe) || 0, cans: Number(rates.cans) || 0, carton: Number(rates.carton) || 0 },
     ratesById: Object.fromEntries(Object.entries(rates).map(([k, v]) => [k, Number(v) || 0])),
     materialsBought: row.materials_bought || [],

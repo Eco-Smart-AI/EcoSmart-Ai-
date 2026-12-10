@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { friendlyError } from '@/utils/auth';
+import { getCurrentGps } from '@/utils/gps';
 import { getSelection, setSelection } from '@/utils/materials';
 
 export type PickupStatus =
@@ -77,6 +78,7 @@ export async function createPickup(input: {
   const scanId = input.scanId !== undefined ? input.scanId : getSelection().scanId;
   const { data: u } = await supabase.auth.getUser();
   if (!u.user) return { ok: false, message: 'Please sign in to request a pickup.' };
+  const gps = await getCurrentGps(2500);
   const { data, error } = await supabase
     .from('pickup_requests')
     .insert({
@@ -92,6 +94,7 @@ export async function createPickup(input: {
       area: input.area || 'Kubwa',
       scheduled_window: input.scheduledWindow,
       notes: input.notes?.trim() || null,
+      ...(gps ? { household_lat: gps.lat, household_lng: gps.lng } : {}),
       ...(isUuid(scanId) ? { scan_id: scanId } : {}),
     })
     .select('id, request_code')

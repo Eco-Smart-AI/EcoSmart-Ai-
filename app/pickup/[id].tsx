@@ -41,11 +41,13 @@ import { PickupStepper, PickupStage } from '../../components/pickup/PickupSteppe
 import { BottomNavBar } from '../../components/common/BottomNavBar';
 import { AcceptAmountModal } from '../../components/pickup/AcceptAmountModal';
 import { DisputeSheet } from '../../components/pickup/DisputeSheet';
+import { LiveDriverMap } from '../../components/pickup/LiveDriverMap';
 import { colors, fonts, shadows } from '@/theme';
 
 import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 import { showToast } from '@/utils/toast';
 import { fetchMyPickups, isUuid, openDispute, updatePickup, useLive } from '@/utils/pickups';
+import { estimateEtaMinutes, fetchPickupGps, haversineKm, type PickupGpsState } from '@/utils/gps';
 type PickupDemoStep =
   | 'g_p01'
   | 'g_p02'
@@ -93,6 +95,23 @@ export default function PickupDetailScreen() {
   const realPickup = pickupFeed.data;
   const isYard = live && realPickup?.pickup_type === 'yard_dropoff';
   const [onMyWaySending, setOnMyWaySending] = useState(false);
+  const [pickupGps, setPickupGps] = useState<PickupGpsState | null>(null);
+
+  useEffect(() => {
+    if (!live || !isUuid(requestId)) return;
+    if (realPickup?.status !== 'accepted' && realPickup?.status !== 'en_route') return;
+    let active = true;
+    const poll = async () => {
+      const gps = await fetchPickupGps(requestId);
+      if (active && gps) setPickupGps(gps);
+    };
+    poll();
+    const timer = setInterval(poll, 10_000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [live, requestId, realPickup?.status]);
 
   // Data (sample values in demo mode)
   const recyclerName = live ? realPickup?.other_party_name || 'Your recycler' : 'Kubwa Green Hub';
@@ -360,29 +379,48 @@ export default function PickupDetailScreen() {
                   </View>
 
                   {live ? (
-                    <View style={[styles.p01Map, { height: undefined, paddingVertical: 18 }]}>
-                      <View style={styles.p01MapPin}>
-                        <MapPin size={20} color={colors.onAction} />
-                      </View>
-                      <Text style={[styles.p01MapText, { textAlign: 'center', paddingHorizontal: 16 }]}>
-                        {realPickup?.address || ''}
-                      </Text>
-                      {isYard && !!realPickup?.address && (
-                        <TouchableOpacity
-                          onPress={() =>
-                            Linking.openURL(
-                              'https://www.google.com/maps/search/?api=1&query=' +
-                                encodeURIComponent(realPickup.address + ', Abuja')
-                            )
+                    <View>
+                      {!isYard && (realPickup?.status === 'accepted' || realPickup?.status === 'en_route') && (
+                        <LiveDriverMap
+                          driverLabel={recyclerName}
+                          driverCoords={pickupGps?.driver || undefined}
+                          householdCoords={pickupGps?.household || undefined}
+                          distanceKm={
+                            pickupGps?.driver && pickupGps?.household
+                              ? haversineKm(pickupGps.driver, pickupGps.household)
+                              : 0.6
                           }
-                          activeOpacity={0.7}
-                          style={{ marginTop: 8 }}
-                        >
-                          <Text style={[styles.p01MapText, { color: colors.action, textDecorationLine: 'underline' }]}>
-                            Open in Maps
-                          </Text>
-                        </TouchableOpacity>
+                          etaMinutes={
+                            pickupGps?.driver && pickupGps?.household
+                              ? estimateEtaMinutes(haversineKm(pickupGps.driver, pickupGps.household))
+                              : 8
+                          }
+                        />
                       )}
+                      <View style={[styles.p01Map, { height: undefined, paddingVertical: 14 }]}>
+                        <View style={styles.p01MapPin}>
+                          <MapPin size={20} color={colors.onAction} />
+                        </View>
+                        <Text style={[styles.p01MapText, { textAlign: 'center', paddingHorizontal: 16 }]}>
+                          {realPickup?.address || ''}
+                        </Text>
+                        {isYard && !!realPickup?.address && (
+                          <TouchableOpacity
+                            onPress={() =>
+                              Linking.openURL(
+                                'https://www.google.com/maps/search/?api=1&query=' +
+                                  encodeURIComponent(realPickup.address + ', Abuja')
+                              )
+                            }
+                            activeOpacity={0.7}
+                            style={{ marginTop: 8 }}
+                          >
+                            <Text style={[styles.p01MapText, { color: colors.action, textDecorationLine: 'underline' }]}>
+                              Open in Maps
+                            </Text>
+                          </TouchableOpacity>
+                        )}
+                      </View>
                     </View>
                   ) : (
                   <View style={styles.p01Map}>

@@ -30,6 +30,7 @@ import { SHOW_DEMO_TOOLS } from '@/utils/demo';
 import { showToast } from '@/utils/toast';
 import { MATERIALS, ABUJA_AREAS, useMarketRates } from '@/utils/materials';
 import { fetchMyRecyclerProfile, saveMyRecyclerProfile } from '@/utils/recyclers';
+import { getCurrentGps } from '@/utils/gps';
 import { useProfile } from '@/utils/auth';
 type SetupStep = 'step1' | 'step2' | 'step3' | 'step4' | 'live';
 type OperationSize = 'just_me' | 'small_team' | 'facility';
@@ -53,6 +54,9 @@ export default function RecyclerSetupScreen() {
 
   // Step 2 state
   const [yardAddress, setYardAddress] = useState(SHOW_DEMO_TOOLS ? '12 Gado Nasko Road, Kubwa' : '');
+  const [yardLat, setYardLat] = useState<number | null>(null);
+  const [yardLng, setYardLng] = useState<number | null>(null);
+  const [locatingYard, setLocatingYard] = useState(false);
   const [coveredAreas, setCoveredAreas] = useState<string[]>(SHOW_DEMO_TOOLS ? ['Kubwa', 'Dutse', 'Byazhin'] : []);
   const [workDays, setWorkDays] = useState<string[]>([
     'Mon',
@@ -99,6 +103,10 @@ export default function RecyclerSetupScreen() {
       if (p.operation_size === 'just_me' || p.operation_size === 'small_team' || p.operation_size === 'facility')
         setOperationSize(p.operation_size);
       if (p.yard_address) setYardAddress(p.yard_address);
+      if (Number.isFinite(p.yard_lat) && Number.isFinite(p.yard_lng)) {
+        setYardLat(Number(p.yard_lat));
+        setYardLng(Number(p.yard_lng));
+      }
       if (p.covered_areas?.length) setCoveredAreas(p.covered_areas);
       if (p.work_days?.length) setWorkDays(p.work_days);
       if (p.opens_at) setOpensAt(p.opens_at);
@@ -178,6 +186,7 @@ export default function RecyclerSetupScreen() {
       description: description.trim() || null,
       operation_size: operationSize,
       yard_address: yardAddress.trim() || null,
+      ...(yardLat != null && yardLng != null ? { yard_lat: yardLat, yard_lng: yardLng } : {}),
       covered_areas: coveredAreas,
       work_days: workDays,
       opens_at: opensAt.trim() || null,
@@ -513,15 +522,29 @@ export default function RecyclerSetupScreen() {
 
                 <TouchableOpacity
                   style={styles.useCurrentLocLink}
-                  onPress={() =>
-                    SHOW_DEMO_TOOLS
-                      ? setYardAddress('12 Gado Nasko Road, Kubwa')
-                      : showToast('Type your yard address, e.g. 12 Gado Nasko Road, Kubwa.')
-                  }
+                  onPress={async () => {
+                    if (locatingYard) return;
+                    setLocatingYard(true);
+                    const coords = await getCurrentGps();
+                    setLocatingYard(false);
+                    if (!coords) {
+                      showToast('Could not get GPS — allow location permission or type your address.');
+                      return;
+                    }
+                    setYardLat(coords.lat);
+                    setYardLng(coords.lng);
+                    showToast(`Yard GPS pinned (${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)})`);
+                  }}
                   activeOpacity={0.7}
                 >
                   <Navigation size={13} color={colors.action} />
-                  <Text style={styles.useCurrentLocText}>Use my current location</Text>
+                  <Text style={styles.useCurrentLocText}>
+                    {locatingYard
+                      ? 'Getting GPS location…'
+                      : yardLat != null && yardLng != null
+                      ? `GPS pinned (${yardLat.toFixed(4)}, ${yardLng.toFixed(4)}) · Update`
+                      : 'Use my current GPS location'}
+                  </Text>
                 </TouchableOpacity>
 
                 <Text style={styles.fieldLabel}>Areas you cover</Text>
