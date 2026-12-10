@@ -1,18 +1,41 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Dimensions } from 'react-native';
-import Svg, {
-  Rect,
-  Circle,
-  Path,
-  G,
-  Text as SvgText,
-  Defs,
-  LinearGradient,
-  Stop,
-} from 'react-native-svg';
-import { ShieldCheck, Star, MapPin, ChevronRight, Clock, Navigation } from 'lucide-react-native';
+import React, { useMemo } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { ShieldCheck, Star, MapPin, ChevronRight, Clock } from 'lucide-react-native';
 import { Recycler } from '../../types/recycler';
 import { colors, fonts } from '@/theme';
+import { OsmLeafletMap, type MapMarkerItem } from '../maps/OsmLeafletMap';
+
+const ABUJA_AREA_COORDS: Record<string, { lat: number; lng: number }> = {
+  kubwa: { lat: 9.1538, lng: 7.3220 },
+  dutse: { lat: 9.1422, lng: 7.3670 },
+  byazhin: { lat: 9.1670, lng: 7.3160 },
+  gwarinpa: { lat: 9.1099, lng: 7.4042 },
+  wuse: { lat: 9.0765, lng: 7.4820 },
+  maitama: { lat: 9.0882, lng: 7.4934 },
+  garki: { lat: 9.0331, lng: 7.4860 },
+  lugbe: { lat: 8.9850, lng: 7.3720 },
+  bwari: { lat: 9.2833, lng: 7.3833 },
+  jabi: { lat: 9.0643, lng: 7.4250 },
+};
+
+function resolveRecyclerCoords(r: Recycler, idx: number): { lat: number; lng: number } {
+  if (
+    r.coordinates &&
+    Number.isFinite(r.coordinates.lat) &&
+    Number.isFinite(r.coordinates.lng) &&
+    r.coordinates.lat !== 0 &&
+    r.coordinates.lng !== 0
+  ) {
+    return { lat: r.coordinates.lat, lng: r.coordinates.lng };
+  }
+  const areaKey = (r.serviceAreas?.[0] || r.address || 'kubwa').toLowerCase();
+  const match = Object.keys(ABUJA_AREA_COORDS).find((k) => areaKey.includes(k));
+  const base = match ? ABUJA_AREA_COORDS[match] : ABUJA_AREA_COORDS.kubwa;
+  // Deterministic tiny offset so multiple recyclers in the same area don't stack on 1 pixel
+  const offsetLat = ((idx % 5) - 2) * 0.0035;
+  const offsetLng = ((Math.floor(idx / 5) % 5) - 1) * 0.004;
+  return { lat: base.lat + offsetLat, lng: base.lng + offsetLng };
+}
 
 interface Props {
   recyclers: Recycler[];
@@ -32,160 +55,47 @@ export const InteractiveMapView: React.FC<Props> = ({
   const estimatedPay = Math.round(selectedRecycler.rates.pet * userWeightKg);
   const belowPickupMin = userWeightKg < selectedRecycler.minPickupKg;
 
+  const mapMarkers: MapMarkerItem[] = useMemo(
+    () =>
+      recyclers.map((recycler, idx) => {
+        const coords = resolveRecyclerCoords(recycler, idx);
+        return {
+          id: recycler.id,
+          lat: coords.lat,
+          lng: coords.lng,
+          label: `₦${recycler.rates.pet}/kg`,
+          active: selectedRecycler.id === recycler.id,
+          muted: !recycler.openToday,
+          kind: 'price',
+          onPress: () => onSelectRecycler(recycler),
+        };
+      }),
+    [recyclers, selectedRecycler.id, onSelectRecycler]
+  );
+
+  const selectedCenter = useMemo(() => {
+    const idx = recyclers.findIndex((r) => r.id === selectedRecycler.id);
+    return resolveRecyclerCoords(selectedRecycler, Math.max(0, idx));
+  }, [recyclers, selectedRecycler]);
+
   return (
     <View style={styles.container}>
       {/* Map Header Instruction */}
       <View style={styles.mapHeaderBanner}>
         <Text style={styles.mapHeaderText}>
-          Pins show what each recycler pays per kg for PET.
+          Live Abuja map — tap any price pin to view that recycler.
         </Text>
       </View>
 
-      {/* Interactive Graphic Map Canvas */}
+      {/* Real OpenStreetMap (Leaflet) Canvas */}
       <View style={styles.mapCanvasContainer}>
-        <Svg width="100%" height={320} viewBox="0 0 380 320">
-          <Defs>
-            <LinearGradient id="mapBgGrad" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0%" stopColor={colors.brandTint} stopOpacity="1" />
-              <Stop offset="50%" stopColor={colors.brandTint} stopOpacity="1" />
-              <Stop offset="100%" stopColor={colors.brandTint} stopOpacity="1" />
-            </LinearGradient>
-            <LinearGradient id="riverGrad" x1="0" y1="0" x2="1" y2="0">
-              <Stop offset="0%" stopColor="#C4E0E5" stopOpacity="0.8" />
-              <Stop offset="100%" stopColor="#A8D0D9" stopOpacity="0.9" />
-            </LinearGradient>
-          </Defs>
-
-          {/* Background Landmass */}
-          <Rect width="380" height="320" fill="url(#mapBgGrad)" />
-
-          {/* District Greenery / Parks */}
-          <Path
-            d="M 20,40 Q 60,10 110,35 Q 160,60 140,110 Q 110,140 50,120 Z"
-            fill="#D5E8C8"
-            opacity={0.7}
-          />
-          <Path
-            d="M 260,180 Q 320,160 360,200 Q 380,260 320,290 Q 270,300 250,240 Z"
-            fill="#D5E8C8"
-            opacity={0.7}
-          />
-
-          {/* Waterway / Stream */}
-          <Path
-            d="M 0,160 Q 80,180 160,130 T 300,160 T 380,120"
-            stroke="url(#riverGrad)"
-            strokeWidth="12"
-            fill="none"
-            opacity={0.6}
-          />
-
-          {/* Road Network (Kubwa / Abuja expressway & grid) */}
-          {/* Main Expressway (Bwari - Kubwa Expressway) */}
-          <Path
-            d="M 30,0 L 350,320"
-            stroke={colors.surface}
-            strokeWidth="10"
-            fill="none"
-          />
-          <Path
-            d="M 30,0 L 350,320"
-            stroke={colors.border}
-            strokeWidth="2"
-            strokeDasharray="6,6"
-            fill="none"
-          />
-
-          {/* Gado Nasko Road */}
-          <Path
-            d="M 0,120 Q 180,100 380,140"
-            stroke={colors.surface}
-            strokeWidth="8"
-            fill="none"
-          />
-          <Path
-            d="M 0,120 Q 180,100 380,140"
-            stroke={colors.border}
-            strokeWidth="1.5"
-            fill="none"
-          />
-
-          {/* Byazhin Road */}
-          <Path
-            d="M 120,320 Q 160,200 200,40"
-            stroke={colors.surface}
-            strokeWidth="7"
-            fill="none"
-          />
-
-          {/* Arab Road / Inner Arteries */}
-          <Path
-            d="M 60,260 L 280,240"
-            stroke={colors.surface}
-            strokeWidth="5"
-            fill="none"
-          />
-          <Path
-            d="M 220,20 L 360,80"
-            stroke={colors.surface}
-            strokeWidth="5"
-            fill="none"
-          />
-
-          {/* Road Labels */}
-          <SvgText x="190" y="98" fill={colors.inkMuted} fontSize="9" fontWeight="600">
-            GADO NASKO ROAD
-          </SvgText>
-          <SvgText x="60" y="190" fill={colors.inkMuted} fontSize="9" fontWeight="600">
-            KUBWA DISTRICT
-          </SvgText>
-          <SvgText x="270" y="60" fill={colors.inkMuted} fontSize="9" fontWeight="600">
-            BWARI WAY
-          </SvgText>
-
-          {/* User Location Pulse Indicator (Home · Kubwa) */}
-          <G x="145" y="160">
-            <Circle r="18" fill={colors.action} opacity={0.15} />
-            <Circle r="10" fill={colors.action} opacity={0.35} />
-            <Circle r="5" fill={colors.action} />
-            <Circle r="2.5" fill={colors.surface} />
-          </G>
-          <SvgText x="130" y="190" fill={colors.action} fontSize="10" fontWeight="700">
-            You (Kubwa)
-          </SvgText>
-        </Svg>
-
-        {/* Floating Interactive Price Pins overlay */}
-        {recyclers.map((recycler) => {
-          const isSelected = selectedRecycler.id === recycler.id;
-          return (
-            <TouchableOpacity
-              key={recycler.id}
-              style={[
-                styles.mapPin,
-                {
-                  left: `${recycler.coordinates.x}%`,
-                  top: `${recycler.coordinates.y}%`,
-                },
-                isSelected && styles.mapPinActive,
-                !recycler.openToday && styles.mapPinClosed,
-              ]}
-              onPress={() => onSelectRecycler(recycler)}
-              activeOpacity={0.8}
-            >
-              <Text
-                style={[
-                  styles.mapPinPrice,
-                  isSelected && styles.mapPinPriceActive,
-                  !recycler.openToday && styles.mapPinPriceClosed,
-                ]}
-              >
-                ₦{recycler.rates.pet}
-              </Text>
-              {isSelected && <View style={styles.pinArrow} />}
-            </TouchableOpacity>
-          );
-        })}
+        <OsmLeafletMap
+          center={selectedCenter}
+          zoom={13}
+          height={320}
+          markers={mapMarkers}
+          showLocateButton={true}
+        />
       </View>
 
       {/* Selected Recycler Sliding Preview Card (matching G-F01m) */}

@@ -19,19 +19,34 @@ import { LanguageBottomSheet } from '../components/sheets/LanguageBottomSheet';
 import { colors, fonts } from '@/theme';
 
 import { showToast } from '@/utils/toast';
+import { verifyEmailOtp, resendEmailOtp } from '@/utils/auth';
 export default function VerifyPhoneScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
   const { t } = useTranslation();
 
+  const isEmailMode = params.mode === 'email' || Boolean(params.email);
+  const rawEmail = ((params.email as string) || '').trim().toLowerCase();
   const rawPhone = (params.phone as string) || '0803 000 0089';
-  // Mask phone for privacy: e.g. 080•••••89
-  const maskedPhone = rawPhone.length > 5
+
+  const maskEmail = (addr: string) => {
+    const [local, domain] = addr.split('@');
+    if (!domain) return addr;
+    const prefix = local.slice(0, Math.min(3, local.length));
+    return `${prefix}•••••@${domain}`;
+  };
+
+  // Mask phone or email for privacy
+  const maskedTarget = isEmailMode && rawEmail
+    ? maskEmail(rawEmail)
+    : rawPhone.length > 5
     ? `${rawPhone.slice(0, 3)}•••••${rawPhone.slice(-2)}`
     : '080•••••89';
 
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [hasError, setHasError] = useState(false);
+  const [errorText, setErrorText] = useState('');
+  const [verifying, setVerifying] = useState(false);
   const [resendTimer, setResendTimer] = useState(57);
   const [canResend, setCanResend] = useState(false);
   const [langSheetVisible, setLangSheetVisible] = useState(false);
@@ -94,9 +109,27 @@ export default function VerifyPhoneScreen() {
     }
   };
 
-  const validateOtp = (code: string) => {
-    // For demo purposes, '000000' triggers the wrong code error state (S-06b),
-    // while other codes successfully verify and navigate to S-07
+  const validateOtp = async (code: string) => {
+    if (verifying) return;
+    if (isEmailMode && rawEmail) {
+      setVerifying(true);
+      setHasError(false);
+      setErrorText('');
+      const res = await verifyEmailOtp(rawEmail, code);
+      setVerifying(false);
+      if (!res.ok) {
+        setHasError(true);
+        setErrorText(res.message);
+        return;
+      }
+      router.replace({
+        pathname: '/account-verified',
+        params: { phone: rawPhone, email: rawEmail, role: params.role || 'household' },
+      });
+      return;
+    }
+
+    // Demo mode fallback: '000000' triggers the wrong code error state (S-06b)
     if (code === '000000') {
       setHasError(true);
     } else {
@@ -115,10 +148,19 @@ export default function VerifyPhoneScreen() {
     }
   };
 
-  const handleResend = () => {
+  const handleResend = async () => {
+    if (isEmailMode && rawEmail) {
+      const res = await resendEmailOtp(rawEmail);
+      if (!res.ok) {
+        showToast(res.message);
+        return;
+      }
+      showToast('A new 6-digit code was sent to your email.');
+    }
     setResendTimer(59);
     setCanResend(false);
     setHasError(false);
+    setErrorText('');
     setOtp(['', '', '', '', '', '']);
     inputRefs.current[0]?.focus();
   };
@@ -146,14 +188,16 @@ export default function VerifyPhoneScreen() {
             <View style={styles.errorBanner}>
               <AlertCircle size={18} color={colors.errorText} />
               <Text style={styles.errorBannerText}>
-                {t('verifyPhone.wrongCode')}
+                {errorText || t('verifyPhone.wrongCode')}
               </Text>
             </View>
           ) : (
             <View style={styles.successBanner}>
               <Check size={16} color={colors.action} strokeWidth={2.5} />
               <Text style={styles.successBannerText}>
-                {t('verifyPhone.codeSent', { phone: maskedPhone })}
+                {isEmailMode
+                  ? `6-digit code sent to ${maskedTarget}`
+                  : t('verifyPhone.codeSent', { phone: maskedTarget })}
               </Text>
             </View>
           )}
@@ -168,10 +212,12 @@ export default function VerifyPhoneScreen() {
 
         {/* Headings */}
         <View style={styles.headingSection}>
-          <Text style={styles.title}>{t('verifyPhone.title')}</Text>
+          <Text style={styles.title}>
+            {isEmailMode ? 'Verify your email' : t('verifyPhone.title')}
+          </Text>
           <Text style={styles.subtitle}>
-            {t('verifyPhone.subtitle')}{' '}
-            <Text style={styles.boldPhone}>{maskedPhone}</Text>.
+            {isEmailMode ? 'Enter the 6-digit code sent to ' : `${t('verifyPhone.subtitle')} `}
+            <Text style={styles.boldPhone}>{maskedTarget}</Text>.
           </Text>
           <TouchableOpacity
             onPress={() => router.back()}

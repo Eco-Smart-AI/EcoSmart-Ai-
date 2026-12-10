@@ -31,7 +31,7 @@ import { colors, fonts } from '@/theme';
 
 import { showToast } from '@/utils/toast';
 import { SHOW_DEMO_TOOLS } from '@/utils/demo';
-import { signUpWithPhone } from '@/utils/auth';
+import { signUpWithPhone, signUpWithEmailOtp } from '@/utils/auth';
 export default function SignUpScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
@@ -70,14 +70,37 @@ export default function SignUpScreen() {
     if (!agreedToTerms) return showToast('Please agree to the Terms and Privacy Policy.');
 
     if (!SHOW_DEMO_TOOLS) {
-      // Real account in Supabase (phone + password; SMS codes come later).
       setSubmitting(true);
+      const cleanEmail = email.trim().toLowerCase();
+
+      // If user provided an email, use Supabase Email OTP verification flow
+      if (cleanEmail) {
+        const res = await signUpWithEmailOtp({
+          phone,
+          password,
+          fullName: fullName.trim(),
+          role: isHousehold ? 'household' : 'recycler',
+          email: cleanEmail,
+        });
+        setSubmitting(false);
+        if (!res.ok) return showToast(res.message);
+        if (res.needsVerification) {
+          router.push({
+            pathname: '/verify-phone' as any,
+            params: { email: cleanEmail, phone: `+234${phone.replace(/^0+/, '')}`, role, mode: 'email' },
+          });
+          return;
+        }
+        router.replace({ pathname: '/account-verified' as any, params: { role } });
+        return;
+      }
+
+      // Phone-only fallback (no SMS gateway yet)
       const res = await signUpWithPhone({
         phone,
         password,
         fullName: fullName.trim(),
         role: isHousehold ? 'household' : 'recycler',
-        email: email.trim() || undefined,
       });
       setSubmitting(false);
       if (!res.ok) return showToast(res.message);

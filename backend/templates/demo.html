@@ -20,7 +20,7 @@
         </div>
         <div>
           <h1 class="text-lg font-extrabold text-slate-900">EcoSmart AI — Paired YOLOv8 Waste Vision & 1kg Lab</h1>
-          <p class="text-xs text-slate-500">Letterbox Aspect-Ratio Preserved · Per-Class NMS · Multi-Material Valuation (Plastics + Cans + Cartons + Glass)</p>
+          <p class="text-xs text-slate-500">Letterbox Aspect-Ratio Preserved · Per-Class NMS · All 9 Categories (Plastic, Glass, Paper, Cardboard, Aluminium, Steel, Electronics, Batteries, Textiles)</p>
         </div>
       </div>
       <div id="healthBadge" class="px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2">
@@ -104,6 +104,18 @@
             <button onclick="simulateScan('sachet', 60)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-50 text-xs font-semibold text-slate-700 border border-slate-200">
               60 Pure Water Sachets
             </button>
+            <button onclick="simulateScan('steel', 3)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-50 text-xs font-semibold text-slate-700 border border-slate-200">
+              3 Steel Scrap (~1 kg)
+            </button>
+            <button onclick="simulateScan('electronics', 2)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-50 text-xs font-semibold text-slate-700 border border-slate-200">
+              2 Electronics (~0.8 kg)
+            </button>
+            <button onclick="simulateScan('batteries', 10)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-50 text-xs font-semibold text-slate-700 border border-slate-200">
+              10 Batteries (~0.5 kg)
+            </button>
+            <button onclick="simulateScan('textiles', 4)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-50 text-xs font-semibold text-slate-700 border border-slate-200">
+              4 Clothes (~1 kg)
+            </button>
           </div>
         </div>
       </div>
@@ -120,6 +132,12 @@
 
     <!-- RIGHT COLUMN: BOTTLE -> 1KG CALCULATOR, PRICE & SELECTIVE TRAINING VAULT -->
     <section class="lg:col-span-5 space-y-5">
+      <!-- Anti-Cheat / AI Forensics Banner -->
+      <div id="fraudAlertBox" class="hidden rounded-2xl p-4 text-xs space-y-1 border">
+        <div id="fraudAlertTitle" class="font-extrabold text-sm"></div>
+        <p id="fraudAlertMsg"></p>
+      </div>
+
       <!-- Honest Empty State Banner (shown when a photo has 0 detections) -->
       <div id="emptyAlertBox" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 text-xs text-amber-900 space-y-1">
         <div class="font-extrabold text-sm">⚠️ No recyclables detected in this photo</div>
@@ -215,12 +233,17 @@
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Base Material Category</label>
             <select id="bucketSelect" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-xs bg-white">
-              <option value="pet">PET Plastic Bottles (₦120/kg · 50 = 1kg)</option>
-              <option value="hdpe">HDPE Hard Plastic (₦105/kg · 17 = 1kg)</option>
-              <option value="cans">Aluminium Cans (₦600/kg · 67 = 1kg)</option>
-              <option value="carton">Cardboard Cartons (₦60/kg · 8 = 1kg)</option>
-              <option value="sachet">Pure Water Sachets (₦50/kg · 333 = 1kg)</option>
-              <option value="glass">Glass Bottles (₦30/kg · 4 = 1kg)</option>
+              <option value="pet">Plastic — PET Bottles (₦120/kg · 50 = 1kg)</option>
+              <option value="hdpe">Plastic — HDPE Hard Plastic (₦105/kg · 17 = 1kg)</option>
+              <option value="sachet">Plastic — Pure Water Sachets (₦50/kg · 333 = 1kg)</option>
+              <option value="glass">Glass — Bottles & Jars (₦30/kg · 4 = 1kg)</option>
+              <option value="paper">Paper — Office, News & Books (₦70/kg · 20 = 1kg)</option>
+              <option value="carton">Cardboard — Boxes & Cartons (₦60/kg · 8 = 1kg)</option>
+              <option value="cans">Aluminium — Cans & Foil (₦600/kg · 67 = 1kg)</option>
+              <option value="steel">Steel — Scrap Metal (₦350/kg · 3 = 1kg)</option>
+              <option value="electronics">Electronics — E-Waste (₦500/kg · 3 = 1kg)</option>
+              <option value="batteries">Batteries — All Types (₦400/kg · 20 = 1kg)</option>
+              <option value="textiles">Textiles — Clothes (₦80/kg · 4 = 1kg)</option>
             </select>
           </div>
           <div>
@@ -267,7 +290,9 @@
         const data = await res.json();
         const badge = document.getElementById('healthBadge');
         if (data.instance_onnx_loaded && data.material_onnx_loaded) {
-          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-600"></span><span>Paired ONNX Active · Instance (7 cls) + Material/Cans (8 cls)</span>`;
+          const instCnt = Object.keys(data.instance_classes || {}).length;
+          const matCnt = Object.keys(data.material_classes || {}).length;
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-600"></span><span>Paired ONNX Active · Instance (${instCnt} cls) + ${data.material_model} (${matCnt} cls)</span>`;
         } else if (data.instance_onnx_loaded) {
           badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-600"></span><span>Instance ONNX Active (${data.classes_count} classes)</span>`;
         } else {
@@ -377,8 +402,36 @@
       }
     }
 
-    // Preserves aspect ratio up to 1024px max side before sending to Python letterbox pipeline
-    function processImageSource(imgElement) {
+    function renderFraudCheck(fc, blockedError = null) {
+      const box = document.getElementById('fraudAlertBox');
+      const title = document.getElementById('fraudAlertTitle');
+      const msg = document.getElementById('fraudAlertMsg');
+      if (!fc) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden', 'bg-red-50', 'border-red-300', 'text-red-900', 'bg-amber-50', 'border-amber-300', 'text-amber-900', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+      if (fc.status === 'blocked') {
+        box.classList.add('bg-red-50', 'border-red-300', 'text-red-900');
+        title.textContent = `🚫 Blocked — AI / Invalid Image Detected (Risk ${fc.risk_score}/100)`;
+        msg.textContent = blockedError || (fc.reasons || []).join(' ');
+      } else if (fc.status === 'warning') {
+        box.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-900');
+        title.textContent = `⚠️ Authenticity Warning (Risk ${fc.risk_score}/100)`;
+        msg.textContent = (fc.reasons || []).join(' ');
+      } else {
+        box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+        title.textContent = fc.camera_model
+          ? `🛡️ Authentic Camera Photo Verified (${fc.camera_model})`
+          : `🛡️ Forensics Check Passed (No AI Metadata / Not Duplicate)`;
+        msg.textContent = fc.has_camera_exif
+          ? 'Real camera EXIF metadata detected · No AI signatures · Unique scan.'
+          : 'No AI generator signatures or C2PA markers found · Unique scan.';
+      }
+    }
+
+    // Preserves aspect ratio up to 1024px max side; sends raw File when available so EXIF/C2PA/PNG chunks stay intact for AI forensics
+    function processImageSource(imgElement, rawFile = null) {
       document.getElementById('canvasPlaceholder').classList.add('hidden');
       const srcW = imgElement.videoWidth || imgElement.naturalWidth || 640;
       const srcH = imgElement.videoHeight || imgElement.naturalHeight || 640;
@@ -391,16 +444,34 @@
       ctx.drawImage(imgElement, 0, 0, canvas.width, canvas.height);
 
       currentImageBase64 = canvas.toDataURL('image/jpeg', 0.80);
-      const sizeKb = Math.round((currentImageBase64.length * 3) / 4 / 1024);
+      const sizeKb = rawFile
+        ? Math.round(rawFile.size / 1024)
+        : Math.round((currentImageBase64.length * 3) / 4 / 1024);
       document.getElementById('imgSize').textContent = `${sizeKb} KB`;
 
-      fetch('/api/scan', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ image_base64: currentImageBase64 }),
-      })
+      let fetchPromise;
+      if (rawFile) {
+        const fd = new FormData();
+        fd.append('image', rawFile);
+        fd.append('capture_source', 'lab_upload');
+        fetchPromise = fetch('/api/scan', { method: 'POST', body: fd });
+      } else {
+        fetchPromise = fetch('/api/scan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ image_base64: currentImageBase64, capture_source: 'camera' }),
+        });
+      }
+
+      fetchPromise
         .then((r) => r.json())
         .then((res) => {
+          renderFraudCheck(res.fraud_check, res.error);
+          if (res.blocked) {
+            lastDetections = [];
+            updateValuationUI(null, [], res.inference_time_ms, res.error);
+            return;
+          }
           if (res.success) {
             lastDetections = res.detections || [];
             updateValuationUI(res.valuation, res.detections, res.inference_time_ms, res.message);
@@ -412,7 +483,7 @@
       const file = e.target.files[0];
       if (!file) return;
       const img = new Image();
-      img.onload = () => processImageSource(img);
+      img.onload = () => processImageSource(img, file);
       img.src = URL.createObjectURL(file);
     });
 

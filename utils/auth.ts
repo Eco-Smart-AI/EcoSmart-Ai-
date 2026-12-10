@@ -80,6 +80,92 @@ export async function signUpWithPhone(input: {
   return { ok: true };
 }
 
+/**
+ * Create an account with real Email + Password so Supabase sends a 6-digit Email OTP.
+ * Requires "Confirm email" ON and `{{ .Token }}` in the Supabase Confirm Signup template.
+ */
+export async function signUpWithEmailOtp(input: {
+  phone: string;
+  password: string;
+  fullName: string;
+  role: 'household' | 'recycler';
+  email: string;
+}): Promise<{ ok: true; needsVerification: boolean } | { ok: false; message: string }> {
+  const phone = normalisePhone(input.phone);
+  if (!phone) return { ok: false, message: 'Enter a valid Nigerian phone number.' };
+  const cleanEmail = input.email.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    return { ok: false, message: 'Enter a valid email address.' };
+  }
+
+  const { data, error } = await supabase.auth.signUp({
+    email: cleanEmail,
+    password: input.password,
+    options: {
+      data: {
+        full_name: input.fullName.trim(),
+        phone: `+${phone}`,
+        role: input.role,
+        contact_email: cleanEmail,
+      },
+    },
+  });
+
+  if (error) {
+    const msg = (error.message || '').toLowerCase();
+    if (msg.includes('rate limit')) {
+      return { ok: false, message: 'Email rate limit reached (Supabase free tier allows 2 emails/hour). Wait a bit or connect custom SMTP.' };
+    }
+    if (msg.includes('already registered') || msg.includes('already exists')) {
+      return { ok: false, message: 'This email already has an account. Sign in instead.' };
+    }
+    return { ok: false, message: error.message || 'Could not send verification email.' };
+  }
+
+  // When Supabase returns an obfuscated existing user with empty identities
+  if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+    return { ok: false, message: 'This email already has an account. Sign in instead.' };
+  }
+
+  return { ok: true, needsVerification: !data.session };
+}
+
+/** Verify the 6-digit Email OTP code sent by Supabase on sign-up. */
+export async function verifyEmailOtp(
+  email: string,
+  token: string
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  const cleanEmail = email.trim().toLowerCase();
+  const cleanToken = token.replace(/\D/g, '');
+  if (cleanToken.length !== 6) {
+    return { ok: false, message: 'Enter the full 6-digit code from your email.' };
+  }
+  const { error } = await supabase.auth.verifyOtp({
+    email: cleanEmail,
+    token: cleanToken,
+    type: 'signup',
+  });
+  if (error) {
+    return { ok: false, message: error.message || 'Invalid or expired code. Please try again.' };
+  }
+  return { ok: true };
+}
+
+/** Resend the 6-digit Email OTP code for sign-up. */
+export async function resendEmailOtp(
+  email: string
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  const cleanEmail = email.trim().toLowerCase();
+  const { error } = await supabase.auth.resend({
+    type: 'signup',
+    email: cleanEmail,
+  });
+  if (error) {
+    return { ok: false, message: error.message || 'Could not resend code. Please wait and try again.' };
+  }
+  return { ok: true };
+}
+
 /** Sign in with a phone number (households, recyclers) or an email (admins). */
 export async function signIn(
   identifier: string,
@@ -157,9 +243,9 @@ export async function saveMyAddress(address: string, area?: string) {
   return updateMyProfile(area ? { address, area } : { address });
 }
 
-/** Where each kind of account lands after signing in. */
+/** Where each kind of account lands after signing in on the public app (Admin uses standalone admin-site). */
 export const homeFor = (role: Role) =>
-  role === 'admin' ? '/admin' : role === 'recycler' ? '/recycler/home' : '/home';
+  role === 'recycler' ? '/recycler/home' : '/home';
 
 /** The signed-in person's profile (null while loading or when signed out). */
 export function useProfile() {

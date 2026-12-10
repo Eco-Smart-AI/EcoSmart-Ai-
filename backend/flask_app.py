@@ -36,10 +36,14 @@ os.environ["NUMEXPR_NUM_THREADS"] = "1"
 
 import ast
 import base64
+import hashlib
 import io
 import json
+import re
 import sqlite3
 import time
+import urllib.error
+import urllib.request
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -86,6 +90,11 @@ BUCKET_INDEX_FOR_YOLO_TXT = {
     "carton": 3,
     "glass": 4,
     "sachet": 5,
+    "paper": 6,
+    "steel": 7,
+    "electronics": 8,
+    "batteries": 9,
+    "textiles": 10,
 }
 
 NIGERIAN_MATERIAL_BUCKETS: Dict[str, Dict[str, Any]] = {
@@ -127,8 +136,8 @@ NIGERIAN_MATERIAL_BUCKETS: Dict[str, Dict[str, Any]] = {
     },
     "carton": {
         "id": "carton",
-        "name": "Cardboard & Paper Cartons",
-        "local_examples": "Indomie cartons, brown boxes, UHT juice/milk cartons, office paper",
+        "name": "Cardboard Boxes & Cartons",
+        "local_examples": "Indomie cartons, brown delivery boxes, UHT juice/milk cartons",
         "unit_name_singular": "carton",
         "unit_name_plural": "cartons",
         "avg_unit_weight_kg": 0.125,  # 125g per medium carton
@@ -136,6 +145,18 @@ NIGERIAN_MATERIAL_BUCKETS: Dict[str, Dict[str, Any]] = {
         "default_rate_naira": 60,
         "min_rate_naira": 40,
         "max_rate_naira": 80,
+    },
+    "paper": {
+        "id": "paper",
+        "name": "Paper (Office, News & Books)",
+        "local_examples": "Office A4 paper, newspapers, notebooks, magazines",
+        "unit_name_singular": "paper bundle",
+        "unit_name_plural": "paper bundles",
+        "avg_unit_weight_kg": 0.050,  # 50g per newspaper / paper stack
+        "units_per_1kg": 20,         # ~20 bundles = 1 kg
+        "default_rate_naira": 70,
+        "min_rate_naira": 50,
+        "max_rate_naira": 100,
     },
     "glass": {
         "id": "glass",
@@ -161,6 +182,54 @@ NIGERIAN_MATERIAL_BUCKETS: Dict[str, Dict[str, Any]] = {
         "min_rate_naira": 30,
         "max_rate_naira": 70,
     },
+    "steel": {
+        "id": "steel",
+        "name": "Steel & Scrap Metal",
+        "local_examples": "Scrap iron, steel pipes, metal tools, old pots & roofing sheets",
+        "unit_name_singular": "metal piece",
+        "unit_name_plural": "metal pieces",
+        "avg_unit_weight_kg": 0.350,  # 350g avg scrap piece
+        "units_per_1kg": 3,          # ~3 pieces = 1 kg
+        "default_rate_naira": 350,
+        "min_rate_naira": 250,
+        "max_rate_naira": 450,
+    },
+    "electronics": {
+        "id": "electronics",
+        "name": "Electronics & E-Waste",
+        "local_examples": "Old phones, laptops, circuit boards, keyboards, TVs, power cables",
+        "unit_name_singular": "device",
+        "unit_name_plural": "devices",
+        "avg_unit_weight_kg": 0.400,  # 400g avg small electronic device
+        "units_per_1kg": 3,          # ~3 devices = 1 kg
+        "default_rate_naira": 500,
+        "min_rate_naira": 300,
+        "max_rate_naira": 800,
+    },
+    "batteries": {
+        "id": "batteries",
+        "name": "Batteries (All Types)",
+        "local_examples": "AA/AAA cells, phone batteries, power banks, inverter & car batteries",
+        "unit_name_singular": "battery",
+        "unit_name_plural": "batteries",
+        "avg_unit_weight_kg": 0.050,  # 50g avg small battery (car batteries weighed on scale)
+        "units_per_1kg": 20,         # ~20 small batteries = 1 kg
+        "default_rate_naira": 400,
+        "min_rate_naira": 250,
+        "max_rate_naira": 600,
+    },
+    "textiles": {
+        "id": "textiles",
+        "name": "Textiles & Clothes",
+        "local_examples": "Old shirts, trousers, jackets, fabric scraps, shoes",
+        "unit_name_singular": "garment",
+        "unit_name_plural": "garments",
+        "avg_unit_weight_kg": 0.250,  # 250g per garment
+        "units_per_1kg": 4,          # ~4 garments = 1 kg
+        "default_rate_naira": 80,
+        "min_rate_naira": 50,
+        "max_rate_naira": 120,
+    },
 }
 
 # Explicit class dictionary — NO fragile substring matching, NO silent fallback to "pet"
@@ -173,18 +242,8 @@ CLASS_TO_BUCKET: Dict[str, Optional[str]] = {
     "single-use-plastic": "sachet",
     "squeeze-tube": "sachet",
     "uht-box": "carton",
-    # Model B: HrutikAdsare/waste-detection-yolov8 & TrashNet/TACO classes
-    "metal": "cans",
-    "can": "cans",
-    "aluminium": "cans",
-    "cardboard": "carton",
-    "carton": "carton",
-    "paper": "carton",
-    "glass": "glass",
-    "glass bottle": "glass",
-    "brown-glass": "glass",
-    "green-glass": "glass",
-    "white-glass": "glass",
+    # Model B: YOLO-World v2 (All 9 Categories) + Legacy HrutikAdsare/TrashNet classes
+    "plastic bottle": "pet",
     "plastic": "pet",
     "plasticbottle": "pet",
     "bottle": "pet",
@@ -192,16 +251,59 @@ CLASS_TO_BUCKET: Dict[str, Optional[str]] = {
     "cup": "hdpe",
     "other plastic": "hdpe",
     "plastic bag & wrapper": "sachet",
+    # Glass
+    "glass": "glass",
+    "glass bottle": "glass",
+    "glass jar": "glass",
+    "brown-glass": "glass",
+    "green-glass": "glass",
+    "white-glass": "glass",
+    # Paper
+    "paper": "paper",
+    "newspaper": "paper",
+    "book": "paper",
+    # Cardboard
+    "cardboard": "carton",
+    "cardboard box": "carton",
+    "carton": "carton",
+    # Aluminium
+    "metal": "cans",
+    "can": "cans",
+    "soda can": "cans",
+    "tin can": "cans",
+    "aluminium": "cans",
+    "aluminium foil": "cans",
+    "aluminum foil": "cans",
+    # Steel / Scrap metal
+    "scrap metal": "steel",
+    "metal pipe": "steel",
+    "wrench": "steel",
+    "metal pot": "steel",
+    # Electronics / E-waste
+    "e-waste": "electronics",
+    "smartphone": "electronics",
+    "laptop": "electronics",
+    "computer keyboard": "electronics",
+    "circuit board": "electronics",
+    "television": "electronics",
+    "power cable": "electronics",
+    # Batteries
+    "battery": "batteries",
+    "car battery": "batteries",
+    "power bank": "batteries",
+    # Textiles / Clothes
+    "shirt": "textiles",
+    "pants": "textiles",
+    "jacket": "textiles",
+    "clothing": "textiles",
+    "clothes": "textiles",
+    "shoe": "textiles",
+    "shoes": "textiles",
     # Non-recyclable or uncollected classes explicitly mapped to None (ignored in payout)
-    "aluminium foil": None,
     "broken glass": None,
-    "e-waste": None,
-    "battery": None,
     "medical": None,
     "organic": None,
     "biological": None,
-    "clothes": None,
-    "shoes": None,
     "trash": None,
 }
 
@@ -293,6 +395,16 @@ def init_db():
             estimated_weight_kg REAL,
             verified_scale_weight_kg REAL,
             user_consent INTEGER DEFAULT 1,
+            created_at TEXT
+        )
+        """
+    )
+    cur.execute(
+        """
+        CREATE TABLE IF NOT EXISTS scan_image_hashes (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            dhash TEXT NOT NULL,
+            sha256 TEXT NOT NULL,
             created_at TEXT
         )
         """
@@ -655,6 +767,43 @@ def run_paired_yolo_pipeline(
                         da["model_source"] = "paired_instance+glass_verifier"
                         break
 
+        # Merge non-plastic Model B detections (paper, carton, steel, electronics, batteries, textiles,
+        # plus non-overlapping cans/glass) so mixed loads and non-plastic items are never dropped.
+        NON_PLASTIC_BUCKETS = {
+            "paper", "carton", "steel", "electronics", "batteries", "textiles", "cans", "glass"
+        }
+        extra_b_dets: List[Dict[str, Any]] = []
+        for db in dets_b:
+            if db["bucket_id"] not in NON_PLASTIC_BUCKETS or db["confidence"] < 0.25:
+                continue
+
+            matched_existing = False
+            for da in dets_a:
+                overlap = box_iou_1d(da["box_640"], db["box_640"])
+                if overlap > 0.35:
+                    matched_existing = True
+                    # If Model A misclassified a battery/phone/shirt/steel/paper as plastic,
+                    # let high-confidence Model B override it (unless Model A is >= 0.80 PET Bottle)
+                    is_high_conf_pet = (
+                        da["raw_class_name"] == "PET Bottle" and da["confidence"] >= 0.80
+                    )
+                    if (
+                        not is_high_conf_pet
+                        and da["bucket_id"] in {"pet", "hdpe", "sachet"}
+                        and db["bucket_id"] in {"paper", "carton", "steel", "electronics", "batteries", "textiles"}
+                        and db["confidence"] >= 0.30
+                    ):
+                        da["bucket_id"] = db["bucket_id"]
+                        da["raw_class_name"] = db["raw_class_name"]
+                        da["yolo_norm"][0] = BUCKET_INDEX_FOR_YOLO_TXT.get(db["bucket_id"], 0)
+                        da["model_source"] = "paired_instance+worldv2_override"
+                    break
+
+            if not matched_existing:
+                extra_b_dets.append(db)
+
+        dets_a.extend(extra_b_dets)
+
     return dets_a, meta, img_rgb
 
 
@@ -792,30 +941,357 @@ def demo_home():
     return render_template("demo.html")
 
 
+# Optional Gemini Vision hybrid fallback (minimal tokens — only called when ONNX is uncertain/empty)
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+GEMINI_VISION_MODEL = os.environ.get("GEMINI_VISION_MODEL", "gemini-2.5-flash").strip()
+
+GEMINI_ALLOWED_BUCKETS = (
+    "pet, hdpe, sachet, glass, paper, carton, cans, steel, electronics, batteries, textiles"
+)
+
+
+def should_use_gemini_fallback(detections: List[Dict[str, Any]], force_gemini: bool = False) -> bool:
+    """
+    Token-saving trigger:
+      - Returns False immediately if GEMINI_API_KEY is not set.
+      - Calls Gemini only when forced, when ONNX found 0 items, or when ONNX has no
+        high-confidence detection (e.g. only ambiguous Single-Use/Multi-layer Plastic boxes).
+    """
+    if not GEMINI_API_KEY:
+        return False
+    if force_gemini or not detections:
+        return True
+
+    # If ONNX already has a high-confidence clear bottle, can, glass, carton, paper, or e-waste, save tokens!
+    for d in detections:
+        if d["bucket_id"] == "pet" and d["raw_class_name"] == "PET Bottle" and d["confidence"] >= 0.78:
+            return False
+        if d["bucket_id"] in {"cans", "glass", "carton", "paper", "electronics"} and d["confidence"] >= 0.58:
+            return False
+    return True
+
+
+def call_gemini_vision_fallback(
+    pil_img: Image.Image, meta: Dict[str, float]
+) -> Tuple[List[Dict[str, Any]], Optional[str]]:
+    """
+    Minimal-token Gemini Vision classifier for all 9 EcoSmart categories:
+      - Downscales image to max 512px JPEG (q=70) to minimize image tokens.
+      - Uses strict JSON output with a compact prompt.
+      - Zero extra pip dependencies (uses Python stdlib urllib.request).
+    """
+    if not GEMINI_API_KEY:
+        return [], None
+
+    thumb = pil_img.copy()
+    thumb.thumbnail((512, 512), Image.Resampling.BILINEAR)
+    buf = io.BytesIO()
+    thumb.save(buf, format="JPEG", quality=70)
+    b64_img = base64.b64encode(buf.getvalue()).decode("ascii")
+
+    prompt = (
+        "Identify all recyclable waste items in this photo and count them. "
+        f"Map each item strictly to one bucket_id from: [{GEMINI_ALLOWED_BUCKETS}]. "
+        "Mapping guide: pet=clear plastic bottles, hdpe=hard plastic jugs/caps, sachet=nylon/wrappers, "
+        "glass=glass bottles/jars, paper=office paper/newspapers/books, carton=cardboard boxes/cartons, "
+        "cans=aluminium cans/foil, steel=scrap steel/iron/metal parts, electronics=e-waste/fans/motors/phones/circuit boards, "
+        "batteries=any battery/powerbank, textiles=clothes/shoes/fabric. "
+        "If no recyclables are visible, return {\"items\":[]}. "
+        "Return ONLY JSON: {\"items\":[{\"bucket_id\":\"...\",\"label\":\"short item name\",\"count\":1,\"confidence\":0.9}]}"
+    )
+
+    payload = {
+        "contents": [
+            {
+                "parts": [
+                    {"text": prompt},
+                    {"inline_data": {"mime_type": "image/jpeg", "data": b64_img}},
+                ]
+            }
+        ],
+        "generationConfig": {
+            "temperature": 0.1,
+            "maxOutputTokens": 256,
+            "responseMimeType": "application/json",
+        },
+    }
+
+    url = (
+        f"https://generativelanguage.googleapis.com/v1beta/models/"
+        f"{GEMINI_VISION_MODEL}:generateContent?key={GEMINI_API_KEY}"
+    )
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+        text = body["candidates"][0]["content"]["parts"][0]["text"]
+        parsed = json.loads(text)
+        items = parsed.get("items") or []
+    except Exception as err:
+        return [], f"Gemini fallback skipped: {err}"
+
+    orig_w, orig_h = meta["orig_w"], meta["orig_h"]
+    gemini_dets: List[Dict[str, Any]] = []
+    for item in items:
+        bid = str(item.get("bucket_id", "")).strip().lower()
+        if bid not in NIGERIAN_MATERIAL_BUCKETS:
+            continue
+        cnt = max(1, min(50, int(item.get("count") or 1)))
+        conf = round(float(item.get("confidence") or 0.85), 3)
+        label = str(item.get("label") or NIGERIAN_MATERIAL_BUCKETS[bid]["name"]).strip()
+        for _ in range(cnt):
+            gemini_dets.append(
+                {
+                    "class_id": BUCKET_INDEX_FOR_YOLO_TXT.get(bid, 0),
+                    "raw_class_name": label,
+                    "bucket_id": bid,
+                    "confidence": conf,
+                    "box_orig": [round(orig_w * 0.08, 1), round(orig_h * 0.08, 1), round(orig_w * 0.92, 1), round(orig_h * 0.92, 1)],
+                    "box_640": [50.0, 50.0, 590.0, 590.0],
+                    "yolo_norm": [BUCKET_INDEX_FOR_YOLO_TXT.get(bid, 0), 0.5, 0.5, 0.84, 0.84],
+                    "model_source": f"gemini_vision ({GEMINI_VISION_MODEL})",
+                }
+            )
+    return gemini_dets, None
+
+
 @app.route("/api/health", methods=["GET"])
 def health():
+    material_label = "HrutikAdsare/waste-detection-yolov8"
     return jsonify(
         {
             "status": "ok",
             "instance_model": "muaaaa29/Plastic-Waste-Detection-YOLOv8",
             "instance_onnx_loaded": INSTANCE_SESSION is not None,
             "instance_classes": INSTANCE_CLASSES,
-            "material_model": "HrutikAdsare/waste-detection-yolov8",
+            "material_model": material_label,
             "material_onnx_loaded": MATERIAL_SESSION is not None,
             "material_classes": MATERIAL_CLASSES,
-            "onnx_loaded": INSTANCE_SESSION is not None,
-            "model_repo": "Paired: muaaaa29 (Instance) + HrutikAdsare (Cans/Glass/Carton)",
+            "onnx_loaded": INSTANCE_SESSION is not None or MATERIAL_SESSION is not None,
+            "gemini_vision_configured": bool(GEMINI_API_KEY),
+            "gemini_vision_model": GEMINI_VISION_MODEL,
+            "model_repo": f"Paired: muaaaa29 (Instance) + {material_label}",
             "classes_count": len(INSTANCE_CLASSES) + len(MATERIAL_CLASSES),
+            "buckets_count": len(NIGERIAN_MATERIAL_BUCKETS),
+            "buckets": list(NIGERIAN_MATERIAL_BUCKETS.keys()),
         }
     )
+
+
+# ============================================================================
+# 5B. AI-GENERATED IMAGE FORENSICS & ANTI-CHEAT ENGINE (0 MB RAM, <15 ms)
+# ============================================================================
+AI_GENERATOR_SIGNATURES = [
+    ("midjourney", "Midjourney"),
+    ("dall-e", "DALL-E"),
+    ("dall\xb7e", "DALL-E"),
+    ("openai", "OpenAI / ChatGPT"),
+    ("chatgpt", "ChatGPT"),
+    ("gpt-4o", "ChatGPT / GPT-4o"),
+    ("sora", "OpenAI Sora"),
+    ("stable diffusion", "Stable Diffusion"),
+    ("automatic1111", "Stable Diffusion (A1111)"),
+    ("comfyui", "ComfyUI"),
+    ("invokeai", "InvokeAI"),
+    ("novelai", "NovelAI"),
+    ("adobe firefly", "Adobe Firefly"),
+    ("firefly", "Adobe Firefly"),
+    ("made with google ai", "Google AI / Imagen"),
+    ("google ai", "Google AI"),
+    ("imagen", "Google Imagen"),
+    ("synthid", "Google SynthID"),
+    ("trainedalgorithmicmedia", "C2PA AI-Generated Media"),
+    ("compositewithtrainedalgorithmicmedia", "C2PA AI-Composite Media"),
+    ("c2pa.ai_generated", "C2PA AI-Generated"),
+    ("bing image creator", "Bing Image Creator"),
+    ("leonardo.ai", "Leonardo AI"),
+    ("ideogram", "Ideogram AI"),
+    ("black forest labs", "Flux AI"),
+    ("flux.1", "Flux AI"),
+    ("meta ai", "Meta AI"),
+    ("recraft", "Recraft AI"),
+    ("runwayml", "RunwayML"),
+    ("kling ai", "Kling AI"),
+    ("ai generated", "AI-Generated Tag"),
+]
+
+# Classic exact pixel dimensions produced by AI image generators
+AI_EXACT_DIMENSIONS = {
+    (512, 512),
+    (768, 768),
+    (1024, 1024),
+    (1024, 1792),
+    (1792, 1024),
+    (896, 1152),
+    (1152, 896),
+    (1024, 1536),
+    (1536, 1024),
+    (1344, 768),
+    (768, 1344),
+    (2048, 2048),
+}
+
+
+def compute_dhash_hex(pil_img: Image.Image, hash_size: int = 8) -> str:
+    """Computes a 64-bit perceptual difference hash (dHash) using PIL + NumPy."""
+    gray = pil_img.convert("L").resize((hash_size + 1, hash_size), Image.Resampling.BILINEAR)
+    arr = np.asarray(gray, dtype=np.int16)
+    diff = arr[:, 1:] > arr[:, :-1]
+    bits = 0
+    for b in diff.flatten():
+        bits = (bits << 1) | int(b)
+    return f"{bits:016x}"
+
+
+def hamming_distance_hex(h1: str, h2: str) -> int:
+    try:
+        return (int(h1, 16) ^ int(h2, 16)).bit_count()
+    except Exception:
+        return 64
+
+
+def analyze_image_authenticity(
+    raw_bytes: bytes,
+    pil_img: Image.Image,
+    capture_source: str = "camera",
+    record_hash: bool = True,
+) -> Dict[str, Any]:
+    """
+    Lightweight Anti-Cheat & AI Image Forensics (runs in <15 ms on PythonAnywhere):
+      1. AI Generator Forensics: inspects raw header/trailer bytes (C2PA, XMP, PNG tEXt/iTXt,
+         JPEG COM/APP1) + PIL info + EXIF strings for known AI generator signatures.
+      2. Camera Authenticity Check: checks for real camera EXIF tags & classic AI exact sizes,
+         and rejects disallowed gallery uploads when `capture_source == "gallery"`.
+      3. Duplicate / Replay Check: 64-bit perceptual dHash against `scan_image_hashes` in SQLite.
+    """
+    reasons: List[str] = []
+    matched_sigs: List[str] = []
+    risk_score = 0
+
+    # --- 1. AI Generator Forensics (Metadata / C2PA / PNG chunks / EXIF) ---
+    text_chunks: List[str] = []
+
+    # Inspect first 160 KB + last 64 KB of raw bytes (covers JPEG APP1/XMP/C2PA & PNG chunks)
+    header_slice = raw_bytes[:163840]
+    trailer_slice = raw_bytes[-65536:] if len(raw_bytes) > 163840 else b""
+    text_chunks.append(header_slice.decode("latin-1", errors="ignore"))
+    if trailer_slice:
+        text_chunks.append(trailer_slice.decode("latin-1", errors="ignore"))
+
+    # Inspect PIL info dict (PNG tEXt / iTXt parameters, prompt, workflow, Software, etc.)
+    for k, v in (pil_img.info or {}).items():
+        if isinstance(v, (str, bytes)):
+            val_str = v.decode("latin-1", errors="ignore") if isinstance(v, bytes) else v
+            text_chunks.append(f"{k}:{val_str}")
+            if k.lower() in {"parameters", "prompt", "workflow"} and len(val_str) > 20:
+                if "Steps:" in val_str or "CFG scale" in val_str or "Sampler:" in val_str or "KSampler" in val_str:
+                    matched_sigs.append("Stable Diffusion / ComfyUI PNG Chunk")
+
+    # Inspect EXIF tags
+    has_camera_exif = False
+    camera_model: Optional[str] = None
+    try:
+        exif = pil_img.getexif()
+        if exif:
+            make = str(exif.get(271, "") or "").strip()
+            model = str(exif.get(272, "") or "").strip()
+            software = str(exif.get(305, "") or "").strip()
+            desc = str(exif.get(270, "") or "").strip()
+            artist = str(exif.get(315, "") or "").strip()
+            if make or model or exif.get(36867) or exif.get(33434) or exif.get(37386):
+                has_camera_exif = True
+                camera_model = f"{make} {model}".strip() or None
+            for val in (make, model, software, desc, artist):
+                if val:
+                    text_chunks.append(val)
+    except Exception:
+        pass
+
+    combined_lower = "\n".join(text_chunks).lower()
+    for needle, label in AI_GENERATOR_SIGNATURES:
+        if needle in combined_lower and label not in matched_sigs:
+            matched_sigs.append(label)
+
+    # Check for C2PA JUMBF container with AI assertions
+    has_c2pa = ("c2pa" in combined_lower and "jumb" in combined_lower) or "c2pa.actions" in combined_lower
+    if has_c2pa and not matched_sigs:
+        if "digitalcreation" in combined_lower or "algorithmic" in combined_lower:
+            matched_sigs.append("C2PA AI Manifest")
+
+    is_ai_generated = len(matched_sigs) > 0
+    if is_ai_generated:
+        risk_score = 100
+        reasons.append(f"AI generator signature detected in image metadata/C2PA: {', '.join(matched_sigs[:3])}")
+
+    # --- 2. Camera-Only & Exact AI Dimension Check ---
+    if capture_source == "gallery":
+        risk_score = max(risk_score, 90)
+        reasons.append("Gallery upload rejected: live camera capture is required.")
+
+    w, h = pil_img.size
+    if not has_camera_exif and (w, h) in AI_EXACT_DIMENSIONS:
+        risk_score = min(100, risk_score + 45)
+        reasons.append(f"Exact AI-generator resolution ({w}x{h}) with no camera EXIF metadata.")
+
+    # --- 3. Duplicate / Replay Detection via 64-bit Perceptual dHash ---
+    img_dhash = compute_dhash_hex(pil_img)
+    img_sha256 = hashlib.sha256(raw_bytes).hexdigest()
+    is_duplicate = False
+    try:
+        conn = sqlite3.connect(DB_PATH)
+        cur = conn.cursor()
+        cur.execute("SELECT dhash, sha256 FROM scan_image_hashes ORDER BY id DESC LIMIT 500")
+        for prev_dhash, prev_sha in cur.fetchall():
+            if prev_sha == img_sha256 or hamming_distance_hex(img_dhash, prev_dhash) <= 5:
+                is_duplicate = True
+                break
+        if record_hash and not is_ai_generated and not is_duplicate:
+            cur.execute(
+                "INSERT INTO scan_image_hashes (dhash, sha256, created_at) VALUES (?, ?, ?)",
+                (img_dhash, img_sha256, now_utc_iso()),
+            )
+            conn.commit()
+        conn.close()
+    except Exception as err:
+        print(f"[!] Duplicate hash check skipped: {err}")
+
+    if is_duplicate:
+        risk_score = min(100, risk_score + 65)
+        reasons.append("Duplicate or near-identical photo was already scanned previously.")
+
+    if is_ai_generated or capture_source == "gallery":
+        status = "blocked"
+    elif risk_score >= 45:
+        status = "warning"
+    else:
+        status = "pass"
+
+    return {
+        "status": status,
+        "risk_score": risk_score,
+        "is_ai_generated": is_ai_generated,
+        "is_duplicate": is_duplicate,
+        "has_camera_exif": has_camera_exif,
+        "camera_model": camera_model,
+        "matched_ai_signatures": matched_sigs,
+        "capture_source": capture_source,
+        "reasons": reasons,
+    }
 
 
 @app.route("/api/scan", methods=["POST"])
 def scan_waste():
     """
     Hardened `/api/scan` endpoint:
+      - Runs AI Generator Forensics (Metadata / C2PA / PNG chunks) & Duplicate dHash check
       - Letterboxes uploaded images without squashing aspect ratio
-      - Runs per-class NMS + sequential paired models (Plastic Instance Detector + Can/Material Verifier)
+      - Runs per-class NMS + sequential paired models (Plastic Instance Detector + YOLO-World v2)
       - Returns an honest empty result (`valuation: None`) if 0 recyclables are detected in a photo
       - Values EVERY material bucket detected in mixed photos
       - Does NOT dump every random scan to disk (vault saves happen selectively in `/api/scan/custom-label`)
@@ -841,23 +1317,68 @@ def scan_waste():
             }
         )
 
-    # 2. Real Image Upload (Multipart or Base64 JSON)
+    # 2. Real Image Upload (Multipart or Base64 JSON) — read raw bytes first for AI forensics
+    raw_bytes: Optional[bytes] = None
     pil_img = None
+    capture_source = (
+        request.form.get("capture_source")
+        or req_json.get("capture_source")
+        or "camera"
+    ).strip().lower()
     try:
         if "image" in request.files:
-            pil_img = load_image_safely(request.files["image"].stream)
+            raw_bytes = request.files["image"].read()
+            pil_img = load_image_safely(io.BytesIO(raw_bytes))
         elif req_json.get("image_base64"):
             b64_str = req_json["image_base64"]
             if "," in b64_str:
                 b64_str = b64_str.split(",", 1)[1]
-            img_bytes = base64.b64decode(b64_str)
-            pil_img = load_image_safely(io.BytesIO(img_bytes))
+            raw_bytes = base64.b64decode(b64_str)
+            pil_img = load_image_safely(io.BytesIO(raw_bytes))
         else:
             return jsonify({"success": False, "error": "No image provided."}), 400
     except (UnidentifiedImageError, ValueError, OSError) as img_err:
         return jsonify({"success": False, "error": f"Invalid or corrupt image: {img_err}"}), 400
 
+    # 2B. AI Generator Forensics & Anti-Cheat Check (before inference)
+    fraud_check = analyze_image_authenticity(
+        raw_bytes=raw_bytes,
+        pil_img=pil_img,
+        capture_source=capture_source,
+        record_hash=True,
+    )
+    if fraud_check["status"] == "blocked":
+        elapsed_ms = round((time.time() - start_ts) * 1000, 1)
+        return jsonify(
+            {
+                "success": False,
+                "blocked": True,
+                "inference_time_ms": elapsed_ms,
+                "fraud_check": fraud_check,
+                "detections": [],
+                "valuation": None,
+                "items_breakdown": [],
+                "error": (
+                    "Scan rejected: "
+                    + (fraud_check["reasons"][0] if fraud_check["reasons"] else "Suspicious or non-camera image detected.")
+                    + " Please take a live camera photo of your actual recyclables."
+                ),
+            }
+        ), 200
+
     detections, meta, _ = run_paired_yolo_pipeline(pil_img, conf_thres=0.25)
+
+    # 2C. Minimal-token Gemini Vision hybrid fallback (only fires if GEMINI_API_KEY is set
+    #     and local ONNX returned 0 items or low-confidence/ambiguous plastic guesses)
+    force_gemini = bool(req_json.get("use_gemini") or request.form.get("use_gemini") == "true")
+    gemini_used = False
+    gemini_note = None
+    if should_use_gemini_fallback(detections, force_gemini=force_gemini):
+        gemini_dets, gemini_note = call_gemini_vision_fallback(pil_img, meta)
+        if gemini_dets:
+            detections = gemini_dets
+            gemini_used = True
+
     elapsed_ms = round((time.time() - start_ts) * 1000, 1)
 
     # 3. Honest Empty Result when nothing is detected (no fabricated "2 bottles, 88%")
@@ -866,7 +1387,10 @@ def scan_waste():
             {
                 "success": True,
                 "inference_time_ms": elapsed_ms,
-                "onnx_active": INSTANCE_SESSION is not None,
+                "onnx_active": INSTANCE_SESSION is not None or MATERIAL_SESSION is not None,
+                "gemini_used": gemini_used,
+                "gemini_note": gemini_note,
+                "fraud_check": fraud_check,
                 "image_size": {"width": meta["orig_w"], "height": meta["orig_h"]},
                 "detections": [],
                 "valuation": None,
@@ -884,7 +1408,10 @@ def scan_waste():
         {
             "success": True,
             "inference_time_ms": elapsed_ms,
-            "onnx_active": INSTANCE_SESSION is not None,
+            "onnx_active": INSTANCE_SESSION is not None or MATERIAL_SESSION is not None,
+            "gemini_used": gemini_used,
+            "gemini_note": gemini_note,
+            "fraud_check": fraud_check,
             "confidence": avg_conf,
             "image_size": {"width": meta["orig_w"], "height": meta["orig_h"]},
             "detections": detections,

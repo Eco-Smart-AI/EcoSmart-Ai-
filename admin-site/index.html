@@ -3,16 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EcoSmart AI — Admin · Abuja Pilot</title>
+  <title>EcoSmart AI — Admin Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Inter', sans-serif; background-color: #F8FAFC; color: #0F172A; margin: 0; }
-    .eco-green-bg { background-color: #2E7D32; }
-    .eco-green-bg:hover { background-color: #246327; }
+    .eco-btn { background-color: #2D6A2E; color: #fff; }
+    .eco-btn:hover { background-color: #235324; }
     .eco-pill-active { background-color: #E6F4D7; color: #166534; font-weight: 700; }
   </style>
 </head>
@@ -20,598 +21,718 @@
   <div id="root"></div>
 
   <script type="text/babel">
-    const { useState } = React;
+    const { useState, useEffect, useCallback } = React;
 
-    function App() {
+    const SUPABASE_URL = 'https://ahwdbciilyghaqeijkda.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_mHJtl-PCrJ-f64849U3ydg_uMdS4Q_E';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true },
+    });
+
+    const naira = (n) => (n == null ? '—' : '₦' + Math.round(n).toLocaleString('en-NG'));
+    const fmtWhen = (iso) => {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      return d.toLocaleString('en-NG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    };
+
+    const STATUS_COLORS = {
+      completed: 'bg-emerald-100 text-emerald-800',
+      approved: 'bg-emerald-100 text-emerald-800',
+      active: 'bg-emerald-100 text-emerald-800',
+      resolved: 'bg-emerald-100 text-emerald-800',
+      accepted: 'bg-emerald-100 text-emerald-800',
+      en_route: 'bg-sky-100 text-sky-800',
+      pending: 'bg-amber-100 text-amber-800',
+      weighed: 'bg-amber-100 text-amber-800',
+      sent_back: 'bg-amber-100 text-amber-800',
+      open: 'bg-amber-100 text-amber-800',
+      disputed: 'bg-red-100 text-red-800',
+      suspended: 'bg-red-100 text-red-800',
+      rejected: 'bg-red-100 text-red-800',
+      failed: 'bg-red-100 text-red-800',
+      cancelled: 'bg-slate-200 text-slate-700',
+    };
+
+    function Badge({ status }) {
+      const cls = STATUS_COLORS[status] || 'bg-slate-100 text-slate-700';
+      return (
+        <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold capitalize ${cls}`}>
+          {(status || 'unknown').replace('_', ' ')}
+        </span>
+      );
+    }
+
+    async function fetchProfileMap(ids) {
+      const unique = Array.from(new Set((ids || []).filter(Boolean)));
+      if (!unique.length) return {};
+      const { data } = await sb.from('profiles').select('id, full_name, phone, email, role, area, status').in('id', unique);
+      const map = {};
+      (data || []).forEach((p) => { map[p.id] = p; });
+      return map;
+    }
+
+    function AdminApp() {
+      const [checkingAuth, setCheckingAuth] = useState(true);
+      const [adminProfile, setAdminProfile] = useState(null);
+      const [email, setEmail] = useState('');
+      const [password, setPassword] = useState('');
+      const [authError, setAuthError] = useState('');
+      const [signingIn, setSigningIn] = useState(false);
+
       const [section, setSection] = useState('overview');
-      const [modal, setModal] = useState(null); // 'send_back' | 'adjust_600' | 'suspend_halima'
-      const [email, setEmail] = useState('ifeoma@ecosmart.ng');
-      const [password, setPassword] = useState('••••••••••••');
-      const [faceOk, setFaceOk] = useState(true);
-      const [licenceOk, setLicenceOk] = useState(false);
-      const [disputeOpt, setDisputeOpt] = useState('adjust');
-      const [newRateText, setNewRateText] = useState('₦100/kg → ₦600 to household');
-      const [disputeReason, setDisputeReason] = useState('Part of the cardboard was wet...');
-      const [minRate, setMinRate] = useState('80');
-      const [maxRate, setMaxRate] = useState('150');
-      const [rateReason, setRateReason] = useState("Recyclers' average went up to ₦118");
-      const [contentLang, setContentLang] = useState('EN');
-      const [tip1, setTip1] = useState('Empty, rinse and dry');
-      const [tip2, setTip2] = useState('Flatten to save space');
-      const [tip3, setTip3] = useState('Keep caps separate');
-      const [suspendReason, setSuspendReason] = useState('Asked a recycler to pay outside the app');
-      const [supportReply, setSupportReply] = useState('');
-      const [chatMsgs, setChatMsgs] = useState([
-        { id: 1, from: 'user', text: "Hello, I cashed out ₦1,000 to OPay yesterday but it hasn't come.", time: '10:41' },
-        { id: 2, from: 'admin', text: "Hi Musa, I'm checking now. Can you confirm the last 4 digits of your OPay account?", time: '10:42 · Ifeoma' },
-        { id: 3, from: 'user', text: 'It ends 4421.', time: '10:43' },
-      ]);
+      const [toast, setToast] = useState('');
+      const [loading, setLoading] = useState(false);
 
-      const switcherItems = [
-        { id: 'sign_in', label: '00.1 Sign In' },
-        { id: 'two_factor', label: '00.2 2FA Code' },
-        { id: 'overview', label: '01.1 Overview' },
-        { id: 'verifications', label: '01.2 Verifications' },
-        { id: 'disputes', label: '01.3 Disputes' },
-        { id: 'approvals', label: '01.4 Approvals' },
-        { id: 'payments', label: '01.5 Payments' },
-        { id: 'pickup_detail', label: '02.1 Pickup REQ-001' },
-        { id: 'failed_payout', label: '02.2 Failed Payout' },
-        { id: 'support', label: '02.3 Support' },
-        { id: 'users', label: '03.1 Users' },
-        { id: 'market_rates', label: '03.2 Market Rates' },
-        { id: 'reports', label: '03.3 Reports' },
-        { id: 'content', label: '03.4 Content' },
-        { id: 'audit_log', label: '03.5 Audit Log' },
-      ];
+      // Section data states
+      const [counts, setCounts] = useState(null);
+      const [verifications, setVerifications] = useState([]);
+      const [disputes, setDisputes] = useState([]);
+      const [pickups, setPickups] = useState([]);
+      const [pickupSearch, setPickupSearch] = useState('');
+      const [users, setUsers] = useState([]);
+      const [userSearch, setUserSearch] = useState('');
+      const [resetRequests, setResetRequests] = useState([]);
+      const [rates, setRates] = useState([]);
+      const [rateEdits, setRateEdits] = useState({});
+      const [cashouts, setCashouts] = useState([]);
+      const [auditLogs, setAuditLogs] = useState([]);
 
-      const sidebarNav = [
-        { id: 'overview', label: 'Overview', icon: '🏠' },
-        { id: 'verifications', label: 'Verifications', icon: '✓', badge: 12 },
-        { id: 'disputes', label: 'Disputes', icon: '⚖️', badge: 3 },
-        { id: 'approvals', label: 'Approvals', icon: '🛡️', badge: 2 },
-        { id: 'payments', label: 'Payments', icon: '💳' },
-        { id: 'support', label: 'Support', icon: '💬', badge: 4 },
-        { id: 'users', label: 'Users', icon: '👥' },
-        { id: 'market_rates', label: 'Market rates', icon: '🏷️' },
-        { id: 'reports', label: 'Reports', icon: '🚩', badge: 2 },
-        { id: 'content', label: 'Content', icon: '📄' },
-        { id: 'audit_log', label: 'Audit log', icon: '🕒' },
-      ];
-
-      const activeSidebar = (section === 'pickup_detail' || section === 'failed_payout') ? 'payments' : section;
-
-      const sendChat = () => {
-        if (!supportReply.trim()) return;
-        setChatMsgs([...chatMsgs, { id: Date.now(), from: 'admin', text: supportReply, time: 'Just now · Ifeoma' }]);
-        setSupportReply('');
+      const notify = (msg) => {
+        setToast(msg);
+        setTimeout(() => setToast(''), 4500);
       };
 
-      return (
-        <div className="min-h-screen flex flex-col bg-slate-50">
-          {/* Top Demo Switcher Bar for All 18 Frames */}
-          <div className="bg-slate-900 text-white px-4 py-2 flex items-center gap-2 overflow-x-auto text-xs border-b border-slate-800">
-            <span className="font-bold text-emerald-400 shrink-0 mr-1">Admin Screens (Copy 9):</span>
-            {switcherItems.map((it) => (
-              <button
-                key={it.id}
-                onClick={() => { setModal(null); setSection(it.id); }}
-                className={`px-2.5 py-1 rounded-full shrink-0 transition ${
-                  section === it.id && !modal ? 'bg-emerald-700 text-white font-bold' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-                }`}
-              >
-                {it.label}
-              </button>
-            ))}
-            <button
-              onClick={() => { setSection('verifications'); setModal('send_back'); }}
-              className={`px-2.5 py-1 rounded-full shrink-0 ${modal === 'send_back' ? 'bg-amber-600 font-bold' : 'bg-slate-800 text-amber-300'}`}
-            >
-              04.1 Pop-up: Send Back
-            </button>
-            <button
-              onClick={() => { setSection('disputes'); setModal('adjust_600'); }}
-              className={`px-2.5 py-1 rounded-full shrink-0 ${modal === 'adjust_600' ? 'bg-amber-600 font-bold' : 'bg-slate-800 text-amber-300'}`}
-            >
-              04.2 Pop-up: Adjust ₦600
-            </button>
-            <button
-              onClick={() => { setSection('users'); setModal('suspend_halima'); }}
-              className={`px-2.5 py-1 rounded-full shrink-0 ${modal === 'suspend_halima' ? 'bg-amber-600 font-bold' : 'bg-slate-800 text-amber-300'}`}
-            >
-              04.3 Pop-up: Suspend
-            </button>
-          </div>
+      // Check existing Supabase session on load
+      useEffect(() => {
+        (async () => {
+          const { data: { session } } = await sb.auth.getSession();
+          if (session?.user) {
+            const { data: prof } = await sb
+              .from('profiles')
+              .select('id, role, full_name, email, status')
+              .eq('id', session.user.id)
+              .single();
+            if (prof && prof.role === 'admin' && prof.status !== 'suspended') {
+              setAdminProfile(prof);
+            } else {
+              await sb.auth.signOut();
+            }
+          }
+          setCheckingAuth(false);
+        })();
+      }, []);
 
-          {/* SCREEN 00: SIGN IN & 2FA */}
-          {(section === 'sign_in' || section === 'two_factor') ? (
-            <div className="flex-1 flex flex-col items-center justify-center p-6">
-              <h1 className="text-xl font-extrabold text-emerald-800">EcoSmart AI</h1>
-              <p className="text-xs text-slate-500 mt-0.5 mb-5">Admin · Abuja pilot</p>
+      const handleSignIn = async (e) => {
+        e.preventDefault();
+        setAuthError('');
+        if (!email.trim() || !password) {
+          setAuthError('Enter your admin email and password.');
+          return;
+        }
+        setSigningIn(true);
+        const { data, error } = await sb.auth.signInWithPassword({
+          email: email.trim().toLowerCase(),
+          password,
+        });
+        if (error || !data?.user) {
+          setSigningIn(false);
+          setAuthError(error?.message || 'Invalid credentials.');
+          return;
+        }
+        const { data: prof, error: profErr } = await sb
+          .from('profiles')
+          .select('id, role, full_name, email, status')
+          .eq('id', data.user.id)
+          .single();
+        setSigningIn(false);
+        if (profErr || !prof || prof.role !== 'admin') {
+          await sb.auth.signOut();
+          setAuthError('Access denied: this account is not an EcoSmart Admin.');
+          return;
+        }
+        if (prof.status === 'suspended') {
+          await sb.auth.signOut();
+          setAuthError('This admin account is suspended.');
+          return;
+        }
+        setAdminProfile(prof);
+      };
 
-              {section === 'sign_in' ? (
-                <div className="bg-white border border-slate-200 rounded-2xl p-6 w-full max-w-sm shadow-sm">
-                  <h2 className="text-lg font-bold text-slate-900 mb-4">Sign in</h2>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Work email</label>
-                  <input
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm mb-3"
-                  />
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Password</label>
-                  <input
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm mb-4"
-                  />
-                  <button
-                    onClick={() => setSection('two_factor')}
-                    className="w-full eco-green-bg text-white font-bold text-sm py-2.5 rounded-lg"
-                  >
-                    Sign in
-                  </button>
-                  <p className="text-xs text-slate-500 text-center mt-3">
-                    Forgot password? Ask the admin lead to reset it.
-                  </p>
+      const handleSignOut = async () => {
+        await sb.auth.signOut();
+        setAdminProfile(null);
+        setPassword('');
+      };
+
+      const loadSectionData = useCallback(async (sec) => {
+        if (!adminProfile) return;
+        setLoading(true);
+        try {
+          if (sec === 'overview') {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const head = { count: 'exact', head: true };
+            const [r1, r2, r3, r4, r5, r6, r7] = await Promise.all([
+              sb.from('recycler_profiles').select('user_id', head).eq('verification_status', 'pending'),
+              sb.from('disputes').select('id', head).eq('status', 'open'),
+              sb.from('pickup_requests').select('id', head).in('status', ['pending', 'accepted', 'en_route', 'weighed', 'disputed']),
+              sb.from('pickup_requests').select('id', head).eq('status', 'completed').gte('updated_at', today.toISOString()),
+              sb.from('profiles').select('id', head).eq('role', 'household'),
+              sb.from('profiles').select('id', head).eq('role', 'recycler'),
+              sb.from('wallet_transactions').select('id', head).eq('tx_type', 'cashout').eq('status', 'pending'),
+            ]);
+            setCounts({
+              pendingRecyclers: r1.count || 0,
+              openDisputes: r2.count || 0,
+              activePickups: r3.count || 0,
+              completedToday: r4.count || 0,
+              households: r5.count || 0,
+              recyclers: r6.count || 0,
+              pendingCashouts: r7.count || 0,
+            });
+          } else if (sec === 'verifications') {
+            const { data } = await sb
+              .from('recycler_profiles')
+              .select('*')
+              .in('verification_status', ['pending', 'sent_back'])
+              .order('created_at', { ascending: true });
+            const pMap = await fetchProfileMap((data || []).map((r) => r.user_id));
+            setVerifications((data || []).map((r) => ({ ...r, owner: pMap[r.user_id] || {} })));
+          } else if (sec === 'disputes') {
+            const { data } = await sb.from('disputes').select('*').order('created_at', { ascending: false }).limit(100);
+            const pickupIds = (data || []).map((d) => d.pickup_id).filter(Boolean);
+            const { data: ps } = pickupIds.length
+              ? await sb.from('pickup_requests').select('*').in('id', pickupIds)
+              : { data: [] };
+            const pMap = await fetchProfileMap([
+              ...(data || []).map((d) => d.opened_by),
+              ...(ps || []).flatMap((p) => [p.household_id, p.recycler_id]),
+            ]);
+            const pkById = {};
+            (ps || []).forEach((p) => { pkById[p.id] = p; });
+            setDisputes((data || []).map((d) => ({
+              ...d,
+              opened_by_name: pMap[d.opened_by]?.full_name || '—',
+              pickup: pkById[d.pickup_id] || null,
+            })));
+          } else if (sec === 'pickups') {
+            let q = sb.from('pickup_requests').select('*').order('created_at', { ascending: false }).limit(100);
+            if (pickupSearch.trim()) {
+              q = q.ilike('request_code', `%${pickupSearch.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '')}%`);
+            }
+            const { data } = await q;
+            const pMap = await fetchProfileMap((data || []).flatMap((p) => [p.household_id, p.recycler_id]));
+            setPickups((data || []).map((p) => ({
+              ...p,
+              household_name: pMap[p.household_id]?.full_name || '—',
+              recycler_name: p.recycler_id ? (pMap[p.recycler_id]?.full_name || '—') : 'Unassigned',
+            })));
+          } else if (sec === 'users') {
+            let q = sb.from('profiles').select('id, full_name, phone, email, role, area, status, suspended_reason, created_at').order('created_at', { ascending: false }).limit(200);
+            if (userSearch.trim()) {
+              const s = userSearch.trim().replace(/[%,()]/g, '');
+              q = q.or(`full_name.ilike.%${s}%,phone.ilike.%${s.replace(/\D/g, '') || '~'}%`);
+            }
+            const [uRes, rrRes] = await Promise.all([
+              q,
+              sb.from('password_reset_requests').select('id, phone, note, created_at').is('handled_at', null).order('created_at', { ascending: false }).limit(50),
+            ]);
+            setUsers(uRes.data || []);
+            setResetRequests(rrRes.data || []);
+          } else if (sec === 'market_rates') {
+            const { data } = await sb.from('market_rates').select('*').order('material_name');
+            setRates(data || []);
+            const edits = {};
+            (data || []).forEach((r) => { edits[r.bucket_id] = { min: String(r.min_rate_naira), max: String(r.max_rate_naira) }; });
+            setRateEdits(edits);
+          } else if (sec === 'payments') {
+            const { data } = await sb
+              .from('wallet_transactions')
+              .select('id, user_id, amount_naira, status, is_test, note, failure_reason, created_at, decided_at')
+              .eq('tx_type', 'cashout')
+              .order('created_at', { ascending: false })
+              .limit(100);
+            const uids = (data || []).map((t) => t.user_id);
+            const [pMap, wRes] = await Promise.all([
+              fetchProfileMap(uids),
+              uids.length ? sb.from('wallets').select('user_id, bank_name, account_number, account_name').in('user_id', Array.from(new Set(uids))) : Promise.resolve({ data: [] }),
+            ]);
+            const banks = {};
+            (wRes.data || []).forEach((b) => { banks[b.user_id] = b; });
+            setCashouts((data || []).map((t) => ({
+              ...t,
+              user: pMap[t.user_id] || {},
+              bank: banks[t.user_id] || {},
+            })));
+          } else if (sec === 'audit_log') {
+            const { data } = await sb.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(100);
+            const pMap = await fetchProfileMap((data || []).map((a) => a.actor_id));
+            setAuditLogs((data || []).map((a) => ({ ...a, actor_name: pMap[a.actor_id]?.full_name || 'Admin' })));
+          }
+        } finally {
+          setLoading(false);
+        }
+      }, [adminProfile, pickupSearch, userSearch]);
+
+      useEffect(() => {
+        if (adminProfile) loadSectionData(section);
+      }, [adminProfile, section, loadSectionData]);
+
+      // Actions
+      const updateVerification = async (userId, status) => {
+        let note = null;
+        if (status === 'sent_back') {
+          note = window.prompt('Reason for sending back (shown to recycler):', 'Please upload a clearer licence photo.');
+          if (note === null) return;
+        }
+        const { error } = await sb.from('recycler_profiles').update({ verification_status: status, verification_note: note }).eq('user_id', userId);
+        if (error) return notify('Error: ' + error.message);
+        notify(`Recycler marked as ${status}.`);
+        loadSectionData('verifications');
+      };
+
+      const handleResolveDispute = async (d, decision) => {
+        let amount = null;
+        if (decision === 'adjust') {
+          const val = window.prompt('Enter adjusted payout amount in Naira (₦):', String(d.pickup?.estimated_payout_naira || 500));
+          if (val === null) return;
+          amount = Math.round(Number(val));
+          if (!Number.isFinite(amount) || amount < 0) return notify('Enter a valid amount.');
+        }
+        const note = window.prompt('Resolution note (required):', 'Reviewed evidence and resolved.');
+        if (!note || !note.trim()) return;
+        const { error } = await sb.rpc('resolve_dispute', {
+          p_dispute_id: d.id,
+          p_decision: decision,
+          p_amount_naira: amount,
+          p_note: note.trim(),
+        });
+        if (error) return notify('Error: ' + error.message);
+        notify('Dispute resolved.');
+        loadSectionData('disputes');
+      };
+
+      const toggleUserStatus = async (u) => {
+        const next = u.status === 'suspended' ? 'active' : 'suspended';
+        let reason = null;
+        if (next === 'suspended') {
+          reason = window.prompt(`Reason for suspending ${u.full_name}:`, 'Policy violation');
+          if (reason === null) return;
+        }
+        const { error } = await sb.from('profiles').update({ status: next, suspended_reason: reason }).eq('id', u.id);
+        if (error) return notify('Error: ' + error.message);
+        notify(`${u.full_name} is now ${next}.`);
+        loadSectionData('users');
+      };
+
+      const handleResetPassword = async (u) => {
+        if (!window.confirm(`Generate a new temporary password for ${u.full_name}?`)) return;
+        const { data, error } = await sb.functions.invoke('admin-reset-password', { body: { user_id: u.id } });
+        if (error || !data?.temp_password) return notify('Could not reset password.');
+        window.alert(`Temporary password for ${data.name || u.full_name} (${data.phone || u.phone || ''}):\n\n${data.temp_password}`);
+        loadSectionData('users');
+      };
+
+      const handleSaveRate = async (bucketId) => {
+        const e = rateEdits[bucketId];
+        const min = Math.round(Number(e?.min));
+        const max = Math.round(Number(e?.max));
+        if (!(min >= 0) || !(max >= min)) return notify('Max rate must be >= min rate.');
+        const { error } = await sb.from('market_rates').update({ min_rate_naira: min, max_rate_naira: max, updated_at: new Date().toISOString() }).eq('bucket_id', bucketId);
+        if (error) return notify('Error: ' + error.message);
+        notify(`Saved ${bucketId} rate: ₦${min}–₦${max}/kg.`);
+        loadSectionData('market_rates');
+      };
+
+      const handleDecideCashout = async (tx, paid) => {
+        const note = window.prompt(paid ? 'Optional transfer ref / note:' : 'Reason for rejecting cashout:', paid ? 'Paid via bank transfer' : 'Invalid account details');
+        if (note === null) return;
+        const { error } = await sb.rpc('decide_cashout', { p_tx: tx.id, p_paid: paid, p_note: note.trim() || null });
+        if (error) return notify('Error: ' + error.message);
+        notify(paid ? 'Cashout marked paid.' : 'Cashout rejected.');
+        loadSectionData('payments');
+      };
+
+      if (checkingAuth) {
+        return <div className="min-h-screen flex items-center justify-center text-sm text-slate-500">Checking admin session…</div>;
+      }
+
+      if (!adminProfile) {
+        return (
+          <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
+            <form onSubmit={handleSignIn} className="w-full max-w-md bg-white rounded-2xl border border-slate-200 p-7 shadow-sm space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-emerald-800 text-white flex items-center justify-center font-extrabold">♻️</div>
+                <div>
+                  <h1 className="text-lg font-extrabold text-slate-900">EcoSmart Admin Portal</h1>
+                  <p className="text-xs text-slate-500">Authorized staff only · Abuja Pilot</p>
                 </div>
-              ) : (
-                <div className="bg-white border border-slate-200 rounded-2xl p-6 w-full max-w-sm shadow-sm">
-                  <h2 className="text-lg font-bold text-slate-900 mb-1">Enter your 6-digit code</h2>
-                  <p className="text-xs text-slate-500 mb-4">
-                    Open your authenticator app and type the code for EcoSmart Admin.
-                  </p>
-                  <div className="grid grid-cols-6 gap-2 mb-4">
-                    {['4', '8', '2', '0', '3', ''].map((d, i) => (
-                      <div
-                        key={i}
-                        className={`h-11 rounded-lg border flex items-center justify-center font-extrabold text-base ${
-                          i === 5 ? 'border-2 border-emerald-700' : 'border-slate-300'
-                        }`}
-                      >
-                        {d}
+              </div>
+              {authError && (
+                <div className="bg-red-50 border border-red-200 text-red-800 text-xs font-semibold rounded-lg p-3">
+                  {authError}
+                </div>
+              )}
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Staff Email</label>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="admin@ecosmart.ng"
+                  className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Password</label>
+                <input
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter password"
+                  className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={signingIn}
+                className="w-full eco-btn font-bold text-sm py-2.5 rounded-lg disabled:opacity-60"
+              >
+                {signingIn ? 'Signing in…' : 'Sign in to Admin'}
+              </button>
+            </form>
+          </div>
+        );
+      }
+
+      const navItems = [
+        { id: 'overview', label: 'Overview' },
+        { id: 'verifications', label: 'Verifications' },
+        { id: 'disputes', label: 'Disputes' },
+        { id: 'pickups', label: 'Pickups' },
+        { id: 'users', label: 'Users' },
+        { id: 'market_rates', label: 'Market Rates' },
+        { id: 'payments', label: 'Payments' },
+        { id: 'audit_log', label: 'Audit Log' },
+      ];
+
+      return (
+        <div className="min-h-screen flex flex-col md:flex-row bg-slate-50">
+          {/* Sidebar (Desktop) / Top Tabs (Mobile) */}
+          <aside className="bg-white border-b md:border-b-0 md:border-r border-slate-200 md:w-60 shrink-0 flex flex-col">
+            <div className="p-4 border-b border-slate-100 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-emerald-800 text-white flex items-center justify-center font-bold text-sm">♻️</div>
+                <div>
+                  <div className="text-sm font-extrabold text-slate-900">EcoSmart Admin</div>
+                  <div className="text-[11px] text-slate-500">{adminProfile.full_name || adminProfile.email}</div>
+                </div>
+              </div>
+              <button onClick={handleSignOut} className="md:hidden text-xs font-bold text-red-700">Sign out</button>
+            </div>
+            <nav className="p-2 flex md:flex-col gap-1 overflow-x-auto">
+              {navItems.map((it) => (
+                <button
+                  key={it.id}
+                  onClick={() => setSection(it.id)}
+                  className={`px-3 py-2 rounded-lg text-xs text-left shrink-0 transition ${
+                    section === it.id ? 'eco-pill-active' : 'text-slate-600 hover:bg-slate-100 font-medium'
+                  }`}
+                >
+                  {it.label}
+                </button>
+              ))}
+            </nav>
+            <div className="hidden md:block mt-auto p-3 border-t border-slate-100">
+              <button onClick={handleSignOut} className="w-full text-xs font-bold text-red-700 bg-red-50 hover:bg-red-100 py-2 rounded-lg">
+                Sign out
+              </button>
+            </div>
+          </aside>
+
+          {/* Main Content */}
+          <main className="flex-1 p-4 md:p-7 max-w-6xl w-full mx-auto space-y-5">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-xl font-extrabold text-slate-900 capitalize">{section.replace('_', ' ')}</h2>
+              <button
+                onClick={() => loadSectionData(section)}
+                className="text-xs font-bold px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100"
+              >
+                {loading ? 'Refreshing…' : '↻ Refresh'}
+              </button>
+            </div>
+
+            {toast && (
+              <div className="bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold px-4 py-2.5 rounded-xl">
+                {toast}
+              </div>
+            )}
+
+            {/* 1. OVERVIEW */}
+            {section === 'overview' && counts && (
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                {[
+                  ['Pending KYC', counts.pendingRecyclers, 'verifications'],
+                  ['Open Disputes', counts.openDisputes, 'disputes'],
+                  ['Pending Cashouts', counts.pendingCashouts, 'payments'],
+                  ['Active Pickups', counts.activePickups, 'pickups'],
+                  ['Completed Today', counts.completedToday, 'pickups'],
+                  ['Households', counts.households, 'users'],
+                  ['Recyclers', counts.recyclers, 'users'],
+                ].map(([label, val, target]) => (
+                  <button
+                    key={label}
+                    onClick={() => setSection(target)}
+                    className="bg-white border border-slate-200 rounded-xl p-4 text-left hover:border-emerald-400 transition"
+                  >
+                    <div className="text-xs font-semibold text-slate-500">{label}</div>
+                    <div className="text-2xl font-extrabold text-slate-900 mt-1">{val}</div>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* 2. VERIFICATIONS */}
+            {section === 'verifications' && (
+              <div className="space-y-3">
+                {verifications.length === 0 && <div className="bg-white border border-slate-200 rounded-xl p-6 text-xs text-slate-500">No recyclers waiting for verification.</div>}
+                {verifications.map((r) => (
+                  <div key={r.user_id} className="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="font-extrabold text-sm text-slate-900">{r.business_name || r.owner?.full_name || 'Recycler'}</span>
+                        <Badge status={r.verification_status} />
+                      </div>
+                      <div className="text-xs text-slate-600">{r.owner?.phone || '—'} · {r.yard_address || 'No yard address'} · Areas: {(r.covered_areas || []).join(', ')}</div>
+                      <div className="text-xs text-slate-500">Materials: {(r.materials_bought || []).join(', ')} · Min pickup: {r.min_pickup_kg} kg</div>
+                    </div>
+                    <div className="flex gap-2">
+                      <button onClick={() => updateVerification(r.user_id, 'approved')} className="eco-btn text-xs font-bold px-3.5 py-2 rounded-lg">Approve</button>
+                      <button onClick={() => updateVerification(r.user_id, 'sent_back')} className="bg-amber-100 text-amber-900 text-xs font-bold px-3.5 py-2 rounded-lg">Send Back</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* 3. DISPUTES */}
+            {section === 'disputes' && (
+              <div className="space-y-3">
+                {disputes.length === 0 && <div className="bg-white border border-slate-200 rounded-xl p-6 text-xs text-slate-500">No disputes found.</div>}
+                {disputes.map((d) => (
+                  <div key={d.id} className="bg-white border border-slate-200 rounded-xl p-4 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="font-extrabold text-sm">{d.pickup?.request_code || 'Pickup'}</span>
+                        <Badge status={d.status} />
+                      </div>
+                      <span className="text-xs text-slate-400">{fmtWhen(d.created_at)}</span>
+                    </div>
+                    <div className="text-xs text-slate-700"><strong>Opened by:</strong> {d.opened_by_name} — {d.reason}</div>
+                    {d.pickup && (
+                      <div className="text-xs text-slate-500">
+                        Est: {d.pickup.estimated_weight_kg} kg ({naira(d.pickup.estimated_payout_naira)}) · Scale: {d.pickup.verified_scale_weight_kg ?? '—'} kg
+                      </div>
+                    )}
+                    {d.status === 'open' && (
+                      <div className="flex flex-wrap gap-2 pt-2">
+                        <button onClick={() => handleResolveDispute(d, 'pay_as_weighed')} className="eco-btn text-xs font-bold px-3 py-1.5 rounded-lg">Pay as weighed</button>
+                        <button onClick={() => handleResolveDispute(d, 'adjust')} className="bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1.5 rounded-lg">Adjust payout</button>
+                        <button onClick={() => handleResolveDispute(d, 'cancel')} className="bg-red-100 text-red-800 text-xs font-bold px-3 py-1.5 rounded-lg">Cancel pickup</button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* 4. PICKUPS */}
+            {section === 'pickups' && (
+              <div className="space-y-3">
+                <div className="flex gap-2">
+                  <input
+                    value={pickupSearch}
+                    onChange={(e) => setPickupSearch(e.target.value)}
+                    placeholder="Search REQ-001..."
+                    className="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white w-60"
+                  />
+                  <button onClick={() => loadSectionData('pickups')} className="eco-btn text-xs font-bold px-4 py-2 rounded-lg">Search</button>
+                </div>
+                <div className="bg-white border border-slate-200 rounded-xl overflow-x-auto">
+                  <table className="w-full text-xs text-left">
+                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-500">
+                      <tr>
+                        <th className="p-3">Code</th><th className="p-3">Household</th><th className="p-3">Recycler</th><th className="p-3">Area</th><th className="p-3">Weight</th><th className="p-3">Payout</th><th className="p-3">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {pickups.map((p) => (
+                        <tr key={p.id}>
+                          <td className="p-3 font-bold">{p.request_code}</td>
+                          <td className="p-3">{p.household_name}</td>
+                          <td className="p-3">{p.recycler_name}</td>
+                          <td className="p-3">{p.area}</td>
+                          <td className="p-3">{p.verified_scale_weight_kg ?? p.estimated_weight_kg} kg</td>
+                          <td className="p-3 font-bold">{naira(p.final_payout_naira ?? p.estimated_payout_naira)}</td>
+                          <td className="p-3"><Badge status={p.status} /></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {/* 5. USERS & PASSWORD RESETS */}
+            {section === 'users' && (
+              <div className="space-y-4">
+                {resetRequests.length > 0 && (
+                  <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2">
+                    <div className="text-xs font-extrabold text-amber-900">Open Password Reset Requests ({resetRequests.length})</div>
+                    {resetRequests.map((rr) => (
+                      <div key={rr.id} className="text-xs text-amber-900 flex justify-between">
+                        <span><strong>{rr.phone}</strong> {rr.note ? `— ${rr.note}` : ''}</span>
+                        <span className="text-amber-700">{fmtWhen(rr.created_at)}</span>
                       </div>
                     ))}
                   </div>
-                  <button
-                    onClick={() => setSection('overview')}
-                    className="w-full eco-green-bg text-white font-bold text-sm py-2.5 rounded-lg"
-                  >
-                    Verify and continue
-                  </button>
-                  <button
-                    onClick={() => setSection('overview')}
-                    className="w-full text-emerald-800 font-bold text-xs mt-3 text-center"
-                  >
-                    Use a backup code instead
-                  </button>
-                </div>
-              )}
-
-              <p className="text-xs text-slate-400 mt-4">
-                🔒 For EcoSmart staff only. Every sign-in is recorded.
-              </p>
-            </div>
-          ) : (
-            /* MAIN DESKTOP ADMIN SHELL */
-            <div className="flex-1 flex">
-              {/* Persistent Left Sidebar */}
-              <aside className="w-56 bg-white border-r border-slate-200 p-3 flex flex-col justify-between shrink-0">
-                <div>
-                  <div className="px-2.5 py-2 mb-3">
-                    <div className="text-base font-extrabold text-emerald-800">EcoSmart AI</div>
-                    <div className="text-xs text-slate-500">Admin · Abuja pilot</div>
-                  </div>
-                  <nav className="space-y-1">
-                    {sidebarNav.map((item) => {
-                      const active = activeSidebar === item.id;
-                      return (
-                        <button
-                          key={item.id}
-                          onClick={() => setSection(item.id)}
-                          className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs transition ${
-                            active ? 'eco-pill-active' : 'text-slate-700 font-medium hover:bg-slate-100'
-                          }`}
-                        >
-                          <span className="flex items-center gap-2.5">
-                            <span>{item.icon}</span>
-                            <span>{item.label}</span>
-                          </span>
-                          {item.badge && (
-                            <span
-                              className={`px-1.5 py-0.5 rounded-full text-[10px] font-extrabold ${
-                                active ? 'bg-emerald-700 text-white' : 'bg-amber-100 text-amber-800'
-                              }`}
-                            >
-                              {item.badge}
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </nav>
-                </div>
-                <button
-                  onClick={() => setSection('sign_in')}
-                  className="text-left px-3 py-2 text-xs text-slate-500 hover:text-slate-800 border-t border-slate-100"
-                >
-                  Ifeoma A. · Sign out
-                </button>
-              </aside>
-
-              {/* Main Workspace Content */}
-              <main className="flex-1 p-6 overflow-y-auto">
-                {/* 01.1 OVERVIEW */}
-                {section === 'overview' && (
-                  <div className="space-y-5 max-w-6xl">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <h1 className="text-xl font-extrabold text-slate-900">Good morning, Ifeoma</h1>
-                        <p className="text-xs text-slate-500">Thursday 12 Nov · Abuja pilot</p>
-                      </div>
-                      <input
-                        placeholder="🔍 Search name, phone or REQ-..."
-                        className="bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs w-64"
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-4 gap-4">
-                      <div onClick={() => setSection('verifications')} className="bg-white border border-slate-200 rounded-xl p-4 cursor-pointer hover:border-emerald-600">
-                        <div className="text-xs text-slate-500">Waiting for verification</div>
-                        <div className="text-2xl font-extrabold my-1">12</div>
-                        <div className="text-xs text-slate-400">Oldest waiting 19 h</div>
-                      </div>
-                      <div onClick={() => setSection('disputes')} className="bg-white border border-slate-200 rounded-xl p-4 cursor-pointer hover:border-emerald-600">
-                        <div className="text-xs text-slate-500">Open disputes</div>
-                        <div className="text-2xl font-extrabold my-1">3</div>
-                        <div className="text-xs text-slate-400">₦1,734 frozen</div>
-                      </div>
-                      <div onClick={() => setSection('payments')} className="bg-white border border-slate-200 rounded-xl p-4 cursor-pointer hover:border-emerald-600">
-                        <div className="text-xs text-slate-500">Held in escrow</div>
-                        <div className="text-2xl font-extrabold my-1">₦184,500</div>
-                        <div className="text-xs text-slate-400">48 active pickups</div>
-                      </div>
-                      <div onClick={() => setSection('failed_payout')} className="bg-white border border-slate-200 rounded-xl p-4 cursor-pointer hover:border-emerald-600">
-                        <div className="text-xs text-slate-500">Failed payouts</div>
-                        <div className="text-2xl font-extrabold my-1">1</div>
-                        <div className="text-xs text-red-600 font-semibold">Needs a retry</div>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-5">
-                      <div className="col-span-2 bg-white border border-slate-200 rounded-xl p-5">
-                        <div className="flex justify-between items-center mb-3">
-                          <h2 className="font-bold text-sm">Needs your attention</h2>
-                          <span className="text-xs text-slate-400">5 items</span>
-                        </div>
-                        <table className="w-full text-xs">
-                          <thead>
-                            <tr className="text-left text-slate-400 border-b border-slate-200">
-                              <th className="pb-2">Item</th>
-                              <th className="pb-2">Who</th>
-                              <th className="pb-2">Waiting</th>
-                              <th className="pb-2">Status</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-slate-100">
-                            <tr onClick={() => setSection('approvals')} className="cursor-pointer hover:bg-slate-50">
-                              <td className="py-3 font-bold">Second approval · REQ-0588 · ₦62,000</td>
-                              <td>Asked by Tunde</td>
-                              <td>2 h</td>
-                              <td><span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">🕒 Needs you</span></td>
-                            </tr>
-                            <tr onClick={() => setSection('verifications')} className="cursor-pointer hover:bg-slate-50">
-                              <td className="py-3 font-bold">Licence check</td>
-                              <td>Musa Waste</td>
-                              <td>19 h</td>
-                              <td><span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">🕒 To review</span></td>
-                            </tr>
-                            <tr onClick={() => setSection('disputes')} className="cursor-pointer hover:bg-slate-50">
-                              <td className="py-3 font-bold">Dispute · REQ-0412</td>
-                              <td>Halima B. / Bwari Renew</td>
-                              <td>3 h</td>
-                              <td><span className="px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-bold">❗ Frozen</span></td>
-                            </tr>
-                            <tr onClick={() => setSection('failed_payout')} className="cursor-pointer hover:bg-slate-50">
-                              <td className="py-3 font-bold">Payout failed</td>
-                              <td>Bwari Renew · PAY-0871</td>
-                              <td>1 h</td>
-                              <td><span className="px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-bold">❗ Retry</span></td>
-                            </tr>
-                            <tr onClick={() => setSection('pickup_detail')} className="cursor-pointer hover:bg-slate-50">
-                              <td className="py-3 font-bold">Code not entered</td>
-                              <td>REQ-0398</td>
-                              <td>2 h</td>
-                              <td><span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">🕒 Waiting</span></td>
-                            </tr>
-                          </tbody>
-                        </table>
-                      </div>
-
-                      <div className="bg-white border border-slate-200 rounded-xl p-5">
-                        <h2 className="font-bold text-sm mb-3">Today</h2>
-                        <div className="space-y-3 text-xs divide-y divide-slate-100">
-                          <div className="flex justify-between pt-2"><span>Pickups completed</span><span className="font-bold">38</span></div>
-                          <div className="flex justify-between pt-2"><span>Paid to households</span><span className="font-bold text-emerald-700">₦41,820</span></div>
-                          <div className="flex justify-between pt-2"><span>Returned to recyclers</span><span className="font-bold">₦6,140</span></div>
-                          <div className="flex justify-between pt-2"><span>New recyclers approved</span><span className="font-bold">4</span></div>
-                          <div className="flex justify-between pt-2"><span>No-shows</span><span className="font-bold">2</span></div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
                 )}
+                <div className="flex gap-2">
+                  <input
+                    value={userSearch}
+                    onChange={(e) => setUserSearch(e.target.value)}
+                    placeholder="Search name or phone..."
+                    className="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white w-64"
+                  />
+                  <button onClick={() => loadSectionData('users')} className="eco-btn text-xs font-bold px-4 py-2 rounded-lg">Search</button>
+                </div>
+                <div className="bg-white border border-slate-200 rounded-xl overflow-x-auto">
+                  <table className="w-full text-xs text-left">
+                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-500">
+                      <tr>
+                        <th className="p-3">Name</th><th className="p-3">Role</th><th className="p-3">Phone / Email</th><th className="p-3">Status</th><th className="p-3">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {users.map((u) => (
+                        <tr key={u.id}>
+                          <td className="p-3 font-bold">{u.full_name || '—'}</td>
+                          <td className="p-3 capitalize">{u.role}</td>
+                          <td className="p-3">{u.phone || '—'}<div className="text-[11px] text-slate-400">{u.email || ''}</div></td>
+                          <td className="p-3"><Badge status={u.status} /></td>
+                          <td className="p-3 flex flex-wrap gap-1.5">
+                            {u.role !== 'admin' && (
+                              <>
+                                <button onClick={() => toggleUserStatus(u)} className="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 font-bold">
+                                  {u.status === 'suspended' ? 'Unsuspend' : 'Suspend'}
+                                </button>
+                                <button onClick={() => handleResetPassword(u)} className="px-2.5 py-1 rounded bg-amber-100 text-amber-900 font-bold">
+                                  Reset PW
+                                </button>
+                              </>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
 
-                {/* 01.2 VERIFICATIONS */}
-                {section === 'verifications' && (
-                  <div className="space-y-4 max-w-6xl">
+            {/* 6. MARKET RATES */}
+            {section === 'market_rates' && (
+              <div className="bg-white border border-slate-200 rounded-xl overflow-x-auto">
+                <table className="w-full text-xs text-left">
+                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500">
+                    <tr>
+                      <th className="p-3">Material</th><th className="p-3">Min (₦/kg)</th><th className="p-3">Max (₦/kg)</th><th className="p-3">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {rates.map((r) => (
+                      <tr key={r.bucket_id}>
+                        <td className="p-3">
+                          <div className="font-bold">{r.material_name}</div>
+                          <div className="text-[11px] text-slate-400">{r.bucket_id}</div>
+                        </td>
+                        <td className="p-3">
+                          <input
+                            type="number"
+                            value={rateEdits[r.bucket_id]?.min ?? ''}
+                            onChange={(e) => setRateEdits({ ...rateEdits, [r.bucket_id]: { ...rateEdits[r.bucket_id], min: e.target.value } })}
+                            className="border border-slate-300 rounded px-2 py-1 w-24"
+                          />
+                        </td>
+                        <td className="p-3">
+                          <input
+                            type="number"
+                            value={rateEdits[r.bucket_id]?.max ?? ''}
+                            onChange={(e) => setRateEdits({ ...rateEdits, [r.bucket_id]: { ...rateEdits[r.bucket_id], max: e.target.value } })}
+                            className="border border-slate-300 rounded px-2 py-1 w-24"
+                          />
+                        </td>
+                        <td className="p-3">
+                          <button onClick={() => handleSaveRate(r.bucket_id)} className="eco-btn font-bold px-3 py-1.5 rounded-lg">Save</button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {/* 7. PAYMENTS / CASHOUTS */}
+            {section === 'payments' && (
+              <div className="space-y-3">
+                {cashouts.length === 0 && <div className="bg-white border border-slate-200 rounded-xl p-6 text-xs text-slate-500">No cashout requests yet.</div>}
+                {cashouts.map((tx) => (
+                  <div key={tx.id} className="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div className="space-y-0.5">
+                      <div className="flex items-center gap-2">
+                        <span className="font-extrabold text-sm">{naira(tx.amount_naira)} — {tx.user?.full_name || 'User'}</span>
+                        <Badge status={tx.status} />
+                        {tx.is_test && <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">TEST</span>}
+                      </div>
+                      <div className="text-xs text-slate-600">
+                        {tx.bank?.bank_name || 'No bank'} · {tx.bank?.account_number || '—'} · {tx.bank?.account_name || '—'}
+                      </div>
+                      <div className="text-[11px] text-slate-400">{fmtWhen(tx.created_at)}</div>
+                    </div>
+                    {tx.status === 'pending' && (
+                      <div className="flex gap-2">
+                        <button onClick={() => handleDecideCashout(tx, true)} className="eco-btn text-xs font-bold px-3 py-1.5 rounded-lg">Mark Paid</button>
+                        <button onClick={() => handleDecideCashout(tx, false)} className="bg-red-100 text-red-800 text-xs font-bold px-3 py-1.5 rounded-lg">Reject</button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* 8. AUDIT LOG */}
+            {section === 'audit_log' && (
+              <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-100">
+                {auditLogs.length === 0 && <div className="p-6 text-xs text-slate-500">No audit entries yet.</div>}
+                {auditLogs.map((a) => (
+                  <div key={a.id} className="p-3.5 flex flex-wrap justify-between gap-2 text-xs">
                     <div>
-                      <h1 className="text-xl font-extrabold">Verifications</h1>
-                      <p className="text-xs text-slate-500">12 waiting · oldest 19 h · aim to review within 24 h</p>
+                      <strong>{a.actor_name}</strong> · <span className="font-mono text-emerald-800">{a.action}</span> ({a.target_type})
                     </div>
-                    <div className="grid grid-cols-3 gap-5">
-                      <div className="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
-                        <div className="flex gap-1.5 text-xs mb-2">
-                          <span className="px-2.5 py-1 rounded eco-pill-active">All 12</span>
-                          <span className="px-2.5 py-1 rounded bg-slate-100 text-slate-600">Business 3</span>
-                          <span className="px-2.5 py-1 rounded bg-slate-100 text-slate-600">Collector 9</span>
-                        </div>
-                        {[
-                          { name: 'Musa Waste Collection', role: 'Collector', w: '19 h', sel: true },
-                          { name: 'Bwari Renew Ltd', role: 'Business', w: '11 h', sel: false },
-                          { name: 'Aisha M.', role: 'Collector', w: '6 h', sel: false },
-                          { name: 'Dutse Recyclers', role: 'Business', w: '2 h', sel: false },
-                        ].map((q, i) => (
-                          <div key={i} className={`p-2.5 rounded-lg flex justify-between items-center text-xs ${q.sel ? 'bg-emerald-50 border-l-4 border-emerald-700' : ''}`}>
-                            <div><div className="font-bold">{q.name}</div><div className="text-slate-500">{q.role}</div></div>
-                            <span className={q.sel ? 'text-amber-700 font-bold' : 'text-slate-400'}>{q.w}</span>
-                          </div>
-                        ))}
-                      </div>
-
-                      <div className="col-span-2 bg-white border border-slate-200 rounded-xl p-5 space-y-4">
-                        <div className="flex justify-between items-start">
-                          <div>
-                            <h2 className="text-base font-extrabold">Musa Waste Collection</h2>
-                            <p className="text-xs text-slate-500">Collector · Kubwa · signed up with agent Tunde · waiting 19 h</p>
-                          </div>
-                          <span className="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">🕒 In review</span>
-                        </div>
-
-                        <div className="border border-slate-200 rounded-xl p-3.5 text-xs space-y-1.5">
-                          <div className="flex justify-between items-center mb-1">
-                            <span className="font-bold">Automatic checks</span>
-                            <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">✓ 3 of 3 passed</span>
-                          </div>
-                          <div><span className="text-emerald-700 font-bold">✓</span> NIN 1234 567 8901 found · MUSA ABDULLAHI</div>
-                          <div><span className="text-emerald-700 font-bold">✓</span> Payout account name matches NIN</div>
-                          <div><span className="text-emerald-700 font-bold">✓</span> Phone number verified by SMS</div>
-                        </div>
-
-                        <div className="border border-slate-200 rounded-xl p-3.5 text-xs space-y-3">
-                          <div className="font-bold">Is this the same person?</div>
-                          <div className="flex gap-3">
-                            <div className="w-40 h-24 bg-slate-100 rounded-lg flex flex-col items-center justify-center text-slate-500">👤<span>NIN photo · from NIMC</span></div>
-                            <div className="w-40 h-24 bg-slate-100 rounded-lg flex flex-col items-center justify-center text-slate-500">🤳<span>Selfie · taken in app</span></div>
-                          </div>
-                          <div className="flex justify-between items-center pt-2 border-t border-slate-100">
-                            <div><div className="font-bold">Face match</div><div className="text-slate-500">Compare face shape, eyes and nose</div></div>
-                            <div className="flex gap-1.5">
-                              <button onClick={() => setFaceOk(true)} className={`px-2.5 py-1 rounded border font-bold ${faceOk ? 'bg-emerald-100 border-emerald-700 text-emerald-800' : 'border-slate-300'}`}>✓ OK</button>
-                              <button onClick={() => setFaceOk(false)} className={`px-2.5 py-1 rounded border font-bold ${!faceOk ? 'bg-red-100 border-red-600 text-red-700' : 'border-slate-300'}`}>✕ Fix</button>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="border border-slate-200 rounded-xl p-3.5 text-xs space-y-3">
-                          <div className="font-bold">Work licence</div>
-                          <div className="flex gap-4 items-center">
-                            <div className="w-40 h-24 bg-slate-100 rounded-lg flex flex-col items-center justify-center text-slate-500">📄<span>Licence photo</span></div>
-                            <div className="flex-1 space-y-1.5">
-                              <div className="flex justify-between"><span className="text-slate-500">Issuer</span><span className="font-bold">AEPB</span></div>
-                              <div className="flex justify-between"><span className="text-slate-500">Number</span><span className="font-bold">AEPB/RC/2025/0412</span></div>
-                              <div className="flex justify-between"><span className="text-slate-500">Expires</span><span className="font-bold">31 Dec 2026</span></div>
-                            </div>
-                          </div>
-                          <div className="flex justify-between items-center pt-2 border-t border-slate-100">
-                            <div><div className="font-bold">Licence check</div><div className="text-slate-500">Readable, matches the name, not expired</div></div>
-                            <div className="flex gap-1.5">
-                              <button onClick={() => setLicenceOk(true)} className={`px-2.5 py-1 rounded border font-bold ${licenceOk ? 'bg-emerald-100 border-emerald-700 text-emerald-800' : 'border-slate-300'}`}>✓ OK</button>
-                              <button onClick={() => setLicenceOk(false)} className={`px-2.5 py-1 rounded border font-bold ${!licenceOk ? 'bg-red-100 border-red-600 text-red-700' : 'border-slate-300'}`}>✕ Fix</button>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="flex justify-between items-center pt-2 border-t border-slate-200 text-xs">
-                          <span className="text-red-600 font-semibold">❗ 1 item marked Fix — only the licence photo is sent back.</span>
-                          <div className="flex gap-2">
-                            <button className="px-3.5 py-2 rounded-lg border border-slate-300 font-bold">Approve</button>
-                            <button onClick={() => setModal('send_back')} className="px-3.5 py-2 rounded-lg eco-green-bg text-white font-bold">Send back to fix</button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                    <div className="text-slate-400">{fmtWhen(a.created_at)}</div>
                   </div>
-                )}
-
-                {/* 01.3 DISPUTES */}
-                {section === 'disputes' && (
-                  <div className="space-y-4 max-w-6xl">
-                    <div>
-                      <div className="flex items-center gap-2.5">
-                        <h1 className="text-xl font-extrabold">Dispute · REQ-0412</h1>
-                        <span className="px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 text-xs font-bold">❗ Money frozen</span>
-                      </div>
-                      <p className="text-xs text-slate-500">Halima B. (household) and Bwari Renew (recycler) · opened 3 h ago by the recycler</p>
-                    </div>
-                    <div className="grid grid-cols-3 gap-5 text-xs">
-                      <div className="col-span-2 space-y-4">
-                        <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-2">
-                          <div className="font-bold text-sm">Money</div>
-                          <div className="flex justify-between"><span className="text-slate-500">Set aside by recycler</span><span className="font-bold">₦600</span></div>
-                          <div className="flex justify-between"><span className="text-slate-500">Final amount sent to household</span><span className="font-bold">₦540 · 6 kg × ₦90</span></div>
-                          <div className="flex justify-between"><span className="text-slate-500">Household accepted</span><span className="font-bold text-red-600">No</span></div>
-                        </div>
-                        <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
-                          <div className="font-bold text-sm">Evidence</div>
-                          <div className="flex gap-3">
-                            <div className="w-40 h-24 bg-slate-100 rounded-lg flex flex-col items-center justify-center text-slate-500">📄<span>Request photo</span></div>
-                            <div className="w-40 h-24 bg-slate-100 rounded-lg flex flex-col items-center justify-center text-slate-500">⚖️<span>Scale photo · 6.0 kg</span></div>
-                          </div>
-                          <div className="bg-slate-50 p-3 rounded-lg">
-                            <div className="text-slate-400">Recycler's reason</div>
-                            <div className="font-medium mt-0.5">"Some cardboard was wet. I offered ₦90/kg instead of ₦110/kg."</div>
-                          </div>
-                        </div>
-                        <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-2">
-                          <div className="font-bold text-sm">Timeline</div>
-                          <div><span className="text-slate-400 mr-3">12:05</span>✓ Accepted · ₦600 set aside</div>
-                          <div><span className="text-slate-400 mr-3">12:31</span>✓ Arrived · GPS inside pickup area</div>
-                          <div><span className="text-slate-400 mr-3">12:40</span>✓ Weighed 6.0 kg · scale photo</div>
-                          <div><span className="text-slate-400 mr-3">12:42</span>✓ New rate proposed · ₦90/kg</div>
-                          <div className="text-red-600 font-semibold"><span className="text-slate-400 mr-3">12:44</span>❗ Household declined the new rate</div>
-                        </div>
-                      </div>
-                      <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3 self-start">
-                        <div className="font-bold text-sm">Your decision</div>
-                        {[
-                          { id: 'pay', t: 'Pay household', s: 'At the agreed ₦110/kg → ₦660 (recycler tops up ₦60)' },
-                          { id: 'adjust', t: 'Adjust the amount', s: 'Set a fair amount for both sides' },
-                          { id: 'refund', t: 'Refund recycler', s: '₦600 back to the recycler, waste stays with the household' },
-                        ].map((o) => (
-                          <div
-                            key={o.id}
-                            onClick={() => setDisputeOpt(o.id)}
-                            className={`p-3 rounded-lg border cursor-pointer ${disputeOpt === o.id ? 'border-emerald-700 bg-emerald-50' : 'border-slate-200'}`}
-                          >
-                            <div className="font-bold">{o.t}</div>
-                            <div className="text-slate-500 mt-0.5">{o.s}</div>
-                          </div>
-                        ))}
-                        <div>
-                          <label className="font-bold block mb-1">New rate</label>
-                          <input value={newRateText} onChange={(e) => setNewRateText(e.target.value)} className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" />
-                        </div>
-                        <div>
-                          <label className="font-bold block mb-1">Reason · both sides see this</label>
-                          <input value={disputeReason} onChange={(e) => setDisputeReason(e.target.value)} className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" />
-                        </div>
-                        <button onClick={() => setModal('adjust_600')} className="w-full eco-green-bg text-white font-bold py-2.5 rounded-lg">
-                          Confirm decision
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* 01.4 APPROVALS */}
-                {section === 'approvals' && (
-                  <div className="space-y-4 max-w-6xl text-xs">
-                    <div>
-                      <h1 className="text-xl font-extrabold">Approvals</h1>
-                      <p className="text-slate-500">Big money decisions need a second admin before they happen.</p>
-                    </div>
-                    <div className="grid grid-cols-3 gap-5">
-                      <div className="col-span-2 bg-white border border-slate-200 rounded-xl p-4">
-                        <table className="w-full">
-                          <thead>
-                            <tr className="text-left text-slate-400 border-b"><th className="pb-2">Decision</th><th className="pb-2">Amount</th><th className="pb-2">Asked by</th><th className="pb-2">Waiting</th></tr>
-                          </thead>
-                          <tbody className="divide-y">
-                            <tr className="bg-emerald-50">
-                              <td className="py-3 font-bold">Dispute decision · REQ-0588<div className="font-normal text-slate-500">Pay household after wet-weight dispute</div></td>
-                              <td className="font-bold">₦62,000</td><td>Tunde</td><td>2 h</td>
-                            </tr>
-                            <tr>
-                              <td className="py-3 font-bold">Large cash out · Kubwa Green Hub<div className="font-normal text-slate-500">First cash out above ₦50,000</div></td>
-                              <td className="font-bold">₦74,300</td><td>System</td><td>40 min</td>
-                            </tr>
-                          </tbody>
-                        </table>
-                      </div>
-                      <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-2.5">
-                        <div className="flex justify-between items-center">
-                          <span className="font-bold text-sm">Dispute decision · REQ-0588</span>
-                          <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">🕒 Needs you</span>
-                        </div>
-                        <div className="flex justify-between"><span className="text-slate-500">Household</span><span className="font-bold">Aisha M.</span></div>
-                        <div className="flex justify-between"><span className="text-slate-500">Recycler</span><span className="font-bold">Dutse Recyclers</span></div>
-                        <div className="flex justify-between"><span className="text-slate-500">Set aside</span><span className="font-bold">₦70,000</span></div>
-                        <div className="flex justify-between"><span className="text-slate-500">Tunde's decision</span><span className="font-bold text-emerald-700">Pay household ₦62,000</span></div>
-                        <div className="flex justify-between"><span className="text-slate-500">Returned to recycler</span><span className="font-bold">₦8,000</span></div>
-                        <div className="bg-slate-50 p-2.5 rounded-lg">Scale photo shows 620 kg. Recycler's claim of wet cardboard isn't supported by the photos.</div>
-                        <button onClick={() => setSection('payments')} className="w-full eco-green-bg text-white font-bold py-2 rounded-lg">Approve · pay ₦62,000</button>
-                        <button className="w-full border border-red-200 text-red-600 font-bold py-2 rounded-lg">Reject and send back</button>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* 01.5 PAYMENTS, 02.1 PICKUP, 02.2 FAILED PAYOUT, 02.3 SUPPORT, 03.1-03.5 */}
-                {section !== 'overview' && section !== 'verifications' && section !== 'disputes' && section !== 'approvals' && (
-                  <div className="bg-white border border-slate-200 rounded-xl p-6 max-w-5xl text-xs space-y-3">
-                    <h1 className="text-lg font-extrabold capitalize">{section.replace('_', ' ')}</h1>
-                    <p className="text-slate-500">
-                      Full interactive view is also live at <code>/admin</code> inside your main Expo Web App! Use the top dark bar to switch between all 18 screens and confirmation modals.
-                    </p>
-                  </div>
-                )}
-              </main>
-            </div>
-          )}
-
-          {/* SCREEN 04: CONFIRMATION MODALS */}
-          {modal && (
-            <div className="fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50">
-              {modal === 'send_back' && (
-                <div className="bg-white rounded-2xl p-6 max-w-sm w-full space-y-3 text-xs">
-                  <div className="w-9 h-9 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">↺</div>
-                  <h3 className="text-base font-extrabold">Send back to Musa Waste Collection?</h3>
-                  <p className="text-slate-500">They get an SMS asking for a clearer licence photo. Their NIN, selfie and payout account stay approved.</p>
-                  <div className="flex justify-end gap-2 pt-2">
-                    <button onClick={() => setModal(null)} className="px-3.5 py-2 rounded-lg border font-bold">Cancel</button>
-                    <button onClick={() => setModal(null)} className="px-3.5 py-2 rounded-lg eco-green-bg text-white font-bold">Send back</button>
-                  </div>
-                </div>
-              )}
-              {modal === 'adjust_600' && (
-                <div className="bg-white rounded-2xl p-6 max-w-sm w-full space-y-3 text-xs">
-                  <div className="w-9 h-9 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">⚖️</div>
-                  <h3 className="text-base font-extrabold">Adjust REQ-0412 to ₦600?</h3>
-                  <p className="text-slate-500">Both sides get an SMS with your reason. The household still gives their code to release the money.</p>
-                  <div className="bg-slate-50 p-3 rounded-lg space-y-1">
-                    <div className="flex justify-between"><span>To household</span><span className="font-bold text-emerald-700">₦600</span></div>
-                    <div className="flex justify-between"><span>Back to recycler</span><span className="font-bold">₦0</span></div>
-                    <div className="flex justify-between"><span>New rate</span><span className="font-bold">₦100/kg × 6 kg</span></div>
-                  </div>
-                  <div className="flex justify-end gap-2 pt-2">
-                    <button onClick={() => setModal(null)} className="px-3.5 py-2 rounded-lg border font-bold">Cancel</button>
-                    <button onClick={() => setModal(null)} className="px-3.5 py-2 rounded-lg eco-green-bg text-white font-bold">Confirm decision</button>
-                  </div>
-                </div>
-              )}
-              {modal === 'suspend_halima' && (
-                <div className="bg-white rounded-2xl p-6 max-w-sm w-full space-y-3 text-xs">
-                  <div className="w-9 h-9 rounded-full bg-red-100 text-red-700 flex items-center justify-center font-bold">!</div>
-                  <h3 className="text-base font-extrabold">Suspend Halima B.?</h3>
-                  <p className="text-slate-500">She can't book new pickups or cash out until you restore her account. Money already held for pickups is not affected.</p>
-                  <div>
-                    <label className="font-bold block mb-1">Reason · she'll see this</label>
-                    <input value={suspendReason} onChange={(e) => setSuspendReason(e.target.value)} className="w-full border border-slate-300 rounded-lg px-2.5 py-1.5" />
-                  </div>
-                  <div className="flex justify-end gap-2 pt-2">
-                    <button onClick={() => setModal(null)} className="px-3.5 py-2 rounded-lg border font-bold">Cancel</button>
-                    <button onClick={() => setModal(null)} className="px-3.5 py-2 rounded-lg bg-red-600 text-white font-bold">Suspend account</button>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
+                ))}
+              </div>
+            )}
+          </main>
         </div>
       );
     }
 
-    const root = ReactDOM.createRoot(document.getElementById('root'));
-    root.render(<App />);
+    ReactDOM.createRoot(document.getElementById('root')).render(<AdminApp />);
   </script>
 </body>
 </html>

@@ -5,8 +5,7 @@ Downloads and exports the paired YOLOv8 ONNX models for EcoSmart AI:
      nylons/sachets, and UHT drink cartons at any scale/angle.
   2. `models/ecosmart_material.onnx` (`HrutikAdsare/waste-detection-yolov8`):
      Multi-material verifier (`metal`/cans, `cardboard`, `glass`, `paper`, `plastic`, `e-waste`)
-     that runs sequentially to detect Aluminium Cans, Glass, and Cardboard and prevent
-     aluminium cans from being misclassified as plastic bottles.
+     that runs sequentially to detect Aluminium Cans, Glass, Paper, Cardboard, and E-Waste.
 
 Usage:
     python backend/download_and_export_onnx.py
@@ -56,6 +55,10 @@ def export_one(cfg: dict) -> None:
     onnx_path: Path = cfg["onnx_path"]
     classes_path: Path = cfg["classes_path"]
 
+    if onnx_path.exists() and classes_path.exists():
+        print(f"[✓] Already exported: {onnx_path.name} ({onnx_path.stat().st_size / 1e6:.2f} MB)")
+        return
+
     download_file(cfg["url"], pt_path)
 
     model = YOLO(str(pt_path))
@@ -70,17 +73,11 @@ def export_one(cfg: dict) -> None:
         if exported.resolve() != onnx_path.resolve():
             shutil.move(str(exported), str(onnx_path))
 
-    # Clean up temporary .pt file to save disk space
     if pt_path.exists():
         pt_path.unlink()
 
 
 def main():
-    tmp_bench = MODELS_DIR / "tmp_bench" / "hrutik_waste.pt"
-    if tmp_bench.exists() and not (MODELS_DIR / "material_verifier.pt").exists():
-        shutil.move(str(tmp_bench), str(MODELS_DIR / "material_verifier.pt"))
-    shutil.rmtree(MODELS_DIR / "tmp_bench", ignore_errors=True)
-
     for cfg in MODELS_TO_EXPORT:
         export_one(cfg)
 
